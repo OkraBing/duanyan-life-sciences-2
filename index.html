@@ -5134,6 +5134,57 @@ dialog{border-radius:12px}
 #view .dcard-ab{letter-spacing:0!important;font-weight:500!important}
 #view .lv-eyebrow{letter-spacing:0!important;font-weight:400!important;color:var(--ink-3)!important}
 
+/* ========== 21. 待办不是错误 ==========
+   红在这套色里只有一个意思：错误、失败、危险。待办是「要你处理」，
+   不是「出错了」——一屏里 22 这个数越大红得越厉害，反而像一屏全是故障。
+   收成中性之后层级靠「填色 vs 纯文字」分：
+   定时任务是纯文字的数（第 104 行那组），待办是填一块浅灰底，进入对话是黑实心。
+   「异常」那一类真的失败仍然走红（待办浮层里的 c-err 标签不动）。 */
+#view .rh-todo-btn.has-n svg{color:var(--ink-2)!important}
+#view .rh-todo-n{background:var(--surface-3)!important;color:var(--ink)!important}
+/* 课题卡上的「● 7 项待办」：那颗 6px 的点也跟着收成中性。
+   点本身留着——它把数和后面的字分开，不只是个状态灯。 */
+.pcard-labels .project-update-mini-label::before,
+#view .project-update-mini-label::before{background:var(--ink-3)!important}
+
+/* ========== 22. 状态标签只有一种画法 ==========
+   课题详情「实验」页签上，同一列里状态有三种画法：
+     有结论 / 已完成 → 裸绿字，没有底
+     异常            → 裸红字，没有底
+     进行中          → 浅灰底 (--surface-2)
+     草稿            → 更深的灰底 (--surface-3)
+   visual-system.css 第 24 行本来定的是「结果用文字，过程用底色」，
+   想法成立，但草稿又自成第三种，于是一列里三种底，先看见的是底色深浅，
+   不是状态本身。四个状态是同一组信息，收成一种画法：都不要底，
+   颜色只落在字上（异常红、已完成绿、其余墨三）。
+   这条是第 60 轮那套没抓到的——我的检查按 c-ok / c-dry / c-mut 分组比，
+   把「变体本来就该不一样」当成了前提，于是三种底色一次都没红。 */
+#view .chip,#view .chip.c-dry,#view .chip.c-wet,#view .chip.c-mut,
+#view .chip.c-ok,#view .chip.c-err{background:transparent!important;padding-inline:0!important}
+#view .chip.c-dry,#view .chip.c-wet,#view .chip.c-mut{color:var(--ink-3)!important}
+
+/* ========== 23. 课题侧栏的卡片不许被压扁 ==========
+   .pjx-side-b 是 flex 列 + overflow:auto。这种容器高度是定的，
+   里面的卡片默认 flex-shrink:1，于是不是「装不下就滚」，而是「每张都压一点」：
+   9 张卡本来各 66px，被压到 51.48px，再被 .pjx-card 自己的 overflow:hidden 剪掉，
+   第二行（M-002 · 留出 ρ 0.508 · 11-28）正好切掉一半，每张卡都这样。
+   让它们按自己的高度排，装不下由容器滚。 */
+#view .pjx-side-b>*{flex:none!important}
+
+/* ========== 24. 侧栏铃铛：角标压在图标上 ==========
+   theme-bootcamp.css 第 269–271 行当初把铃铛图标藏了，整个按钮就是那个数字，
+   所以 .nav-n 写的是 position:static。后来第 382 行把图标放了回来
+   (.bell svg{display:block!important})，却没把角标的定位改回去，
+   于是那颗「15」落在 17px 的铃铛正中间，只露出铃铛底下一道弧，像个坏掉的字形。
+   两位数的角标和图标一样宽，挪到哪个角都还是盖掉大半，所以不放数字：
+   右上角一颗 8px 的点表示有未读，具体多少点开就看见。
+   这也跟全站一致——状态只落在那颗小点上。 */
+.bell{overflow:visible}
+.bell .nav-n{position:absolute!important;top:-1px!important;right:-1px!important;margin:0!important;
+ width:8px!important;min-width:0!important;height:8px!important;padding:0!important;
+ border-radius:50%!important;font-size:0!important;line-height:0!important;
+ box-shadow:0 0 0 2px var(--surface)!important}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。

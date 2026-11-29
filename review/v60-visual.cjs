@@ -148,7 +148,12 @@ const SNAPJS=`(()=>{
      const c2=getComputedStyle(n).backgroundColor;
      if(c2&&c2!=='rgba(0, 0, 0, 0)'&&c2!=='transparent')return c2;n=n.parentElement}
     return ''})(),
-   clipped:(e.scrollWidth-e.clientWidth>1)&&c.overflowX!=='visible'&&c.overflowX!=='auto'&&c.overflowX!=='scroll'
+   clipped:(e.scrollWidth-e.clientWidth>1)&&c.overflowX!=='visible'&&c.overflowX!=='auto'&&c.overflowX!=='scroll',
+   /* 纵向也要量。横向截断是「字太长」，纵向被剪多半是另一回事：
+      flex 列里的子项被 flex-shrink 压扁，再被自己的 overflow:hidden 剪掉。 */
+   /* 注意别跟已有字段撞名：sh 是投影，ch 没人用但别冒险，所以叫 sch / clh。 */
+   sch:e.scrollHeight,clh:e.clientHeight,lc:c.webkitLineClamp||'none',
+   vclip:(e.scrollHeight-e.clientHeight>2)&&c.overflowY!=='visible'&&c.overflowY!=='auto'&&c.overflowY!=='scroll'
   });
  }
  const root=getComputedStyle(document.documentElement);
@@ -573,9 +578,9 @@ R(13,'错误红只表示错误',[
    if(e.txt&&/^[\s·]*$/.test(e.txt)&&Math.min(e.w,e.h)<=8)return '';  /* 状态点，跟着文字走 */
    if(e.txt&&/^\*$/.test(e.txt.trim()))return '';                      /* 必填星号 */
    if(e.t==='svg'&&e.w<=22)return '';                                 /* 图标跟着它旁边那行字走 */
-   /* 待办数、待审批数用红：这是产品自己定的「要你立刻处理」的标记，
-      不是报错。这里只记下它，不当成违规——真要改的话是设计决定，不是收口。 */
-   if(/todo|req|pending|unread|badge-n/i.test(e.cls)&&/^\d+$/.test(e.txt.trim()))return '';
+   /* 2026-11-29 用户定：待办收成中性，所以这里不再放行。
+      红只留给真的失败——待办浮层里「异常」那个 c-err 标签还是红的，
+      它上面那一行走 /异常/ 那条放行；数字角标不再有豁免。 */
    return '红色用在「'+(e.txt||e.cls).slice(0,18)+'」上'});
   must(!bad.length,say(bad));
  }],
@@ -1426,6 +1431,17 @@ R(50,'截断的文字能看到全文',[
    if(e.ov==='ellipsis')return '';
    if(e.ws==='nowrap')return '硬裁：「'+e.txt.slice(0,18)+'」';
    return ''});
+  must(!bad.length,say(bad,8));
+ }],
+ /* 2026-11-29 补：课题详情的 9 张卡每张第二行都被切掉一半，上面两条一条都没响，
+    因为它们只量横向。被压扁的卡横向一点没超，是高度不够。 */
+ ['没有被上下压扁（内容比容器高，又不许滚）',()=>{
+  const bad=sweep(e=>{
+   if(!e.vclip||!e.txt)return '';
+   if(e.lc&&e.lc!=='none')return '';                      /* 多行截断是故意的 */
+   if(e.h<=2)return '';                                   /* 只给读屏的那段话 */
+   if(/\bsr\b|sr-only|visually-hidden/.test(e.cls))return '';
+   return (e.cls.split(/\s+/)[0]||e.t)+'「'+e.txt.slice(0,16)+'」内容 '+e.sch+'，容器只有 '+e.clh});
   must(!bad.length,say(bad,8));
  }],
 ]);
