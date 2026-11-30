@@ -38,9 +38,13 @@ const F='file://'+require('path').resolve(process.argv[2]||'index.html');
       return Promise.resolve({ok:true,status:200,
         json:()=>Promise.resolve({choices:[{message:{content:txt}}],usage:{total_tokens:42}})});};
   });
+  /* v3：课题页没有输入框了。从课题「打开对话」进去——它必须带着课题那段会话，
+     自由问答本身还在同一个引擎上，只是换了个地方问。 */
+  await pg.evaluate(()=>{const k=pjSid('p1');S.sid=k;S.bind='p1';if(!CONV[k])CONV[k]=[];go('chat')});
+  await pg.waitForTimeout(400);
   await pg.fill('#ask','这一轮还能不能再往上推');
   await pg.keyboard.press('Enter');await pg.waitForTimeout(3200);
-  const flow=await pg.textContent('.pjx-flow');
+  const flow=await pg.textContent('.chat-flow');
   if(!/这一轮还有空间/.test(flow))bad.push('模型的回答没出现在对话里');
   if(/没对上任何一条能力/.test(flow))bad.push('明明连上了，还是走了兜底话术');
   const sent=await pg.evaluate(()=>window.__sent);
@@ -59,14 +63,14 @@ const F='file://'+require('path').resolve(process.argv[2]||'index.html');
   await pg.evaluate(()=>{window.fetch=()=>Promise.reject(new TypeError('Failed to fetch'))});
   await pg.fill('#ask','这一轮还能不能再往上推');
   await pg.keyboard.press('Enter');await pg.waitForTimeout(2600);
-  const f3=await pg.textContent('.pjx-flow');
+  const f3=await pg.textContent('.chat-flow');
   if(!/没有更改课题数据/.test(f3)||!/检查网络后重试/.test(f3))bad.push('统一代理断网时没有说明服务失败与数据未改动');
 
   // 统一代理 503：访客应得到服务状态，不应该被要求填写 API Key。
   await pg.evaluate(()=>{window.fetch=async()=>({ok:false,status:503,
     text:async()=>JSON.stringify({error:'Model proxy is not configured'})})});
   await pg.fill('#ask','请谈谈这一轮的数据');await pg.keyboard.press('Enter');await pg.waitForTimeout(2200);
-  const managed503=await pg.textContent('.pjx-flow');
+  const managed503=await pg.textContent('.chat-flow');
   if(!/对话服务暂未就绪/.test(managed503)||/Model proxy is not configured/.test(managed503))
     bad.push('对话中的 503 没有显示简明服务状态');
 
@@ -75,7 +79,7 @@ const F='file://'+require('path').resolve(process.argv[2]||'index.html');
     MC.save({mode:'direct'});MC.setKey('');window.fetch=()=>Promise.reject(new TypeError('x'))});
   await pg.fill('#ask','你怎么看这个课题');
   await pg.keyboard.press('Enter');await pg.waitForTimeout(2200);
-  const f4=await pg.textContent('.pjx-flow');
+  const f4=await pg.textContent('.chat-flow');
   if(!/API Key/.test(f4))bad.push('没密钥时没提示去填 API Key');
   if(!/「模型接入」/.test(f4))bad.push('缺密钥提示没有指向当前模型接入入口');
   if(/填一把|选了直连但/.test(f4))bad.push('缺密钥提示仍含口语化过程说明');

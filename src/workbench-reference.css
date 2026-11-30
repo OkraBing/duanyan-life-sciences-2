@@ -44,7 +44,12 @@ body[data-route=workbench] #view{background:var(--paper)}
 }
 /* Reuse the original research-chat illustration as a non-interactive backdrop. */
 .page.wb.wb-workstation{position:relative;isolation:isolate}
-.wb-workstation::before{content:"";position:absolute;inset:0 0 auto;height:min(360px,42vh);z-index:0;pointer-events:none;background:url('./assets/research-chat-bg.png') right top/auto 100% no-repeat;opacity:.62;mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 100%)}
+.wb-workstation::before{content:"";position:absolute;inset:0 0 auto;height:min(360px,42vh);z-index:0;pointer-events:none;/* 2026-11-30：这里引的是 research-chat-bg.png，而仓库里只有 .jpg——
+   也就是说这张背景图从写下来那天起就没显示过，只是每次加载都发一个 404。
+   先把 url 去掉止血。要让工作台真有背景图的话，把下面这行换成
+   background:url('./assets/research-chat-bg.jpg') right top/auto 100% no-repeat;
+   但那是一张没人见过的效果，要先看图再定。 */
+  background:none;opacity:.62;mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 100%)}
 .wb-workstation>header,.wb-workstation>section{position:relative;z-index:1}
 :root[data-theme=dark] .wb-workstation::before{opacity:.12;mix-blend-mode:screen}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wb-workstation::before{opacity:.12;mix-blend-mode:screen}}

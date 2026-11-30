@@ -135,10 +135,19 @@
   chat.querySelectorAll('[data-pjbatch]').forEach(b=>b.onclick=()=>{
    S.jobPick=null;S.pjBatch=b.dataset.pjbatch;render()});
   /* 输入框没了，askthis 不能再往本页的 textarea 里填，直接去对话页 */
+
+  /* 「打开对话」要带着这个课题的会话过去，不是去一段别的对话。
+     fixPjSid() 进课题页时把 S.sid 绑到了 pj:<课题 id>，去对话页要保住这个绑定，
+     否则在课题里点开对话，看到的是上一段无关的会话。 */
+  const toChat=()=>{
+   if(typeof pjSid==='function'){const k=pjSid(p.id);S.sid=k;S.bind=p.id;
+    if(typeof CONV!=='undefined'&&!CONV[k])CONV[k]=[]}
+   if(typeof go==='function')go('chat');
+  };
   chat.querySelectorAll('[data-askthis]').forEach(b=>b.onclick=()=>{
-   S.ask=b.dataset.askthis;if(typeof go==='function')go('chat')});
+   S.ask=b.dataset.askthis;toChat()});
   const cv=chat.querySelector('[data-pjn-conv]');
-  if(cv)cv.onclick=()=>{ if(typeof go==='function')go('chat') };
+  if(cv)cv.onclick=toChat;
 
   /* 页头：灰字目标 → 规格书 */
   const goal=document.querySelector('#view .pjx-title>span.t-xs');

@@ -165,13 +165,20 @@ C(27,'A','刷新后对话不假装还在',async(pg,h)=>{await h.go();
   await h.go();
   const n=await h.ev(()=>convOf().length);
   if(n>0)return '刷新后对话还在，但卡里的运行态是假的';});
-C(28,'A','项目页的对话和首页各自独立',async(pg,h)=>{await h.go('#projects');
+/* v3 改写：课题页不再有输入框，对话从「打开对话」进。
+   要守的规矩没变——课题那段对话是它自己的，不和别的会话混。 */
+C(28,'A','从课题进对话，进的是这个课题自己那一段',async(pg,h)=>{await h.go('#projects');
   await h.proj('p1');
+  await pg.click('[data-pjn-conv]');await pg.waitForTimeout(600);
+  const want=await h.ev(()=>pjSid('p1')), got=await h.ev(()=>S.sid);
+  if(got!==want)return '进去的不是课题会话：'+got+'，应为 '+want;
   await h.say('比一下处理组和对照组哪些基因变了',1800);
-  const inProj=await h.ev(()=>convOf().length);
-  await h.nav('chat');
-  const inChat=await h.ev(()=>convOf().length);
-  if(inProj>0&&inChat>0&&inProj===inChat)return '两处共用了同一段对话';});
+  const inProj=await h.ev(()=>convOf(pjSid('p1')).length);
+  if(!inProj)return '说的话没进课题那段对话';
+  const other=await h.ev(()=>{const k='s-t100-other';S.sid=k;CONV[k]=[];render();return convOf().length});
+  if(other!==0)return '切到另一段之后还看得见课题的对话';
+  const still=await h.ev(()=>convOf(pjSid('p1')).length);
+  if(still!==inProj)return '切走之后课题那段被改了';});
 C(29,'A','@ 挂工具改得了路由',async(pg,h)=>{await h.go();
   const ok=await h.ev(()=>{S.useTools=[ABIL[6].n];return S.useTools.length});
   if(!ok)return '挂不上';

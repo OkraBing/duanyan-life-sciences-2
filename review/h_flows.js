@@ -92,9 +92,12 @@ p.on('pageerror',e=>p.evaluate(m=>{window.__e=window.__e||[];window.__e.push(m)}
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(700);
 await p.evaluate(()=>{window.__e=[]});
 const bad=[];
-for(const route of ['chat','project'])
+/* v3：课题详情页不再有输入框——对话只剩侧栏一个入口，课题页右栏是「下一步」。
+   所以这套能力流程只在对话页走一遍；课题页该测的是「打开对话进的是课题那段会话」，
+   那条在 t100 的第 28 例。 */
+for(const route of ['chat'])
   for(const [label,q] of ASKS) await run(p,route,label,q,bad);
 bad.forEach(x=>console.log('  ✗ ['+x[0]+' · '+x[1]+'] '+x[2]));
-console.log(bad.length?('❌ '+bad.length+' 处'):('✅ '+(ASKS.length*2)+' 条流程（对话页 + 项目页各一遍）全部走通'));
+console.log(bad.length?('❌ '+bad.length+' 处'):('✅ '+ASKS.length+' 条流程（对话页）全部走通'));
 if(bad.length)process.exitCode=1;
 await b.close()})();
