@@ -238,7 +238,7 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
   padding:3px 8px;border-radius:999px;background:var(--surface-2);
   color:var(--ink-3);font-size:.6875rem;line-height:1.4}
 #view .pjn-st.has{background:var(--ok-soft);color:var(--ok-ink)}
-#view .pjn-st b{font-weight:500}
+#view .pjn-st{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 
 /* 对账卡 */
 #view .rcn{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}

@@ -85,9 +85,11 @@
   const rounds=(bl.rounds||[]).filter(r=>r.measured>0);
   if(!rounds.length)return head;
   return head+'<div class="pjn-strata">'+rounds.map(r=>
-    '<span class="pjn-st'+(r.hits?' has':'')+'">R'+r.r
-    +'<b class="num">'+r.hits+'/'+r.measured+'</b>'
-    +(r.hits?'达标':'')+'</span>').join('')+'</div>';
+    /* 整个胶囊做成一个文字节点：原先数字包在 <b> 里，
+       那个叶子只写着「1/9」却是绿的——绿色要跟着说明它是什么的那几个字走。
+       等宽数字改用 CSS 的 font-variant-numeric，不靠额外的标签。 */
+    '<span class="pjn-st'+(r.hits?' has':'')+'">R'+r.r+' '+r.hits+'/'+r.measured
+    +(r.hits?' 达标':'')+'</span>').join('')+'</div>';
  }
  /* ── 页头：规格书 ───────────────────────────────────────────────── */
  function strip(p,sp){
