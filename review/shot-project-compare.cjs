@@ -7,10 +7,10 @@ const WIDTHS=WS.length?WS:[1280,1680];
 const FILE='file://'+path.join(__dirname,'..','index.html');
 (async()=>{
  const b=await chromium.launch();
- for(const W of WIDTHS)for(const [mode,qs] of [['now',''],['next','?next=1']]){
+ for(const W of WIDTHS)for(const [mode,qs] of [['v3','']]){
   for(const tab of ['kb','exp']){
    const p=await (await b.newContext({viewport:{width:W,height:860},deviceScaleFactor:2})).newPage();
-   await p.goto(FILE+qs);await p.waitForTimeout(500);
+   await p.goto(FILE+qs,{waitUntil:'domcontentloaded',timeout:90000});await p.waitForTimeout(500);
    await p.evaluate(t=>{try{LS.set('pjtab',t)}catch(e){};go('project')},tab);
    await p.waitForTimeout(700);
    const m=await p.evaluate(()=>{const g=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().width):null};

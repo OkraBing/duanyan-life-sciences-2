@@ -5298,6 +5298,69 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 .pjn-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .pjn-link>svg{color:var(--ink-4)}
 
+/* ========================================================================
+   v3 新增 · 目标即规格书（2026-11-30）
+   ====================================================================== */
+
+/* ── 页头规格书 ─────────────────────────────────────────────────────
+   原来这里是一行灰字：「ΔTm ≥ 5 ℃，且 KD ≤ 1 pM、可开发性 ≥ 0.6、游离半胱氨酸 = 0」。
+   它是这个课题的规格书，不是说明文字，所以给它结构：
+   每条目标下面挂着它现在有多少证据，以及那证据是实测还是算出来的。 */
+#view .pjsp{display:flex;align-items:flex-start;gap:20px;margin-top:6px;min-width:0;flex-wrap:wrap}
+
+/* 四条全满足的条数。今天界面上一处都没有，而它才是「走到哪了」的答案。 */
+#view .pjsp-hit{display:flex;flex-direction:column;gap:1px;flex:none;
+  padding-right:20px;border-right:1px solid var(--line-2)}
+#view .pjsp-hit-n{font-size:15px;font-weight:600;color:var(--ink);line-height:1.3}
+#view .pjsp-hit-l{font-size:11px;color:var(--ink-3)}
+
+#view .pjsp-rules{display:flex;gap:20px;flex-wrap:wrap;min-width:0}
+#view .pjsp-i{display:flex;flex-direction:column;gap:1px;min-width:0}
+#view .pjsp-r{font-size:12px;color:var(--ink);line-height:1.4;white-space:nowrap}
+#view .pjsp-e{font-size:11px;color:var(--ink-3);line-height:1.4;white-space:nowrap}
+/* 证据是预测或序列判定、不是实测的，说明文字压一档——
+   它不该和真测过的数字看起来一样硬。 */
+#view .pjsp-i.is-soft .pjsp-e{color:var(--ink-4)}
+#view .pjsp-i.is-none .pjsp-e{color:var(--ink-2)}
+
+/* ── 右栏：进度一行、缺口、动作 ─────────────────────────────────── */
+.pjn-prog{margin:0;font-size:12px;color:var(--ink-3);line-height:1.6}
+
+.pjn-gap{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:5px 0;border-bottom:1px solid var(--line-2)}
+.pjn-gap:last-child{border-bottom:0}
+.pjn-gap-r{font-size:12px;color:var(--ink);min-width:0}
+.pjn-gap-r em{font-style:normal;font-size:11px;color:var(--ink-3);margin-left:6px}
+.pjn-gap-e{font-size:11px;color:var(--ink-3);text-align:right;flex:none}
+.pjn-gap.is-soft .pjn-gap-e,.pjn-gap.is-none .pjn-gap-e{color:var(--ink-4)}
+.pjn-gap.is-done .pjn-gap-e{color:var(--ok-ink)}
+
+/* 动作行带一句「为什么是它」。不写理由的推荐，研究者不会点。 */
+.pjn-act-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pjn-act-t small{font-size:11px;color:var(--ink-3);line-height:1.45}
+/* 还没接到真面板、点下去只是把这句话送进对话的，虚线边框，别冒充动作 */
+.pjn-act.is-soft{border-style:dashed}
+
+.pjn-mdl{margin:0;font-size:12px;color:var(--ink-2);line-height:1.6}
+.pjn-mdl>span{display:block;font-size:11px;color:var(--ink-3)}
+/* 只点名直接子元素：里面还套着 .num，写成 .pjn-mdl span 会把每个数字都变成块，
+   「留出 ρ 0.943（6 条…）」会散成五行。 */
+
+/* ── 课题页头在窄屏下的点击区 ─────────────────────────────────────
+   390 下这四个控件是 30–32px，不到 40。收口层那条 touch 规则只点名了
+   .btn / .input / .ctl-dd，页头这几个用的是自己的类名，一直漏在外面。 */
+@media(pointer:coarse),(max-width:600px){
+  #view .pjx-back,#view .pjx-add,#view .pjx-ic,
+  #view .project-shared-badge,#view .outbar-b{min-height:40px;min-width:40px}
+  #view .project-shared-badge,#view .outbar-b{padding-block:0;display:inline-flex;align-items:center}
+  /* 这颗徽标自己写了 height，min-height 压不过它 */
+  #view .pjx-title-row .project-shared-badge{height:40px}
+  /* 新面板自己的两个可点元素也要够手指点。
+     「打开对话」是文字链，但在触屏上它就是一个点击目标。 */
+  #view .pjn-act{min-height:40px}
+  #view .pjn-link{min-height:40px;align-items:center}
+}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -12184,17 +12247,20 @@ function pjExpTab(p){
         <span class="pjx-card-m"><span class="num">R${b.round}</span> · <span class="num">${b.n}</span> 条 · ${esc(b.vendor)}</span>
       </span>
     </button>`};
+  /* 实验任务在前，模型训练在后。原来是反的——对一个要把候选送去测的人，
+     真实验是主线，打分器是辅助。NexoMiner 那份材料里也是这个关系：
+     模型选出靶点，湿实验定胜负。 */
   return `<div class="pjx-side-b pjx-exps">
-    <div class="pjx-sec"><span class="lbl">模型训练</span>
-      <span class="t-xs mut2 num">${M.length}</span><span class="grow"></span>
-      ${add('trainnew','新建训练任务','data-nav="trainnew"')}</div>
-    ${M.length?M.map(mcard).join('')
-      :`<span class="t-sm mut pjx-none">还没有训练任务</span>`}
     <div class="pjx-sec"><span class="lbl">实验任务</span>
       <span class="t-xs mut2 num">${B.length}</span><span class="grow"></span>
       ${add('labnew','发起新实验','data-act="labnew"')}</div>
     ${L2.length?L2.map(bcard).join('')
       :`<span class="t-sm mut pjx-none">还没有实验任务</span>`}
+    <div class="pjx-sec"><span class="lbl">模型训练</span>
+      <span class="t-xs mut2 num">${M.length}</span><span class="grow"></span>
+      ${add('trainnew','新建训练任务','data-nav="trainnew"')}</div>
+    ${M.length?M.map(mcard).join('')
+      :`<span class="t-sm mut pjx-none">还没有训练任务</span>`}
   </div>`;
 }
 V.project=()=>{
@@ -26414,77 +26480,127 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
  if(RESEARCH_HOME.aideOpen){e.preventDefault();RESEARCH_HOME.aideOpen=false;render();setTimeout(()=>view.querySelector('[data-rh-aide-pop]')?.focus(),20);}
 },true);
 
-/* 课题详情「下一步」版 · 对比稿（2026-11-30）
+/* 课题详情 v3：目标即规格书 + 下一步（2026-11-30）
 
-   默认关着。?next=1 打开，或者控制台 LS.set('pjnext','1')。
-   开着的时候只换课题详情这一页，别的页一个字不动。
+   和 v2 的「下一步」稿的区别：
+   - 默认就是这一版，没有开关了。
+   - 页头那行灰字（goalText 拼出来的「ΔTm ≥ 5 ℃，且 KD ≤ 1 pM、…」）变成规格书：
+     每条目标带它**现在有多少证据**，以及那证据是实测还是预测。
+   - 右栏不再重复「跑到哪了」，而是回答「离目标还差什么」。
+   - 底下的输入框拿掉。需求方说笼统提问不是高价值任务，而那个框的占位句
+     「描述你的研究问题…」鼓励的正是笼统提问。对话只留侧栏一个入口。
 
-   做法是渲染完之后改 DOM，不是另写一份 V.project：
-   左边那半（知识库/工具/实验/定时）要和现状一模一样才比得出差别，
-   复制一份模板出来迟早会飘。底下那块输入框是**搬过去**不是重做的，
-   所以它原来绑的事件都还在。
+   数据全部来自已有的 tcp / FIELD / ruleOk / mv，一个数都不是新编的。
+   没有的东西就说没有——比如这个课题没设对照，面板里它是一条缺口，不是一个假数。
 
-   数字全部来自 pjFacts()——和开场白同一个出处，不另算一遍。 */
+   做法仍是渲染完改 DOM，不是另写一份 V.project：左半边（知识库/工具/实验/定时）
+   要和现状一模一样，复制一份模板出来迟早会飘。 */
 (function(){
  if(typeof render!=='function')return;
-
- function on(){
-  try{ if(new URLSearchParams(location.search).get('next')==='1')return true }catch(e){}
-  try{ return typeof LS!=='undefined' && LS.get('pjnext','')==='1' }catch(e){ return false }
- }
 
  const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"'
   +' stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
   +'><path d="M9 6l6 6-6 6"/></svg>';
+ const N=v=>'<span class="num">'+v+'</span>';
 
- function n(v){ return '<span class="num">'+v+'</span>' }
-
- /* 状态那四行。有什么说什么，数不出来的那一行就不出现。 */
- function facts(f){
-  const rows=[];
-  rows.push(['轮次', n('R'+f.r)]);
-  rows.push(['候选', n(f.cands)+' 条，'+n(f.meas)+' 条有实测值']);
-  const b=[];
-  if(f.running.length)b.push(n(f.running.length)+' 个在跑');
-  if(f.waitMe.length)b.push(n(f.waitMe.length)+' 个等你处理');
-  if(b.length)rows.push(['批次', b.join('，')]);
-  if(f.best){
-   /* ρ 和留出集条数必须一起说，单独一个 0.943 会被当成「很准」 */
-   const sub='留出 ρ '+n(f.best.rho.toFixed(3))
-    +(Number.isFinite(f.best.nTest)?'（'+n(f.best.nTest)+' 条'+(f.caveat?'，'+f.caveat:'')+'）'
-      :(f.caveat?'（'+f.caveat+'）':''));
-   rows.push(['打分器', esc(f.best.name||f.best.id)
-    +'<span class="pjn-sub">'+sub+'</span>']);
-  }
-  return '<dl class="pjn-kv">'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>';
- }
-
- /* 待你处理。第一条接的是真的批次抽屉；
-    另外两条现在还没有对应的面板（挑选器、排序面板要新做），
-    所以暂时仍旧送进对话——这一版里它们长一个样，但行为不一样，写在交付说明里。 */
- function actions(f){
-  const rows=f.asks.filter(a=>a.k!=='ask').slice(0,3).map(a=>{
-   const hook=(a.k==='import'&&f.waitMe.length)
-    ? ' data-pjbatch="'+esc(f.waitMe[0].id)+'"'
-    : ' data-askthis="'+esc(a.t)+'"';
-   return '<button class="pjn-act" type="button"'+hook+'><span>'+esc(a.t)+'</span>'+CHEV+'</button>';
+ /* 逐条目标的证据状态。
+    关键是分清「测过没有」和「达标没有」，再分清「实测」和「算出来的」：
+      assay  真测过（ΔTm 来自 DSF，KD 来自 SPR/BLI）
+      calc   模型算的（可开发性）——它不能当成达标的证据
+      flag   按序列判定的（游离半胱氨酸）——也不是实测
+    这三类混在一起看，达成率会虚高。 */
+ function pjSpec(p){
+  const was=S.pid;S.pid=p.id;
+  const cs=(typeof CANDS==='function')?CANDS():[];
+  const t=(typeof tcpOf==='function')?tcpOf(p):null;
+  const rules=t?[t.primary].concat(t.constraints||[]):[];
+  const rows=rules.map((r,i)=>{
+   const f=(typeof FIELD!=='undefined'&&FIELD[r.k])||{};
+   const have=cs.filter(c=>mv(c,r.k)!=null).length;
+   const ok=cs.filter(c=>ruleOk(r,c)).length;
+   const kind=f.kind||'assay';
+   let state,note;
+   if(!have){state='none';note='还没有数据'}
+   else if(kind==='calc'){state='soft';note=have+' 条只有预测值，没有实测'}
+   else if(kind==='flag'){state='soft';note=have+' 条按序列判定，不是实测'}
+   else if(ok===have){state='done';note=have+' 条测过，全部达标'}
+   else {state='partial';note=have+' 条测过，'+ok+' 条达标'}
+   return {rule:r,k:r.k,primary:i===0,text:ruleText(r),
+           have,ok,total:cs.length,kind,state,note};
   });
-  if(!rows.length)return '<p class="pjn-empty">没有等你处理的事。</p>';
-  return rows.join('');
+  /* 四条全满足的有几条——这个数今天界面上一处都没有，
+     而它才是「这个课题走到哪了」的答案。 */
+  const hit=(typeof isHit==='function')?cs.filter(c=>isHit(c,p)).length:null;
+  S.pid=was;
+  return {rows,hit,total:cs.length,
+          /* 对照：目标里没有「赢过谁」，这本身是缺口，不拿数字去填 */
+          baseline:(p.baseline||null)};
  }
 
- function panel(p,f,convN){
-  const acts=f.asks.filter(a=>a.k!=='ask').slice(0,3).length;
+ const ORD={none:0,partial:1,soft:2,done:3};
+
+ /* ── 页头：规格书 ───────────────────────────────────────────────── */
+ function strip(p,sp){
+  if(!sp.rows.length)return '<span class="t-xs mut2">'+esc(goalText(p))+'</span>';
+  return '<div class="pjsp">'
+   +(sp.hit!=null?'<div class="pjsp-hit"><span class="pjsp-hit-n">'+N(sp.hit)
+     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足</span></div>':'')
+   +'<div class="pjsp-rules">'+sp.rows.map(r=>
+     '<div class="pjsp-i is-'+r.state+'">'
+     +'<span class="pjsp-r">'+esc(r.text)+'</span>'
+     +'<span class="pjsp-e">'+esc(r.note)+'</span></div>').join('')
+   +'</div></div>';
+ }
+
+ /* ── 右栏：下一步 ───────────────────────────────────────────────── */
+ function actions(f,sp){
+  /* 动作尽量由缺口推出来：哪条规格缺实测，就去测哪条。
+     接不到真面板的那几条会标出来，不假装自己是动作。 */
+  const gapAssay=sp.rows.filter(r=>r.kind==='assay'&&r.state!=='done')[0];
+  const out=[];
+  if(f.waitMe.length)out.push({t:'把 '+f.waitMe[0].id+' 的结果导进来',
+    why:'这批结果回来了，还没并进候选',hook:' data-pjbatch="'+esc(f.waitMe[0].id)+'"'});
+  const pick=f.asks.filter(a=>a.k==='pick')[0];
+  if(pick)out.push({t:pick.t,
+    why:gapAssay?esc(gapAssay.text)+' 还差 '+(gapAssay.have-gapAssay.ok)+' 条不达标':'',
+    hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
+  const rank=f.asks.filter(a=>a.k==='rank')[0];
+  if(rank)out.push({t:rank.t,why:'',hook:' data-askthis="'+esc(rank.t)+'"',soft:true});
+  if(!out.length)return '<p class="pjn-empty">没有等你处理的事。</p>';
+  return out.map(a=>'<button class="pjn-act'+(a.soft?' is-soft':'')+'" type="button"'+a.hook+'>'
+   +'<span class="pjn-act-t">'+esc(a.t)
+   +(a.why?'<small>'+a.why+'</small>':'')+'</span>'+CHEV+'</button>').join('');
+ }
+
+ function panel(p,f,sp,convN){
+  const gaps=sp.rows.filter(r=>r.state!=='done').sort((a,b)=>ORD[a.state]-ORD[b.state]);
+  const met=sp.rows.filter(r=>r.state==='done');
+  const prog=['R'+f.r,N(f.cands)+' 条候选']
+    .concat(f.running.length?[N(f.running.length)+' 个批次在跑']:[])
+    .concat(f.waitMe.length?[N(f.waitMe.length)+' 个等你处理']:[]).join(' · ');
+  const gapRow=r=>'<div class="pjn-gap is-'+r.state+'"><span class="pjn-gap-r">'+esc(r.text)
+    +(r.primary?'<em>主目标</em>':'')+'</span><span class="pjn-gap-e">'+esc(r.note)+'</span></div>';
   return '<div class="pjn">'
    +'<div class="pjn-h"><h2>下一步</h2></div>'
    +'<div class="pjn-b">'
-    + facts(f)
-    +'<div class="pjn-sec"><span class="pjn-lbl">待你处理'
-      +(acts?' <span class="num">'+acts+'</span>':'')+'</span>'+actions(f)+'</div>'
-    +'<div class="pjn-sec pjn-conv-sec"><span class="pjn-lbl">本课题的对话'
-      +' <span class="num">'+convN+'</span></span>'
+    +'<p class="pjn-prog">'+prog+'</p>'
+    +'<div class="pjn-sec"><span class="pjn-lbl">还差'
+      +(gaps.length?' '+N(gaps.length+(sp.baseline?0:1)):'')+'</span>'
+      +gaps.map(gapRow).join('')
+      /* 对照没设就直说。目标形如「超过最强基线」，没有对照的命中率没有参照。 */
+      +(sp.baseline?'':'<div class="pjn-gap is-none"><span class="pjn-gap-r">对照</span>'
+        +'<span class="pjn-gap-e">没有设对照，命中率没有参照</span></div>')
+    +'</div>'
+    +(met.length?'<div class="pjn-sec"><span class="pjn-lbl">已达成 '+N(met.length)+'</span>'
+      +met.map(gapRow).join('')+'</div>':'')
+    +'<div class="pjn-sec"><span class="pjn-lbl">待你处理</span>'+actions(f,sp)+'</div>'
+    +(f.best?'<p class="pjn-mdl">打分器 '+esc(f.best.name||f.best.id)
+      +'<span>留出 ρ '+N(f.best.rho.toFixed(3))
+      +(Number.isFinite(f.best.nTest)?'（'+N(f.best.nTest)+' 条'+(f.caveat?'，'+f.caveat:'')+'）':'')
+      +'</span></p>':'')
+    +'<div class="pjn-sec pjn-conv-sec"><span class="pjn-lbl">本课题的对话 '+N(convN)+'</span>'
       +'<span><button class="pjn-link" type="button" data-pjn-conv>打开对话'+CHEV+'</button></span>'
-      +'</div>'
+    +'</div>'
    +'</div></div>';
  }
 
@@ -26493,26 +26609,25 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
   if(!p||typeof pjFacts!=='function')return;
   const chat=document.querySelector('#view .pjx-chat');
   if(!chat||chat.querySelector('.pjn'))return;
-  const f=pjFacts(p);
+  const f=pjFacts(p), sp=pjSpec(p);
   const convN=(typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id).length:0)+1;
 
-  /* 输入框整个节点搬过去，不重做——重做就丢了它绑的那一堆事件 */
-  const ask=chat.querySelector('.pjx-ask');
-  chat.innerHTML=panel(p,f,convN);
-  if(ask)chat.querySelector('.pjn').appendChild(ask);
+  chat.innerHTML=panel(p,f,sp,convN);
 
-  /* 新塞进来的按钮不在 render 的绑定范围里，自己接 */
   chat.querySelectorAll('[data-pjbatch]').forEach(b=>b.onclick=()=>{
    S.jobPick=null;S.pjBatch=b.dataset.pjbatch;render()});
+  /* 输入框没了，askthis 不能再往本页的 textarea 里填，直接去对话页 */
   chat.querySelectorAll('[data-askthis]').forEach(b=>b.onclick=()=>{
-   S.ask=b.dataset.askthis;
-   const t=chat.querySelector('.pjx-ask textarea');if(t)t.value=S.ask;
-   if(typeof agentSend==='function')agentSend()});
+   S.ask=b.dataset.askthis;if(typeof go==='function')go('chat')});
   const cv=chat.querySelector('[data-pjn-conv]');
   if(cv)cv.onclick=()=>{ if(typeof go==='function')go('chat') };
 
-  /* 页头的主按钮：一屏不该有第三个入口指向同一个对话。
-     让给这个课题此刻真正该做的那件事。 */
+  /* 页头：灰字目标 → 规格书 */
+  const goal=document.querySelector('#view .pjx-title>span.t-xs');
+  if(goal){const d=document.createElement('div');d.innerHTML=strip(p,sp);
+   goal.replaceWith(d.firstElementChild||d)}
+
+  /* 主按钮让给真正的下一步 */
   const pri=document.querySelector('#view .pjx-new');
   if(pri&&f.waitMe.length){
    pri.innerHTML='处理 '+f.waitMe.length+' 个批次';
@@ -26524,7 +26639,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
  const prev=render;
  render=function(){
   const r=prev.apply(this,arguments);
-  const yes=on()&&(typeof ROUTE_HOME==='function'?ROUTE_HOME(S.route):S.route)==='project';
+  const yes=(typeof ROUTE_HOME==='function'?ROUTE_HOME(S.route):S.route)==='project';
   document.body.classList.toggle('pj-next',!!yes);
   if(yes){try{paint()}catch(e){}}
   return r;

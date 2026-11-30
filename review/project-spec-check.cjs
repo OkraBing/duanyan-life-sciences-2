@@ -6,11 +6,11 @@ let pass=0,fail=0;
 const ok=(n,c,m)=>{c?(pass++,console.log('  PASS '+n)):(fail++,console.log('  FAIL '+n+(m?'\n   '+m:'')))};
 (async()=>{
  const b=await chromium.launch();
- for(const [mode,qs] of [['现状',''],['下一步版','?next=1']]){
+ for(const [mode,qs] of [['v3','']]){
   console.log('\n— '+mode);
   for(const W of [390,1024,1280,1440,1680]){
    const p=await (await b.newContext({viewport:{width:W,height:760}})).newPage();
-   await p.goto(FILE+qs);await p.waitForTimeout(450);
+   await p.goto(FILE+qs,{waitUntil:'domcontentloaded',timeout:90000});await p.waitForTimeout(450);
    await p.evaluate(()=>{try{LS.set('pjtab','exp')}catch(e){};go('project')});
    await p.waitForTimeout(650);
    const r=await p.evaluate(()=>{
@@ -32,7 +32,7 @@ const ok=(n,c,m)=>{c?(pass++,console.log('  PASS '+n)):(fail++,console.log('  FA
    ok(W+' 不横滚',!r.hscroll,'页宽 '+r.docW+' > 视口 '+r.win);
    ok(W+' 没有被上下剪掉的内容',!r.vclip.length,r.vclip.join('；'));
    if(W===390)ok('390 下控件 ≥40px',!r.small.length,r.small.join('；'));
-   if(mode!=='现状'&&W===1440)ok('新面板的按钮有键盘焦点圈',r.nofocus===0,r.nofocus+' 个没有');
+   if(W===1440)ok('新面板的按钮有键盘焦点圈',r.nofocus===0,r.nofocus+' 个没有');
    await p.context().close();
   }
  }

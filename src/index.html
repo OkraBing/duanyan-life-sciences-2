@@ -3036,7 +3036,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include theme-bootcamp.css */
 /* @include visual-v2.css */
 /* @include visual-converge.css */
-/* @include project-next.css */
+/* @include project-spec.css */
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -9923,17 +9923,20 @@ function pjExpTab(p){
         <span class="pjx-card-m"><span class="num">R${b.round}</span> · <span class="num">${b.n}</span> 条 · ${esc(b.vendor)}</span>
       </span>
     </button>`};
+  /* 实验任务在前，模型训练在后。原来是反的——对一个要把候选送去测的人，
+     真实验是主线，打分器是辅助。NexoMiner 那份材料里也是这个关系：
+     模型选出靶点，湿实验定胜负。 */
   return `<div class="pjx-side-b pjx-exps">
-    <div class="pjx-sec"><span class="lbl">模型训练</span>
-      <span class="t-xs mut2 num">${M.length}</span><span class="grow"></span>
-      ${add('trainnew','新建训练任务','data-nav="trainnew"')}</div>
-    ${M.length?M.map(mcard).join('')
-      :`<span class="t-sm mut pjx-none">还没有训练任务</span>`}
     <div class="pjx-sec"><span class="lbl">实验任务</span>
       <span class="t-xs mut2 num">${B.length}</span><span class="grow"></span>
       ${add('labnew','发起新实验','data-act="labnew"')}</div>
     ${L2.length?L2.map(bcard).join('')
       :`<span class="t-sm mut pjx-none">还没有实验任务</span>`}
+    <div class="pjx-sec"><span class="lbl">模型训练</span>
+      <span class="t-xs mut2 num">${M.length}</span><span class="grow"></span>
+      ${add('trainnew','新建训练任务','data-nav="trainnew"')}</div>
+    ${M.length?M.map(mcard).join('')
+      :`<span class="t-sm mut pjx-none">还没有训练任务</span>`}
   </div>`;
 }
 V.project=()=>{
@@ -20881,7 +20884,7 @@ const rsBindShared=rsBind;rsBind=function(root){rsBindShared(root);root.querySel
 /* @include global-search.js */
 /* @include contextual-entries.js */
 /* @include workbench-todo.js */
-/* @include project-next.js */
+/* @include project-spec.js */
 /* @include visual-polish.js */
 
 keepLoad();

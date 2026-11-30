@@ -9,3 +9,6 @@ work/
 test-results/
 playwright-report/
 node_modules
+
+# 走查截图，随时可用 review/shot-project-compare.cjs 重出
+review/shots/
