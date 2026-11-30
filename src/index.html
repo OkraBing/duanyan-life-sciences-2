@@ -3335,7 +3335,7 @@ const S={
   gate:LS.get('gate',.70), sort:LS.get('sort',{k:'dTm',dir:'desc'}),
   page:1, sel:new Set(LS.get('sel',[])), dom:'全部', use:'全部',
   flt:LS.get('flt',{noCys:false,devMin:0,src:'全部',passOnly:false}), fltOpen:0, detail:null,
-  collapsed:LS.get('collapsed',0), askFiles:[], capf:'全部', capPick:null, ask:'',
+  collapsed:(LS.get('navresident',0)?LS.get('collapsed',0):(LS.set('navresident',1),LS.set('collapsed',0),0)), askFiles:[], capf:'全部', capPick:null, ask:'',
   ptab:'kb', ptab2:'route', mtab:LS.get('mtab','cur'), tid:null, toolN:null, cq:'', cf:'全部', pq:'', pf:'全部', ibf:'全部', jpf:'全部', dsid:null, chat:{}, bind:'p1', sid:null, shcap:'全部', dcap:'全部', dq:'', seek:'', vdiff:null,
   as:LS.get('as',0), failPage:1, depth:LS.get('depth','fast'), group:LS.get('group',0),
   bq:'', bDrawer:null, bTab:'log', checkpointPick:null
@@ -4067,9 +4067,9 @@ function paintNav(force){
              而 chat 页画的是 S.sid 那一段——点下去回到的是刚才那段旧对话。
              旧的那段不丢：有内容就先登记进「最近对话」，再换一个新的 sid。 */
           if(id==='chat'){newChat();return}
-          if(id.indexOf('pw:')===0){S.pid=id.slice(3);S.collapsed=1;LS.set('collapsed',1);go('pw');return}
+          if(id.indexOf('pw:')===0){S.pid=id.slice(3);go('pw');return}
           if(id.indexOf('task:')===0){const t=TASKS.find(x=>x.id===id.slice(5));
-            if(t&&t.pid){S.pid=t.pid;S.collapsed=1;LS.set('collapsed',1);go('pw')}else go('tasks');return}
+            if(t&&t.pid){S.pid=t.pid;go('pw')}else go('tasks');return}
           go(id)};
         host.appendChild(b);
       });
@@ -17115,10 +17115,7 @@ function render(){
   q('[data-go]',b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
   q('[data-projdw]',b=>b.onclick=()=>{S.projDw=b.dataset.projdw;render()});
   q('[data-proj]',b=>b.onclick=()=>{const p=DB.projects.find(x=>x.id===b.dataset.proj);S.projDw=null;
-    /* 进项目就折起导航：项目页自己有一整套二级导航（概览／假设／设计／结果／送检），
-       外面那一列这时候只是占地方。 */
-    S.pid=p.id;S.round=p.rounds.slice(-1)[0].i;
-    S.collapsed=1;LS.set('collapsed',1);go('pw')});
+    S.pid=p.id;S.round=p.rounds.slice(-1)[0].i;go('pw')});
   q('[data-round]',b=>b.onclick=()=>go('round',{round:+b.dataset.round}));
   q('[data-dom]',b=>b.onclick=()=>{S.dom=b.dataset.dom;render()});
   q('[data-ptab]',b=>b.onclick=()=>{S.ptab=b.dataset.ptab;render()});
@@ -18538,7 +18535,7 @@ function act(a,el){
         kb:[],tools:[],
         rounds:[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还没有开始',ctrl:0,failed:0,
           plan:{host:'',assay:[],reps:'n = 3',buffer:'',temp:''}}]});
-      S.pid=id;S.round=1;S.collapsed=1;LS.set('collapsed',1);
+      S.pid=id;S.round=1;
       go('pw');toast(`已创建「${n}」`);
     });return}
   if(a==='askfile'){

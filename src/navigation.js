@@ -240,21 +240,10 @@ V.materials=function(){let html=materialsViewBeforeInbox();
  return html;};
 V.files=V.materials;
 
-/* 三栏页面（科研对话、定时任务）进入时默认折叠侧栏，离开时恢复进入前的状态；
-   用户在三栏页里手动展开过，就尊重那次选择，不再反复折。 */
-(function(){
- const THREE_COL=new Set(['chat','schedules','schedulenew','scheduledetail']);
- const original=go;let before=null,userOverrode=false;
- go=function(r,o){
-  const wasThree=THREE_COL.has(S.route),isThree=THREE_COL.has(r);
-  if(isThree&&!wasThree){before=S.collapsed?1:0;userOverrode=false;if(!S.collapsed&&!matchMedia('(max-width:860px)').matches){S.collapsed=1;}}
-  else if(!isThree&&wasThree&&before!==null&&!userOverrode){S.collapsed=before;before=null;}
-  return original(r,o);
- };
- document.addEventListener('click',e=>{if(THREE_COL.has(S.route)&&e.target.closest('[data-a="side"],[data-act="side"]'))userOverrode=true;},true);
- /* 直接以 #chat / #schedules 打开页面时也一样折叠 */
- setTimeout(()=>{if(THREE_COL.has(S.route)&&!S.collapsed&&!matchMedia('(max-width:860px)').matches){before=0;S.collapsed=1;render();}},0);
-})();
+/* 导航栏常驻。
+   这里原先有一段：进科研对话、定时任务这些三栏页面就自动折起侧栏，离开再展开。
+   折叠是用户自己的选择（侧栏右上角那个按钮），页面不替他决定——
+   自动折起会让同一个导航在不同页面忽宽忽窄，人要先找导航在哪，才能开始找页面。 */
 
 /* 点已经选中的筛选胶囊 / 页签：状态不会变，不该触发整页重绘（会闪）。捕获阶段直接拦下。
    对话与课题页里的胶囊是多选开关，不在此列。 */
