@@ -9842,7 +9842,7 @@ function pjFacts(p){
   S.pid=was;
   /* ρ 必须和留出集条数一起说：n=6 的 0.943 和 n=24 的 0.943 不是一回事 */
   const caveat=!best?'':(best.rho<=0?'排序方向相反，暂不建议用于筛选':
-    best.rho<0.3?'偏弱':Number.isFinite(best.nTest)&&best.nTest<8?'条数少，这个数只能当参考':'');
+    best.rho<0.3?'相关性偏弱':Number.isFinite(best.nTest)&&best.nTest<8?'样本量偏小，仅作参考':'');
   const asks=[];
   if(waitMe.length)asks.push({t:'把 '+waitMe[0].id+' 的结果导进来',k:'import'});
   if(meas>=8)asks.push({t:'R'+r+' 这批里挑 24 条送去测'+((FIELD[fs[0]]||{}).n?'　'+FIELD[fs[0]].n:''),k:'pick'});
@@ -9948,7 +9948,7 @@ function pjExpTab(p){
 }
 V.project=()=>{
   if(S.pjtab==null)S.pjtab=LS.get('pjtab','kb');
-  const p=PRJ(), tab=['kb','tool','exp','st'].includes(S.pjtab)?S.pjtab:'kb';
+  const p=PRJ(), tab=['kb','tool','exp','st','conv'].includes(S.pjtab)?S.pjtab:'kb';
   if(LS.get('pjtab','kb')!==tab)LS.set('pjtab',tab);  /* 不管从哪儿切过来的，刷新都回到同一个页签 */
   const L=convOf(pjSid(p.id));
   const F=FILES(p.id).filter(e=>e.kind!=='kb'), up=(p.kb||[]), DC=DOCS(p.id);/* 知识库条目已在 up 里列了，FILES 里那份不再重复列一遍 */
@@ -9981,9 +9981,12 @@ V.project=()=>{
         aria-orientation="vertical" aria-label="拖动调整知识库宽度"
         title="拖动调整宽度，双击还原"></button>
       <div class="pjx-tabs">
-        ${[['kb','知识库'],['tool','工具'],['exp','实验'],['st','定时']].map(([k,n])=>{
-        /* 定时：第二版把定时任务放回课题里；有计划时页签后带个数 */
-        const c=k==='st'&&typeof stForProject==='function'?stForProject(p.id).length:0;
+        ${[['kb','知识库'],['tool','工具'],['exp','实验'],['st','定时'],['conv','对话']].map(([k,n])=>{
+        /* 定时：第二版把定时任务放回课题里；有计划时页签后带个数
+           对话：原先挂在右栏底部，和「下一步」挤在一起。它是这个课题的一类内容，
+           不是下一步要做的事，所以移到页签里，右栏只留「下一步」。 */
+        const c=k==='st'&&typeof stForProject==='function'?stForProject(p.id).length
+          :k==='conv'&&typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id).length:0;
         return `<button class="pjx-tab${tab===k?' is-on':''}" type="button" data-pjtab="${k}"
           aria-current="${tab===k?'page':'false'}">${n}${c?`<span class="pjx-tab-c num">${c}</span>`:''}</button>`}).join('')}
       </div>
@@ -10026,7 +10029,7 @@ V.project=()=>{
             <strong class="t-md" style="color:var(--ink)">还没有资料</strong>
             <span class="t-sm mut">点右上角的 ＋ 添加资料</span></div>`}
         <button class="stp-all" type="button" data-ce-mat-pid="${esc(p.id)}">在资料空间打开</button>
-      </div>`:tab==='exp'||tab==='st'?'':`
+      </div>`:tab==='exp'||tab==='st'||tab==='conv'?'':`
       <div class="pjx-side-h"><span class="lbl">已启用</span><span class="grow"></span>
         <span class="t-xs mut2 num">${ENABLED().length + dsSrcEnabled().length}</span>
         <!-- 这一页只能开关已经接进来的。要添新的得去市场，所以开一个新标签页，
@@ -10059,6 +10062,7 @@ V.project=()=>{
       </div>`}
       ${tab==='exp'?pjExpTab(p):''}
       ${tab==='st'&&typeof pjSchedTab==='function'?pjSchedTab(p):''}
+      ${tab==='conv'&&typeof pjConvTab==='function'?pjConvTab(p):''}
     </aside>
 
     <section class="pjx-chat">
@@ -20823,7 +20827,30 @@ V.toolnew=()=>rsResourceForm('tool');V.databasenew=()=>rsResourceForm('database'
 const rsBuiltinShelf=V.shelf,rsBuiltinData=V.data;
 function rsMarketTabs(kind){return '<div class="rs-market-tabs" role="group" aria-label="资源范围">'+(kind==='tool'?[['catalog','市场'],['mine','我的']]:[['catalog','公共数据集'],['mine','我的数据集']]).map(([k,n])=>'<button type="button" data-rs-market-tab="'+k+'" data-rs-kind="'+kind+'" class="'+((RS.marketTab||'catalog')===k?'is-on':'')+'" aria-pressed="'+((RS.marketTab||'catalog')===k)+'">'+n+'</button>').join('')+'</div>';}
 function rsMarketPage(kind,scope=RS.marketTab){const isTool=kind==='tool',personal=S.route==='tools',noun=isTool?'工具':'数据库',title=personal?'工具':isTool?'科研工具':'数据库',create='<button class="btn btn-pri" type="button" data-rs-new-resource="'+kind+'">新建'+noun+'</button>';
- if(scope==='mine'){const items=RS.data.resources.filter(r=>r.kind===kind&&r.owner==='me');return '<div class="page rs">'+rsHeader(title,'管理自己的文件、版本与发布状态。',create)+(personal?'':rsMarketTabs(kind))+(items.length?'<div class="rs-project-grid">'+items.map(rsResourceCard).join('')+'</div>':'<div class="rs-empty"><h2>创建你的第一个'+noun+'</h2><p>上传文件、完善信息，建立可以复用的资源版本。</p>'+create+'</div>')+'</div>';}
+ if(scope==='mine'){
+  /* 「我的」原先自己搭了一个 .rs-head（标题 + 一行说明 + 新建，高 32），
+     而「公共」用的是内置页的 .pg-hd（标题 + 搜索框 + 新建，高 76）。
+     两个页签各一套页头，切过去页签行整条往上跳。
+     这里让「我的」用和「公共」一模一样的那一行，页签行才不动。
+     顺带给「我的」补上搜索框——原先这个页签根本没法搜。 */
+  const q=String(kind==='database'?(S.dq||''):(S.tq||'')).toLowerCase();
+  const all=RS.data.resources.filter(r=>r.kind===kind&&r.owner==='me');
+  const items=q?all.filter(r=>[r.name,r.slug,r.description,...(r.tags||[])].join(' ').toLowerCase().includes(q)):all;
+  const head=personal?rsHeader(title,'管理自己的文件、版本与发布状态。',create)
+   :'<div class="pg-hd"><div class="row wrap" style="align-items:flex-end">'
+     +'<div class="col grow" style="gap:6px"><h1>'+esc(title)+'</h1></div>'
+     +(kind==='database'
+       ?'<div class="field" style="width:auto"><label class="sr" for="dq">搜索</label>'
+        +'<input id="dq" class="input" value="'+esc(S.dq||'')+'" placeholder="搜我发布的数据集"'
+        +' style="width:13.75rem;height:2rem;min-height:2rem"></div>'
+       :'')
+     +create+'</div></div>';
+  const body=items.length?'<div class="rs-project-grid">'+items.map(rsResourceCard).join('')+'</div>'
+   :q?'<div class="empty is-miss"><div class="col" style="gap:4px">'
+      +'<strong class="t-md" style="color:var(--ink)">没有匹配「'+esc(q)+'」的'+noun+'</strong>'
+      +'<span class="t-sm">清空搜索词看全部</span></div></div>'
+   :'<div class="rs-empty"><h2>创建你的第一个'+noun+'</h2><p>上传文件、完善信息，建立可以复用的资源版本。</p>'+create+'</div>';
+  return '<div class="page rs">'+head+(personal?'':rsMarketTabs(kind))+body+'</div>';}
  let html=(isTool?rsBuiltinShelf:rsBuiltinData)();html=html.replace('<h1>'+title+'</h1>','<h1>'+title+'</h1>');
  /* 主按钮放在搜索框右边：全站别的页面都是「次要按钮…搜索…主按钮」这个顺序，
     这里原来把黑实心按钮插在搜索框左边，一眼就看出来不是一套。 */

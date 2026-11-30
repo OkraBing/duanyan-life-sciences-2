@@ -74,16 +74,24 @@
  function actions(f,sp){
   /* 动作尽量由缺口推出来：哪条规格缺实测，就去测哪条。
      接不到真面板的那几条会标出来，不假装自己是动作。 */
+  /* 这一块是任务清单，不接对话生成，所以卡面写的是任务名：动词 + 对象。
+     原先直接把对话里的那句话搬上来（「把 B-P1-004 的结果导进来」），
+     读起来像是谁在跟你说话，而这里没有人在说话。 */
   const gapAssay=sp.rows.filter(r=>r.kind==='assay'&&r.state!=='done')[0];
+  /* 规格写作「ΔTm ≥ 5 ℃」，任务名里只要指标本身 */
+  const fname=gapAssay?String(gapAssay.text).split(/[≥≤=<>]/)[0].trim():'';
   const out=[];
-  if(f.waitMe.length)out.push({t:'把 '+f.waitMe[0].id+' 的结果导进来',
-    why:'这批结果回来了，还没并进候选',hook:' data-pjbatch="'+esc(f.waitMe[0].id)+'"'});
+  if(f.waitMe.length)out.push({t:'导入 '+f.waitMe[0].id+' 实测结果',
+    why:'已回传，未并入候选库',hook:' data-pjbatch="'+esc(f.waitMe[0].id)+'"'});
   const pick=f.asks.filter(a=>a.k==='pick')[0];
-  if(pick)out.push({t:pick.t,
-    why:gapAssay?esc(gapAssay.text)+' 还差 '+(gapAssay.have-gapAssay.ok)+' 条不达标':'',
+  if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 条送测'+(fname?' '+fname:''),
+    why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
+      +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
     hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
   const rank=f.asks.filter(a=>a.k==='rank')[0];
-  if(rank)out.push({t:rank.t,why:'',hook:' data-askthis="'+esc(rank.t)+'"',soft:true});
+  if(rank)out.push({t:'用 '+esc(f.best&&(f.best.name||f.best.id)||'评分器')+' 重新排序候选',
+    why:'候选未按预测值排序',
+    hook:' data-askthis="'+esc(rank.t)+'"',soft:true});
   if(!out.length)return '<p class="pjn-empty">没有等你处理的事。</p>';
   return out.map(a=>'<button class="pjn-act'+(a.soft?' is-soft':'')+'" type="button"'+a.hook+'>'
    +'<span class="pjn-act-t">'+esc(a.t)
@@ -112,13 +120,10 @@
     +(met.length?'<div class="pjn-sec"><span class="pjn-lbl">已达成 '+N(met.length)+'</span>'
       +met.map(gapRow).join('')+'</div>':'')
     +'<div class="pjn-sec"><span class="pjn-lbl">待你处理</span>'+actions(f,sp)+'</div>'
-    +(f.best?'<p class="pjn-mdl">打分器 '+esc(f.best.name||f.best.id)
+    +(f.best?'<p class="pjn-mdl">当前模型 '+esc(f.best.name||f.best.id)
       +'<span>留出 ρ '+N(f.best.rho.toFixed(3))
-      +(Number.isFinite(f.best.nTest)?'（'+N(f.best.nTest)+' 条'+(f.caveat?'，'+f.caveat:'')+'）':'')
+      +(Number.isFinite(f.best.nTest)?'（留出集 '+N(f.best.nTest)+' 条'+(f.caveat?'，'+f.caveat:'')+'）':'')
       +'</span></p>':'')
-    +'<div class="pjn-sec pjn-conv-sec"><span class="pjn-lbl">本课题的对话 '+N(convN)+'</span>'
-      +'<span><button class="pjn-link" type="button" data-pjn-conv>打开对话'+CHEV+'</button></span>'
-    +'</div>'
    +'</div></div>';
  }
 
@@ -172,3 +177,33 @@
   return r;
  };
 })();
+
+/* ── 对话页签 ───────────────────────────────────────────────────
+   「本课题的对话」原先挂在右栏底部，和「下一步」混在一块。
+   它是这个课题的一类内容（和知识库、工具、实验同级），不是下一步要做的事，
+   所以做成页签。右栏从此只回答一件事：还差什么、下一步做什么。 */
+function pjConvTab(p){
+ const rows=(typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id):[]);
+ const plus='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"'
+  +' stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
+ const head='<div class="pjx-side-h"><span class="lbl">本课题的对话</span><span class="grow"></span>'
+  +'<span class="t-xs mut2 num">'+rows.length+'</span>'
+  +'<button class="pjx-add" type="button" data-pjconv-new aria-label="新建对话" title="新建对话">'+plus+'</button></div>';
+ if(!rows.length)return head+'<div class="pjx-side-b">'
+  +'<span class="t-sm mut" style="padding:var(--s3) 0">这个课题还没有对话。</span></div>';
+ return head+'<div class="pjx-side-b">'+rows.map(s=>
+  '<button class="pjx-f" type="button" data-pjconv-pick="'+esc(s.id)+'" title="'+esc(s.title)+'">'
+  +'<span class="col grow" style="gap:1px;min-width:0">'
+  +'<span class="pjx-f-n">'+esc(s.title)+'</span>'
+  +'<span class="t-xs mut2">'+esc(s.at)+'</span></span></button>').join('')
+  +'<button class="stp-all" type="button" data-go="chats">全部对话</button></div>';
+}
+document.addEventListener('click',function(e){
+ const el=e.target.closest&&e.target.closest('[data-pjconv-new],[data-pjconv-pick]');
+ if(!el)return;
+ const p=(typeof PRJ==='function')?PRJ():null;if(!p)return;
+ if(typeof pjSid==='function'){const k=pjSid(p.id);S.sid=k;S.bind=p.id;
+  if(typeof CONV!=='undefined'&&!CONV[k])CONV[k]=[]}
+ if(el.dataset.pjconvPick)S.sid=el.dataset.pjconvPick;
+ if(typeof go==='function')go('chat');
+});
