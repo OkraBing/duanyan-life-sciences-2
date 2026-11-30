@@ -3036,6 +3036,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include theme-bootcamp.css */
 /* @include visual-v2.css */
 /* @include visual-converge.css */
+/* @include project-next.css */
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -9819,7 +9820,9 @@ function pjSid(pid){return 'pj:'+(pid||S.pid)}
    多少条已回流、有没有能用的打分器，然后给两条真的点得下去的下一步。
    每一条都是数出来的；数不出来的就不说。
    它不进 CONV：状态会变，存下来的开场白第二天就是错的。 */
-function pjOpener(p){
+/* 这一段数字是开场白和「下一步」面板共用的唯一出处。
+   抽出来是因为两处都要用同一批数：各算各的，迟早对不上。 */
+function pjFacts(p){
   const was=S.pid;S.pid=p.id;
   const cs=CANDS(), fs=projFields(p);
   const meas=cs.filter(c=>fs.some(k=>mv(c,k)!=null)).length;
@@ -9830,26 +9833,31 @@ function pjOpener(p){
   const best=ms.slice().sort((a,b)=>Math.abs(b.rho)-Math.abs(a.rho))[0];
   const r=p.rounds.length;
   S.pid=was;
-  const bits=[];
-  bits.push('现在在 R'+r+'，'+cs.length+' 条候选里有 '+meas+' 条带实测值');
-  if(running.length)bits.push(running.length+' 个批次在跑');
-  if(waitMe.length)bits.push(waitMe.length+' 个批次等你处理（'+esc(waitMe[0].id)+'　'+esc((nextStep(waitMe[0])||{}).act||'')+'）');
-  if(best)bits.push('有一个能用的打分器 '+esc(best.name||best.id)
-    /* ρ 必须和留出集条数一起说：n=6 的 0.943 和 n=24 的 0.943 不是一回事 */
-    +'（留出 ρ '+best.rho.toFixed(3)+(Number.isFinite(best.nTest)?'，留出集 '+best.nTest+' 条':'')
-    +(best.rho<=0?'，排序方向相反，暂不建议用于筛选':
-      best.rho<0.3?'，偏弱':Number.isFinite(best.nTest)&&best.nTest<8?'，条数少，这个数只能当参考':'')+'）');
+  /* ρ 必须和留出集条数一起说：n=6 的 0.943 和 n=24 的 0.943 不是一回事 */
+  const caveat=!best?'':(best.rho<=0?'排序方向相反，暂不建议用于筛选':
+    best.rho<0.3?'偏弱':Number.isFinite(best.nTest)&&best.nTest<8?'条数少，这个数只能当参考':'');
   const asks=[];
-  if(waitMe.length)asks.push('把 '+waitMe[0].id+' 的结果导进来');
-  if(meas>=8)asks.push('R'+r+' 这批里挑 24 条送去测'+((FIELD[fs[0]]||{}).n?'　'+FIELD[fs[0]].n:''));
-  if(best&&best.rho>0.3)asks.push('用 '+(best.name||best.id)+' 给现在的候选排个序');
-  asks.push('这一轮还能不能再往上推');
+  if(waitMe.length)asks.push({t:'把 '+waitMe[0].id+' 的结果导进来',k:'import'});
+  if(meas>=8)asks.push({t:'R'+r+' 这批里挑 24 条送去测'+((FIELD[fs[0]]||{}).n?'　'+FIELD[fs[0]].n:''),k:'pick'});
+  if(best&&best.rho>0.3)asks.push({t:'用 '+(best.name||best.id)+' 给现在的候选排个序',k:'rank'});
+  asks.push({t:'这一轮还能不能再往上推',k:'ask'});
+  return {r,cands:cs.length,meas,waitMe,running,best,caveat,asks};
+}
+function pjOpener(p){
+  const f=pjFacts(p);
+  const bits=[];
+  bits.push('现在在 R'+f.r+'，'+f.cands+' 条候选里有 '+f.meas+' 条带实测值');
+  if(f.running.length)bits.push(f.running.length+' 个批次在跑');
+  if(f.waitMe.length)bits.push(f.waitMe.length+' 个批次等你处理（'+esc(f.waitMe[0].id)+'　'+esc((nextStep(f.waitMe[0])||{}).act||'')+'）');
+  if(f.best)bits.push('有一个能用的打分器 '+esc(f.best.name||f.best.id)
+    +'（留出 ρ '+f.best.rho.toFixed(3)+(Number.isFinite(f.best.nTest)?'，留出集 '+f.best.nTest+' 条':'')
+    +(f.caveat?'，'+f.caveat:'')+'）');
   return `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
     <div class="turn-b">
       <p class="turn-p">${esc(p.name)}，${esc(bits.join('；'))}。从哪一步开始？</p>
       <div class="row wrap" style="gap:6px;margin-top:var(--s3)">
-        ${asks.slice(0,3).map(a=>`<button class="ch" type="button" data-askthis="${esc(a)}"
-          >${esc(a)}</button>`).join('')}
+        ${f.asks.slice(0,3).map(a=>`<button class="ch" type="button" data-askthis="${esc(a.t)}"
+          >${esc(a.t)}</button>`).join('')}
       </div>
     </div></div>`;
 }
@@ -20873,6 +20881,7 @@ const rsBindShared=rsBind;rsBind=function(root){rsBindShared(root);root.querySel
 /* @include global-search.js */
 /* @include contextual-entries.js */
 /* @include workbench-todo.js */
+/* @include project-next.js */
 /* @include visual-polish.js */
 
 keepLoad();

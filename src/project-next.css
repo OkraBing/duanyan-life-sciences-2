@@ -1,0 +1,112 @@
+/* ========================================================================
+   课题详情「下一步」版 · 对比稿（2026-11-30）
+
+   默认不生效：只有 body 上挂了 pj-next 才换（?next=1 打开）。
+   现状和新版在同一个构建里，可以来回切着看。
+
+   改的是三件事：
+   1. 宽度对调。现在左列（知识库/工具/实验/定时）锁死 17rem，右边对话跟着窗口涨：
+      1280 下 704、1440 下 864、1680 下 1104。窗口越宽，涨的全是空输入框，
+      而装内容的那列永远 272px，卡片名被挤到 124px。反过来：左列涨，右栏固定 24rem。
+   2. 右栏从「对话」改成「下一步」。它本来就不是对话——每次进来说同一段话、
+      给三个按钮，那是一份状态简报，只是穿了对话的壳。
+   3. 底下那块输入框收成一行，打字（聚焦）才展开成完整的对话输入。
+   ====================================================================== */
+
+/* ── 1. 宽度对调 ───────────────────────────────────────────────────── */
+body.pj-next .pjx-side{flex:1 1 auto;width:auto;min-width:20rem}
+body.pj-next .pjx-chat{flex:0 0 var(--pjnw,24rem);width:var(--pjnw,24rem);
+  min-width:0;border-left:1px solid var(--line);background:var(--paper)}
+
+/* ── 2.「下一步」面板 ─────────────────────────────────────────────── */
+.pjn{display:flex;flex-direction:column;height:100%;min-height:0}
+
+.pjn-h{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  height:2.75rem;box-sizing:border-box;padding:0 16px;
+  border-bottom:1px solid var(--line)}
+.pjn-h h2{margin:0;font-size:13px;font-weight:600;color:var(--ink)}
+
+.pjn-b{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:16px;display:flex;flex-direction:column;gap:20px}
+
+/* 状态：键值对，不是一整段话。每次进来要找的是「现在到哪了」，
+   扫四行比读一句 80 字的复合句快。 */
+.pjn-kv{display:grid;grid-template-columns:3.5rem minmax(0,1fr);
+  gap:7px 12px;margin:0;font-size:12px;line-height:1.6}
+.pjn-kv dt{color:var(--ink-3)}
+.pjn-kv dd{margin:0;color:var(--ink);min-width:0}
+.pjn-sub{display:block;margin-top:1px;color:var(--ink-3)}
+
+.pjn-sec{display:flex;flex-direction:column;gap:6px}
+.pjn-sec>.pjn-lbl{display:flex;align-items:baseline;gap:6px;
+  font-size:12px;font-weight:600;color:var(--ink)}
+.pjn-sec>.pjn-lbl .num{font-weight:400;color:var(--ink-3)}
+
+/* 动作行：整行可点，右边一个角标。不是 chip——chip 看着像「发一句话」，
+   这些点下去是真的开面板。 */
+.pjn-act{display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 10px;text-align:left;font:inherit;font-size:12px;line-height:1.5;
+  color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;cursor:pointer;
+  transition:border-color .14s,background .14s}
+.pjn-act:hover{border-color:var(--ink-4);background:var(--surface-2)}
+.pjn-act:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pjn-act>span{flex:1 1 auto;min-width:0}
+.pjn-act>svg{flex:none;color:var(--ink-4)}
+
+.pjn-empty{font-size:12px;color:var(--ink-3);padding:2px 0}
+
+/* ── 3. 输入框先收成一行，聚焦才展开 ──────────────────────────────── */
+body.pj-next .pjx-ask{padding:12px 16px;border-top:1px solid var(--line);
+  background:var(--surface)}
+body.pj-next .pjx-ask .ask-bar,
+body.pj-next .pjx-ask .ask-chips{display:none}
+body.pj-next .pjx-ask:focus-within .ask-bar{display:flex}
+body.pj-next .pjx-ask:focus-within .ask-chips{display:flex}
+body.pj-next .pjx-ask .ask-t{min-height:2.25rem}
+
+/* 窄到堆叠之后，右栏回到自动高度，否则「下一步」会占掉半屏 */
+@media(max-width:980px){
+  body.pj-next .pjx-side{min-width:0}
+  body.pj-next .pjx-chat{flex:0 0 auto;width:100%;border-left:0;
+    border-top:1px solid var(--line)}
+}
+
+/* ── 4. 左列变宽之后冒出来的两件事 ───────────────────────────────────
+   这两条是把宽度对调之后才看得见的，现状那版不存在。 */
+
+/* 4a. 页签 .pjx-tab 是 flex:1 0 0px，列窄的时候看不出来，
+   撑到 974 之后「知识库 工具 实验 定时」就被均分到整条，中间隔着两三百 px。
+   页签是一组词，不是一条导航栏。 */
+body.pj-next .pjx-tab{flex:0 0 auto}
+body.pj-next .pjx-tabs{gap:28px}   /* 不均分之后原来的 gap 太小，四个词会连成一串 */
+
+/* 4b. 一列到底的列表在 974 宽下，每行右边空着六百多 px。
+   宽度不是用来把一行拉长的，是用来多放一列。
+   22rem 一档：1280（左 592）一列，1440（左 752）和 1680（左 974）两列。
+   再往下降到 18rem 的话 1280 能排两列，但每列只剩 291——
+   那又回到今天这个宽度，名字还是放不下，白排。 */
+body.pj-next .pjx-side-b{display:grid;align-content:start;
+  grid-template-columns:repeat(auto-fill,minmax(22rem,1fr));gap:6px 10px;
+  /* 必须写 max-content。卡片自己是 overflow:hidden 的 flex 列，
+     在网格里它的自动最小高度退成 0，隐式行就会算出 51.7 而不是 66，
+     第二行又被剪掉一半——和改成网格之前那个 flex-shrink 的毛病一模一样，
+     换了个容器又犯一次。 */
+  grid-auto-rows:max-content}
+body.pj-next .pjx-side-b>.pjx-sec,
+body.pj-next .pjx-side-b>.pjx-none,
+body.pj-next .pjx-side-b>.lbl,
+body.pj-next .pjx-side-b>p,
+body.pj-next .pjx-side-b>span{grid-column:1/-1}
+body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
+
+/* ── 5.「本课题的对话」贴着输入框 ─────────────────────────────────
+   上面是「要你动手的事」，下面是「要想一想的事」，中间隔开。
+   它不是动作，所以不给实心框，弱一档。 */
+.pjn-conv-sec{margin-top:auto;padding-top:16px}
+.pjn-link{display:inline-flex;align-items:center;gap:4px;
+  border:0;background:none;padding:0;cursor:pointer;
+  font:inherit;font-size:12px;color:var(--ink-2)}
+.pjn-link:hover{color:var(--ink);text-decoration:underline}
+.pjn-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.pjn-link>svg{color:var(--ink-4)}
