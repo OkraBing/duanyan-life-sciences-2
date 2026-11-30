@@ -169,7 +169,10 @@ C(27,'A','刷新后对话不假装还在',async(pg,h)=>{await h.go();
    要守的规矩没变——课题那段对话是它自己的，不和别的会话混。 */
 C(28,'A','从课题进对话，进的是这个课题自己那一段',async(pg,h)=>{await h.go('#projects');
   await h.proj('p1');
-  await pg.click('[data-pjn-conv]');await pg.waitForTimeout(600);
+  /* 2026-11-30：「本课题的对话」从右栏底部移进了页签。
+     页签里「＋」开的是这个课题自己那一段（点已有条目开的是那一条，是另一回事）。 */
+  await pg.click('.pjx-tab:has-text("对话")');await pg.waitForTimeout(400);
+  await pg.click('[data-pjconv-new]');await pg.waitForTimeout(600);
   const want=await h.ev(()=>pjSid('p1')), got=await h.ev(()=>S.sid);
   if(got!==want)return '进去的不是课题会话：'+got+'，应为 '+want;
   await h.say('比一下处理组和对照组哪些基因变了',1800);
