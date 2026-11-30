@@ -181,3 +181,52 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 #view .scard-no{margin:6px 0 0;font-size:11px;line-height:1.6;color:var(--ink-2)}
 #view .scard-no>span{display:inline-block;margin-right:6px;color:var(--ink-3)}
 #view .scard-no.is-gap{color:var(--ink-4)}
+
+/* ── 侧栏折叠按钮：回到 logo 那一行的右上角 ─────────────────────────
+   这一条要盖掉 theme-bootcamp.css 第 470–482 行那套「放到底部一整行」的写法，
+   以及更早几处 absolute 定位（178 / 372 / 399 / 404 / 422）。
+   它们层层 !important 叠着，所以这里按两种状态各写死一次，不再互相覆盖。 */
+
+/* 品牌行：logo + 文字在左，按钮贴右上 */
+#side .brand{align-items:flex-start}
+
+/* 展开态：右上角一颗图标按钮，不带「收起侧栏」四个字——
+   那四个字是它待在独立一行时才需要的说明，回到角上就靠 aria-label 和 title。 */
+#side:not([data-collapsed="1"]) .side-toggle{
+  position:static!important;top:auto!important;left:auto!important;transform:none!important;
+  flex:0 0 auto!important;margin-left:auto!important;
+  width:28px!important;min-width:28px!important;max-width:28px!important;
+  height:28px!important;min-height:28px!important;max-height:28px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:1px solid transparent!important;border-radius:8px!important;
+  background:transparent!important;color:var(--ink-3)!important}
+#side:not([data-collapsed="1"]) .side-toggle::after{content:none!important}
+
+/* 收起态：72px 的栏里放不下。
+   量出来的：左边距 11 + logo 30 + 按钮 24 + 右边距 7 = 72，零间隙，
+   实测 logo 右边缘 46、按钮起点 41，重叠 5px。缩到 20px 也只是更难点。
+   而且 theme-bootcamp.css:176 用 !important 把这一行锁成 60px，为的是
+   搜索框（y=70）和导航（y=116）在两种状态下都不跳位——按钮换行会破坏它。
+
+   所以收起态把它做成贴在侧栏右边线上的一颗小圆钮：绝对定位，不占布局，
+   两种状态下它都在右上角，位置语义一致。 */
+#side[data-collapsed="1"]{overflow:visible}
+#side[data-collapsed="1"] .brand{position:relative}
+#side[data-collapsed="1"] .side-toggle{
+  position:absolute!important;right:-11px!important;top:22px!important;left:auto!important;
+  margin:0!important;transform:none!important;
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:22px!important;min-height:22px!important;max-height:22px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:1px solid var(--line)!important;border-radius:50%!important;
+  background:var(--surface)!important;color:var(--ink-3)!important;
+  box-shadow:var(--sh-1)!important;z-index:5!important}
+
+#side .side-toggle:hover{background:var(--surface-2)!important;color:var(--ink)!important}
+#side .side-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* 触屏上这颗按钮也要够手指点 */
+@media(pointer:coarse),(max-width:600px){
+  #side .side-toggle{width:40px!important;min-width:40px!important;max-width:40px!important;
+    height:40px!important;min-height:40px!important;max-height:40px!important}
+}

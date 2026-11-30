@@ -200,13 +200,16 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 
-/* 侧栏折叠按钮挪到搜索框正下方、导航分组正上方：
-   展开时写「收起侧栏」，折叠时只剩图标，和导航图标站在同一列。
-   它在两种状态下都占同一行同样的高度，所以折叠前后 logo、搜索、导航都不会跳位，
-   也不会压住 logo——放在页脚找不到，放在 logo 那一行又会挤它。 */
+/* 2026-11-30：折叠按钮搬回 logo 那一行的右上角（用户指定的位置）。
+   原来挪到搜索框下面是怕「挤 logo」，但 232px 下品牌行右边本来就是空的，
+   logo + 端砚/生命科学 一共占不到 150px，不挤。搬回去还省掉一整行。
+
+   收起态（72px）那一行放不下两个东西，所以这时按钮回到 logo 正下方，
+   和导航图标同一条竖线——这是 theme-bootcamp 一开始的做法。
+   两种状态的定位都写在 project-spec.css 末尾，统一一处。
+
+   这里不再搬 DOM：index.html 里按钮本来就在 .brand 里，让它待着。 */
 (function sideToggleMount(){
- const t=document.querySelector('#side .side-toggle'),trigger=document.querySelector('#side .gs-trigger');
- if(!t||!trigger)return;
- const row=document.createElement('div');row.className='side-toggle-row';row.appendChild(t);
- trigger.insertAdjacentElement('afterend',row);
+ const t=document.querySelector('#side .side-toggle');
+ if(t&&!t.getAttribute('aria-label'))t.setAttribute('aria-label','收起侧栏');
 })();
