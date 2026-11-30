@@ -377,3 +377,10 @@ dialog{border-radius:12px}
  width:8px!important;min-width:0!important;height:8px!important;padding:0!important;
  border-radius:50%!important;font-size:0!important;line-height:0!important;
  box-shadow:0 0 0 2px var(--surface)!important}
+
+
+/* ===== 25、异常分桶标签（2026-11-30）=====
+   「异常」说的是出事了，桶说的是哪一层出的事。两者并排，桶更轻。 */
+#view .lv-bucket{display:inline-flex;align-items:center;height:1.375rem;
+  padding:0 .5rem;border-radius:999px;background:var(--err-soft);color:var(--err);
+  font-size:.6875rem;line-height:1;white-space:nowrap}

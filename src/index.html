@@ -5163,7 +5163,8 @@ function atSkills(){
   const on=ENABLED();
   return ABIL.map(a=>({k:'cap:'+a.id,n:a.n,s:a.eg,kind:'能力',hue:a.hue}))
     .concat(MY_TOOLS().map(m=>({k:'mdl:'+m.id,n:m.name||m.id,
-      s:m.id+'　训在 '+(m.ds||'本课题实测')+'　留出 ρ '+m.rho.toFixed(3),
+      s:m.id+'　训在 '+(m.ds||'本课题实测')+'　留出 ρ '+m.rho.toFixed(3)
+        +(Number.isFinite(m.nTest)?'（'+m.nTest+' 条）':''),
       kind:'我的模型',hue:'dry'})))
     .concat(on.map(n=>{const t=toolBy(n);
       return {k:'tool:'+n,n:n,s:(t&&t.s)||'',kind:'工具',hue:(t&&t.cap==='wet')?'wet':'dry'}}));
@@ -6246,7 +6247,7 @@ function mdlCur(){
         <td class="t-sm num">${esc(tgtName(m.target))}</td>
         <td class="t-sm">${esc(m.method||'SFT')}</td>
         <td class="t-sm num c-src">${dsLabel(m)}</td>
-        <td class="t-sm num"${Number.isFinite(m.rho)&&Number.isFinite(m.nTest)&&m.nTest<8?' title="留出集只有 '+m.nTest+' 条，这个数波动很大，只能当参考"':''}>${Number.isFinite(m.rho)?m.rho.toFixed(3)+(Number.isFinite(m.nTest)?'<span class="t-xs mut2">　n='+m.nTest+'</span>':''):'—'}</td>
+        <td class="t-sm num"${Number.isFinite(m.rho)&&Number.isFinite(m.nTest)&&m.nTest<8?' title="留出集只有 '+m.nTest+' 条，样本量偏小，仅作参考"':''}>${Number.isFinite(m.rho)?m.rho.toFixed(3)+(Number.isFinite(m.nTest)?'<span class="t-xs mut2">　n='+m.nTest+'</span>':''):'—'}</td>
         ${atCell(m.at)}
         ${acts([
           status.serviceId?{n:'查看服务',attr:`data-deploy-service="${esc(status.serviceId)}"`}
@@ -7097,9 +7098,27 @@ const RESEARCH_AGENT_PROMPTS={
   ['lab','数据质控','请帮我梳理组学数据的质量控制指标。']
  ]
 };
+/* 快捷入口原先是六个领域 +五个能力名：「蛋白质研究」「序列分析」「结构预测」。
+   需求方的结论是笼统提问不属于高价值科学任务，而且这些入口点下去也不出结果——
+   它们只是往输入框里填一句同样笼统的话。
+
+   换成这个课题此刻真的能跑的整句，句子里带着真实的批次号、轮次和模型名。
+   来源是 pjFacts(p).asks，和课题页右栏「待你处理」算的是同一份事实，
+   所以两处永远说的是同一件事。 */
+const RESEARCH_ASK_IC={import:'lab',pick:'des',rank:'seek',ask:'str'};
+function researchQuickAsks(){
+  const p=(typeof DB!=='undefined'&&DB.projects)
+    ? (DB.projects.find(x=>x.id===(S.bind||S.pid))||DB.projects[0]) : null;
+  if(!p||typeof pjFacts!=='function')return null;
+  try{
+    const asks=(pjFacts(p).asks||[]).filter(a=>a&&a.t);
+    return asks.length?asks.slice(0,4).map(a=>[RESEARCH_ASK_IC[a.k]||'seek',a.t,a.t]):null;
+  }catch(e){return null}
+}
 function researchPromptButtons(){
  const agent=researchAgent();
- return (agent?RESEARCH_AGENT_PROMPTS[agent[0]]:RESEARCH_PROMPTS).map(([ic,n,prompt])=>`<button class="qk" type="button" data-research-prompt="${esc(prompt)}"><span class="qk-ic">${researchIcon(ic)}</span>${n}</button>`).join('');
+ const list=(agent?RESEARCH_AGENT_PROMPTS[agent[0]]:researchQuickAsks())||RESEARCH_PROMPTS;
+ return list.map(([ic,n,prompt])=>`<button class="qk" type="button" data-research-prompt="${esc(prompt)}"><span class="qk-ic">${researchIcon(ic)}</span>${esc(n)}</button>`).join('');
 }
 function researchIcon(k){return abilIcon({id:k})}
 // 研究 Agent 按对话隔离；切换领域不会发送消息或覆盖正在编辑的问题。
@@ -7112,7 +7131,8 @@ function researchChatHome(){
  <div class="research-top"><strong>科研对话</strong><button class="btn outbar-hist" type="button" data-go="chats">历史对话</button></div>
  <div class="land">
  <h1 class="greet">今天，想探索什么科学问题？</h1>
- <div class="research-domains"><div class="research-domain-list" aria-label="研究领域">${RESEARCH_DOMAINS.map(([id,n,ic,prompt])=>`<button class="research-domain" type="button" data-research-agent="${id}" aria-pressed="${researchAgent()&&researchAgent()[0]===id?'true':'false'}">${researchIcon(ic)}<span>${n}</span></button>`).join('')}</div><button type="button" class="research-domain-next" aria-label="查看更多研究领域"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <!-- 六个领域入口（蛋白质研究 / 基因工程 / …）去掉：它们只给对话设一个人设，
+ 不产生任何结果。需求方的结论是领域智能体必要性不大，提点主要靠专业 skills/tools。 -->
  <div class="land-ask">${composer()}</div>
  <div class="qks">${researchPromptButtons()}</div>
  </div></div>`;
@@ -9913,7 +9933,9 @@ function pjExpTab(p){
         <span class="pjx-card-n">${esc(m.name||(m.target?'打分器 · '+tgtName(m.target):'训练任务'))}</span>
         <span class="chip ${st[1]}">${st[0]}</span></span>
       <span class="pjx-card-row2">
-        <span class="pjx-card-m"><span class="num">${esc(m.id)}</span> · 留出 ρ <b class="num">${failed||rho==null?'—':rho.toFixed(3)}</b></span>
+        <!-- ρ 必须跟留出集条数：ΔTm 候选评分器 ρ 0.943 是 6 条留出集上的，
+             ΔTm 打分器 ρ 0.671 是 24 条上的，不标条数这两个数没法比 -->
+        <span class="pjx-card-m"><span class="num">${esc(m.id)}</span> · 留出 ρ <b class="num">${failed||rho==null?'—':rho.toFixed(3)}</b>${(!failed&&rho!=null&&Number.isFinite(m.nTest))?`<span class="t-xs mut2 num">（${m.nTest} 条${m.nTest<8?'，样本量偏小':''}）</span>`:''}</span>
         <time class="pjx-card-at num" title="${esc(m.at||'')}">${esc(/^\d{4}-/.test(String(m.at||''))?String(m.at).slice(5,10):(m.at||'—'))}</time>
       </span>
       ${failed&&m.why?`<span class="t-xs" style="color:var(--err)">${esc(m.why)}</span>`
@@ -20237,6 +20259,21 @@ const labDevice=id=>LAB_DEVICES.find(d=>d.id===id);
 const labStage=k=>LAB_STAGES[k]||{title:k,input:'未记录',data:'未记录',output:'未记录'};
 const labStepLabels={pending:'待开始',running:'进行中',done:'已完成',exception:'异常'};
 const labStatusLabels={normal:'正常进行中',exception:'异常',conclusion:'有结论',draft:'草稿',unknown:'环节未记录'};
+/* 异常分桶。原先一个「异常」标签盖住四种完全不同的事，看不出是哪一层坏了——
+   研究员得先知道这个，才知道该找谁：找平台、重测、还是去对账。
+   桶从出事的那个环节推出来，不额外编数据。
+
+   第四桶「真的不达标」不在这里：测出来没过是正常的实验结果，
+   它走的是「有结论」那条路。混进异常里会让人以为流程坏了。 */
+const LAB_EXC_BUCKET={
+  prep:'样品没做出来',expression:'样品没做出来',harvest:'样品没做出来',
+  lysis:'样品没做出来',clarify:'样品没做出来',purify:'样品没做出来',
+  qc:'数据对不上',review:'数据对不上',
+  affinity:'测定不合格',stability:'测定不合格',activity:'测定不合格'};
+function labExcBucket(fails){
+  const names=[...new Set((fails||[]).map(s=>LAB_EXC_BUCKET[s.stage]||'测定不合格'))];
+  return names.length?names.join(' / '):'';
+}
 function labPlan(template='characterize',mode='parallel',assays,existing=[]){
  const t=LAB_TEMPLATES[template]||LAB_TEMPLATES.characterize, a=assays||t.assays;
  const keys=t.pre.concat(a,['review']);
@@ -20258,7 +20295,8 @@ function labSummary(b){
  const upcoming=steps.filter(s=>s.state==='pending'&&s.after.every(id=>steps.find(p=>p.id===id)?.state==='done'));
  const current=status==='exception'?fails.map(s=>s.title).join('、'):status==='conclusion'?'结论已发布':active.length?active.map(s=>s.title).join(' + '):ready?'待复核实验结论':'待开始：'+upcoming.map(s=>s.title).join('、');
  const detail=status==='exception'?fails.map(s=>s.result||'异常原因待补充').join('；'):status==='conclusion'?w.conclusion.verdict+'：'+w.conclusion.text:ready?'所有表征环节已完成，等待人工复核与结论。':active.length?'正在记录上述环节的执行进展。':'方案已就绪；尚未记录后续执行。';
- return {status,label:labStatusLabels[status],done,total:steps.length,current,detail,progress:steps.length?Math.round(done/steps.length*100):null,ready,fails,active};
+ return {status,label:labStatusLabels[status],done,total:steps.length,current,detail,progress:steps.length?Math.round(done/steps.length*100):null,ready,fails,active,
+   bucket:status==='exception'?labExcBucket(fails):''};
 }
 function labValidate(f,draft=false){
  const errors={};if(!f.name.trim())errors.name='请填写实验名称';if(!DB.projects.some(p=>p.id===f.pid))errors.pid='请选择关联课题';
@@ -20391,7 +20429,7 @@ function labCounts(pid='all'){const list=BATCHES.filter(b=>pid==='all'||b.pid===
 function labStats(workbench=false,pid='all'){const c=labCounts(pid);return `<div class="lv-stats">${['exception','normal','conclusion'].map(k=>`<button type="button" class="lv-stat" ${workbench?'data-lv-wb-status':'data-lv-filter'}="${k}" aria-label="查看${labStatusLabels[k]}实验">${labBadge(k)}<strong>${c[k]}</strong></button>`).join('')}</div>`;}
 function labCardV2(b){
  const s=labSummary(b),w=b.workflow;
- return `<article class="lv-exp is-${s.status}" role="button" tabindex="0" data-labgo="${esc(b.id)}" aria-label="查看实验进展与结论：${esc(b.name||b.id)}"><div class="row" style="justify-content:space-between;gap:10px">${labBadge(s.status)}<span class="lv-small">${esc(b.id)}</span></div><h2 class="lv-exp-title">${esc(b.name||(b.ctx?.assay?.join(' / ')+' · Round '+b.round))}</h2><p class="lv-small">${esc(pnOf(b.pid))} · ${b.n} 个样本 ${w?.source==='demo'?' · 演示流程':''}</p><div class="lv-exp-progress"><div class="lv-bar" aria-hidden="true">${w?.steps.map(st=>`<i class="${esc(st.state)}"></i>`).join('')||'<i></i>'}</div><span class="lv-small">${s.total?s.done+'/'+s.total+' 环节':'未记录环节'}</span></div></article>`;
+ return `<article class="lv-exp is-${s.status}" role="button" tabindex="0" data-labgo="${esc(b.id)}" aria-label="查看实验进展与结论：${esc(b.name||b.id)}"><div class="row" style="justify-content:space-between;gap:10px">${labBadge(s.status)}${s.bucket?`<span class="lv-bucket">${esc(s.bucket)}</span>`:''}<span class="grow"></span><span class="lv-small">${esc(b.id)}</span></div><h2 class="lv-exp-title">${esc(b.name||(b.ctx?.assay?.join(' / ')+' · Round '+b.round))}</h2><p class="lv-small">${esc(pnOf(b.pid))} · ${b.n} 个样本 ${w?.source==='demo'?' · 演示流程':''}</p><div class="lv-exp-progress"><div class="lv-bar" aria-hidden="true">${w?.steps.map(st=>`<i class="${esc(st.state)}"></i>`).join('')||'<i></i>'}</div><span class="lv-small">${s.total?s.done+'/'+s.total+' 环节':'未记录环节'}</span></div></article>`;
 }
 V.lab=()=>{
  const f=LABUI.filter==='all'&&S.lflt==='run'?'normal':LABUI.filter==='all'&&S.lflt==='past'?'conclusion':LABUI.filter;

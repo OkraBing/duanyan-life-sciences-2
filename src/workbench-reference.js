@@ -16,10 +16,30 @@ function researchProjectState(p){
  const draft=(scope.experiments||[]).find(t=>t.status==='draft');
  const latest=task||(scope.tasks||[]).filter(t=>t.isTask!==false)[0];
  const tone=failed.length?'alert':done.length?'ready':draft?'confirm':'quiet';
- const badge=waiting?waiting+' 项待办':active.length?active.length+' 项进行中':draft?'实验方案待完善':'暂无待处理事项';
+ /* 卡上原先写「7 项待办」。研究员早上进来问的是「离目标还差什么」，
+    不是「我攒了几件事」——待办数是个聚合数，点进去才知道是什么。
+    换成规格书的达标数：N / M 四条全满足。算不出来（没设规格）才退回待办数。 */
+ const spec=wbSpecBadge(p);
+ const badge=spec||(waiting?waiting+' 项待办':active.length?active.length+' 项进行中':draft?'实验方案待完善':'暂无待处理事项');
  const next=failed.length?'处理'+(task.kind==='experiment'?'实验异常':'任务异常'):done.length?'查看'+(task.kind==='experiment'?'实验结论':'候选评测结果'):active.length?'查看任务进度':draft?'完善实验方案':'查看课题记录';
  const description=latest?dashboardDescription(latest).description||latest.name:'尚无研究记录，进入课题开始研究。';
  return {tone,badge,next,description,task,draft,latest};
+}
+/* 规格书达标数。和课题页头、右栏「还差」用的是同一个 hitStats，
+   所以工作台和课题页永远不会各说一个数。 */
+function wbSpecBadge(p){
+ try{
+  if(typeof CANDS!=='function'||typeof hitStats!=='function'||typeof tcpOf!=='function')return '';
+  /* 工作台拿到的 p 是 wbPrepare() 加工过的对象，没有 tcp 字段。
+     规格书挂在 DB.projects 的原件上，所以按 id 取回去——
+     第 116 行取 goalText 时也是这么做的。 */
+  const src=(typeof DB!=='undefined'&&DB.projects?DB.projects.find(x=>x.id===p.id):null)||p;
+  if(!tcpOf(src))return '';
+  const list=CANDS(src.id);if(!list.length)return '';
+  const h=hitStats(list,src);
+  if(!h.measured)return '';
+  return h.hits+' / '+list.length+'　四条全满足';
+ }catch(e){return ''}
 }
 function researchActivities(){
  const projects=workbenchData().projects;
