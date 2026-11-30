@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><meta name="claude:viewport-fit-sides" content="cover">
 <title>端砚 生命科学</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22778%20778%202540%202540%22%3E%3Cpath%20fill%3D%22%23171A1F%22%20d%3D%22M3018.92%202595.61%20A290.05%20290.05%200%200%201%202649.61%203009.48%20A487.17%20487.17%200%200%200%202050.65%203167.17%20A362.59%20362.59%200%200%201%201418.41%202824.15%20A203.83%20203.83%200%200%200%201222.93%202546.73%20A371.98%20371.98%200%200%201%201121.27%201814.39%20A223.30%20223.30%200%200%200%201243.95%201462.86%20A315.24%20315.24%200%200%201%201716.27%201047.63%20A162.83%20162.83%200%200%200%201986.59%20978.42%20A280.74%20280.74%200%200%201%202535.99%201046.36%20A198.62%20198.62%200%200%200%202804.79%201223.16%20A233.46%20233.46%200%200%201%203072.06%201584.44%20A199.07%20199.07%200%200%200%203050.99%201794.59%20A19.82%2019.82%200%200%201%203036.93%201822.84%20A230.46%20230.46%200%200%200%202997.99%201833.86%20A19.82%2019.82%200%200%201%202971.30%201817.97%20A176.89%20176.89%200%200%200%202835.43%201669.05%20A233.46%20233.46%200%200%201%202654.32%201430.15%20A156.36%20156.36%200%200%200%202411.36%201292.51%20A280.74%20280.74%200%200%201%202035.19%201232.95%20A127.07%20127.07%200%200%200%201808.89%201300.32%20A315.24%20315.24%200%200%201%201514.28%201586.74%20A158.58%20158.58%200%200%200%201431.07%201873.50%20A371.98%20371.98%200%200%201%201487.86%202425.56%20A120.48%20120.48%200%200%200%201621.67%202618.59%20A362.59%20362.59%200%200%201%202069.59%202772.31%20A224.67%20224.67%200%200%200%202485.03%202696.97%20A290.05%20290.05%200%200%201%202742.25%202457.37%20A228.21%20228.21%200%200%200%202944.79%202267.94%20A19.82%2019.82%200%200%201%202973.49%202253.63%20A230.46%20230.46%200%200%200%203019.52%202271.64%20A19.82%2019.82%200%200%201%203030.41%202302.33%20A266.04%20266.04%200%200%200%203018.92%202595.61%20Z%22%2F%3E%3Ccircle%20fill%3D%22%23171A1F%22%20cx%3D%223079.97%22%20cy%3D%222049.25%22%20r%3D%22174.98%22%2F%3E%3C%2Fsvg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.5.2/3Dmol-min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap">
 <style>
@@ -2184,10 +2185,12 @@ tbody tr.is-me>td{background:var(--dry-soft);font-weight:600}
 @media (max-width:40rem){#main{border-radius:0}}
 .brand{padding:var(--s5) var(--s4) var(--s4)}
 .brand-home:hover{background:var(--surface-3)}
-.brand-mark{width:1.875rem;height:1.875rem;flex:0 0 1.875rem;border-radius:0;color:inherit}
+/* 标记用主墨色，不跟着按钮继承 --ink-2：它是品牌标记，不是一行次级文字 */
+.brand-mark{width:1.875rem;height:1.875rem;flex:0 0 1.875rem;border-radius:0;color:var(--ink)}
 .brand-mark svg{display:block;width:1.875rem;height:1.875rem}
 /* 一滴墨，里面是双螺旋的留白；旁边一点朱砂。 */
-.bm-a{fill:var(--ink)}.bm-b{fill:var(--seal)}.bm-s{stroke:var(--paper);fill:none}
+/* 新标记是单色的：两个形状都跟着 .brand-mark 的 color 走，反白时不用换一份 */
+.bm-a,.bm-b{fill:currentColor}
 .brand-n{font-size:1.125rem;line-height:1.15;
   font-weight:700;color:var(--ink);letter-spacing:.04em}
 .brand-s{font-size:0.6875rem;line-height:1.2;color:var(--ink-3);letter-spacing:.12em;font-weight:500}
@@ -5197,6 +5200,15 @@ dialog{border-radius:12px}
   padding:0 .5rem;border-radius:999px;background:var(--err-soft);color:var(--err);
   font-size:.6875rem;line-height:1;white-space:nowrap}
 
+
+/* ===== 26、长表单的底部操作条钉住（2026-11-30）=====
+   40 轮走查第 45 轮量出来的：1280×700 时「新建训练任务」的「开始训练」
+   落在 y=1374，整个按钮在折线以下——表单越长越看不见。
+   规范里表单页的底部操作条本来就不该跟着滚。 */
+#view .fbar{position:sticky;bottom:0;z-index:4;
+  background:var(--surface);border-top:1px solid var(--line-2);
+  margin-inline:calc(var(--s4) * -1);padding-inline:var(--s4)}
+
 /* ========================================================================
    课题详情「下一步」版 · 对比稿（2026-11-30）
 
@@ -5446,13 +5458,13 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
     <div class="brand">
       <button class="brand-home" type="button" data-act="gohome" aria-label="回到首页" title="回到首页">
         <span class="brand-mark">
-          <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <path class="bm-a" d="M18 2.5C18 2.5 6.5 14.6 6.5 22.3a11.5 11.5 0 0 0 23 0C29.5 14.6 18 2.5 18 2.5z"/>
-            <g class="bm-s" stroke-linecap="round" stroke-width="2.3">
-              <path d="M13.8 14.6c0 3.7 8.4 3.7 8.4 7.4s-8.4 3.7-8.4 7.4"/>
-              <path d="M22.2 14.6c0 3.7-8.4 3.7-8.4 7.4s8.4 3.7 8.4 7.4"/>
-            </g>
-            <circle class="bm-b" cx="29.2" cy="7.2" r="2.7"/>
+          <!-- 2026-11-30 换成用户给的标记：一圈融在一起的圆珠，右侧脱出一个独立小圆。
+               viewBox 用图形真实包围盒（居中在画布中心，边长 2540），
+               原文件是 4096 见方但图形只占中间六成，照搬会显得小一圈。
+               单色，跟着 .brand-mark 的 color 走，所以反白时不用换一份。 -->
+          <svg width="30" height="30" viewBox="778 778 2540 2540" fill="none" aria-hidden="true">
+            <path class="bm-a" fill="currentColor" d="M3018.92 2595.61 A290.05 290.05 0 0 1 2649.61 3009.48 A487.17 487.17 0 0 0 2050.65 3167.17 A362.59 362.59 0 0 1 1418.41 2824.15 A203.83 203.83 0 0 0 1222.93 2546.73 A371.98 371.98 0 0 1 1121.27 1814.39 A223.30 223.30 0 0 0 1243.95 1462.86 A315.24 315.24 0 0 1 1716.27 1047.63 A162.83 162.83 0 0 0 1986.59 978.42 A280.74 280.74 0 0 1 2535.99 1046.36 A198.62 198.62 0 0 0 2804.79 1223.16 A233.46 233.46 0 0 1 3072.06 1584.44 A199.07 199.07 0 0 0 3050.99 1794.59 A19.82 19.82 0 0 1 3036.93 1822.84 A230.46 230.46 0 0 0 2997.99 1833.86 A19.82 19.82 0 0 1 2971.30 1817.97 A176.89 176.89 0 0 0 2835.43 1669.05 A233.46 233.46 0 0 1 2654.32 1430.15 A156.36 156.36 0 0 0 2411.36 1292.51 A280.74 280.74 0 0 1 2035.19 1232.95 A127.07 127.07 0 0 0 1808.89 1300.32 A315.24 315.24 0 0 1 1514.28 1586.74 A158.58 158.58 0 0 0 1431.07 1873.50 A371.98 371.98 0 0 1 1487.86 2425.56 A120.48 120.48 0 0 0 1621.67 2618.59 A362.59 362.59 0 0 1 2069.59 2772.31 A224.67 224.67 0 0 0 2485.03 2696.97 A290.05 290.05 0 0 1 2742.25 2457.37 A228.21 228.21 0 0 0 2944.79 2267.94 A19.82 19.82 0 0 1 2973.49 2253.63 A230.46 230.46 0 0 0 3019.52 2271.64 A19.82 19.82 0 0 1 3030.41 2302.33 A266.04 266.04 0 0 0 3018.92 2595.61 Z"/>
+            <circle class="bm-b" fill="currentColor" cx="3079.97" cy="2049.25" r="174.98"/>
           </svg></span>
         <span class="nav-tx col" style="gap:2px;align-items:flex-start">
           <strong class="brand-n">端砚</strong>
@@ -8354,8 +8366,8 @@ function srcDetail(ab){
       ${row('接入状态',d.wired?'已接入':'未接入')}
       ${row('本课题',d.wired?(dsSrcOn(d.ab)?'已启用':'未启用'):'未接入')}
     </div>
-    <span class="t-xs mut2">写「未核实」的格子，是我没有逐条核对过发布方的条款或口径，
-      不是它没有——把任何一条数据用于训练或对外交付之前，请先核实。</span>
+    <span class="t-xs mut2">写「未核实」的格子，表示这一项还没核对过发布方的条款或口径；
+      把任何一条数据用于训练或对外交付之前，请先核实。</span>
   </div>`,'知道了',()=>{});
 }
 /* 工具详情：同一套，字段按工具自己有的来，没有的不占一行 */
@@ -16190,9 +16202,7 @@ V.data=()=>{
       <strong class="t-md" style="color:var(--ink)">这个条件下没有数据源</strong>
       <span class="t-sm">换一个用途类型，或清空搜索词</span></div></div>`}
 
-  <p class="t-sm mut2">${esc(DATA_SRC_NOTE)}
-    许可写「未核实」的，是我没有逐条核对过发布方的条款，不是它没有许可——
-    把任何一条数据用于训练或对外交付之前，请先核实。</p>
+  <p class="t-sm mut2">${esc(DATA_SRC_NOTE)}</p>
 </div>`};
 
 const JOBV={};                       // route -> 'list' | 'new'
@@ -19321,7 +19331,12 @@ function backPrev(){
      返回分别写「← 新建数据库」「← 数据集」「← 科研工具」——
      同一个页面的返回名会变，人会真的迷路。
      父级没定义时才退回历史，总比写死一个路由名强。 */
-  const up=BACK_PARENT[S.route]||(typeof NAV_PARENT!=='undefined'?NAV_PARENT[S.route]:null);
+  /* 父级可能写的是已经并掉的旧路由（task→tasks、viewer→models…）。
+     ROUTE_MOVED 是 go() 用的同一张并表，这里跟着解析一次，
+     否则返回会指向一个 V 里不存在的名字，直接退回历史——
+     那就又变回「写你从哪来」了。 */
+  let up=BACK_PARENT[S.route]||(typeof NAV_PARENT!=='undefined'?NAV_PARENT[S.route]:null);
+  for(let i=0;i<4&&up&&!V[up]&&typeof ROUTE_MOVED!=='undefined'&&ROUTE_MOVED[up];i++)up=ROUTE_MOVED[up];
   if(up&&V[up])return {r:up,n:BACKNAME[up]||NAVNAME[up]||up,hist:false};
   const L=S.back||[];const r=L[L.length-1];
   if(r&&V[r])return {r:r,n:BACKNAME[r]||NAVNAME[r]||r,hist:true};
@@ -24717,7 +24732,7 @@ V.workbench=()=>{
  const start=Math.min(RESEARCH_HOME.start,Math.max(0,Math.ceil(ps.length/3)-1)*3);RESEARCH_HOME.start=start;
  const items=ps.slice(start,start+3),activities=researchActivities(),rows=researchDiscoveries(all);
  const date=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Shanghai'}),resources=researchResources(all);
- return '<div class="page wb wb-workstation"><header class="rh-header"><div><h1>工作台</h1></div><div class="rh-header-actions">'+researchSchedulesButton()+'<button class="rh-new" data-wb-start type="button">进入对话</button></div></header><section class="rh-activities-wrap" aria-labelledby="rh-activity-title"><div class="rh-project-toolbar"><h2 id="rh-activity-title">'+rhIcon('calendar')+'近期研究动态</h2><button class="rh-link" data-rh-activities type="button">全部动态 '+rhIcon('right')+'</button></div><div class="rh-activities"><div class="rh-activity-grid">'+activities.slice(0,3).map(researchActivityHTML).join('')+(!activities.length?'<p class="rh-empty">暂无研究动态，进入课题开始记录研究。</p>':'')+'</div></div></section><section class="rh-projects" aria-labelledby="rh-projects-title"><div class="rh-project-toolbar"><h2 id="rh-projects-title">'+rhIcon('layers')+'我的课题 <span>('+all.length+')</span></h2>'+(ps.length>3?'<div class="rh-pager"><button class="rh-pager-btn" type="button" data-rh-project-page="prev" aria-label="上一页课题"'+(start<=0?' disabled':'')+'><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="rh-pager-n num" aria-live="polite">'+(Math.floor(start/3)+1)+' / '+Math.max(1,Math.ceil(ps.length/3))+'</span><button class="rh-pager-btn" type="button" data-rh-project-page="next" aria-label="下一页课题"'+(start+3>=ps.length?' disabled':'')+'><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>':'')+''+(all.length>6||RESEARCH_HOME.query?'<label class="rh-search">'+rhIcon('search')+'<input type="search" aria-label="搜索课题名称或关键词" placeholder="搜索课题名称或关键词" value="'+esc(RESEARCH_HOME.query)+'" data-rh-search></label>':'')+'<button class="rh-link" data-rh-projects type="button">全部课题 '+rhIcon('right')+'</button></div><div class="rh-project-grid">'+items.map(researchCard).join('')+(!items.length?'<div class="rh-empty"><p>'+(all.length?'没有匹配课题，请调整搜索词。':'还没有课题，创建第一个研究课题。')+'</p><button class="rh-new" data-wb-create-project type="button">新建课题</button></div>':'')+'</div>'+'</section><section class="rh-discoveries-wrap" aria-labelledby="rh-discover-title"><div class="rh-project-toolbar"><h2 id="rh-discover-title">'+rhIcon('book')+'课题相关发现</h2></div><div class="rh-discoveries"><div class="rh-discover-heading"><div class="rh-tabs" role="tablist" aria-label="相关发现类型">'+[['papers','文献'],['news','学术资讯'],['resources','平台资源更新']].map(([k,n])=>'<button id="rh-tab-'+k+'" role="tab" aria-selected="'+(RESEARCH_HOME.tab===k)+'" aria-controls="rh-feed" tabindex="'+(RESEARCH_HOME.tab===k?'0':'-1')+'" data-rh-tab="'+k+'" type="button">'+n+(k==='resources'?'<span>'+resources.length+'</span>':'')+'</button>').join('')+'</div></div><div id="rh-feed" role="tabpanel" aria-labelledby="rh-tab-'+RESEARCH_HOME.tab+'">'+(RESEARCH_HOME.tab==='news'&&rows.length?'<p class="rh-news-note">示例资讯：还没接入资讯源，以下条目为虚构，仅用于展示版式与交互。</p>':'')+rows.slice(0,6).join('')+(!rows.length?'<p class="rh-empty">'+(RESEARCH_HOME.tab==='news'?'暂无学术资讯，相关研究论文可在“文献”中查看。':RESEARCH_HOME.tab==='resources'?'暂无与课题匹配的已发布平台资源更新。':'暂无匹配文献。')+'</p>':'')+'</div></div>'+'</section></div>';
+ return '<div class="page wb wb-workstation"><header class="rh-header"><div><h1>工作台</h1></div><div class="rh-header-actions">'+researchSchedulesButton()+'<button class="rh-new" data-wb-start type="button">进入对话</button></div></header><section class="rh-activities-wrap" aria-labelledby="rh-activity-title"><div class="rh-project-toolbar"><h2 id="rh-activity-title">'+rhIcon('calendar')+'近期研究动态</h2><button class="rh-link" data-rh-activities type="button">全部动态 '+rhIcon('right')+'</button></div><div class="rh-activities"><div class="rh-activity-grid">'+activities.slice(0,3).map(researchActivityHTML).join('')+(!activities.length?'<p class="rh-empty">暂无研究动态，进入课题开始记录研究。</p>':'')+'</div></div></section><section class="rh-projects" aria-labelledby="rh-projects-title"><div class="rh-project-toolbar"><h2 id="rh-projects-title">'+rhIcon('layers')+'我的课题 <span>('+all.length+')</span></h2>'+(ps.length>3?'<div class="rh-pager"><button class="rh-pager-btn" type="button" data-rh-project-page="prev" aria-label="上一页课题"'+(start<=0?' disabled title="已经是第一页"':'')+'><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="rh-pager-n num" aria-live="polite">'+(Math.floor(start/3)+1)+' / '+Math.max(1,Math.ceil(ps.length/3))+'</span><button class="rh-pager-btn" type="button" data-rh-project-page="next" aria-label="下一页课题"'+(start+3>=ps.length?' disabled title="已经是最后一页"':'')+'><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>':'')+''+(all.length>6||RESEARCH_HOME.query?'<label class="rh-search">'+rhIcon('search')+'<input type="search" aria-label="搜索课题名称或关键词" placeholder="搜索课题名称或关键词" value="'+esc(RESEARCH_HOME.query)+'" data-rh-search></label>':'')+'<button class="rh-link" data-rh-projects type="button">全部课题 '+rhIcon('right')+'</button></div><div class="rh-project-grid">'+items.map(researchCard).join('')+(!items.length?'<div class="rh-empty"><p>'+(all.length?'没有匹配课题，请调整搜索词。':'还没有课题，创建第一个研究课题。')+'</p><button class="rh-new" data-wb-create-project type="button">新建课题</button></div>':'')+'</div>'+'</section><section class="rh-discoveries-wrap" aria-labelledby="rh-discover-title"><div class="rh-project-toolbar"><h2 id="rh-discover-title">'+rhIcon('book')+'课题相关发现</h2></div><div class="rh-discoveries"><div class="rh-discover-heading"><div class="rh-tabs" role="tablist" aria-label="相关发现类型">'+[['papers','文献'],['news','学术资讯'],['resources','平台资源更新']].map(([k,n])=>'<button id="rh-tab-'+k+'" role="tab" aria-selected="'+(RESEARCH_HOME.tab===k)+'" aria-controls="rh-feed" tabindex="'+(RESEARCH_HOME.tab===k?'0':'-1')+'" data-rh-tab="'+k+'" type="button">'+n+(k==='resources'?'<span>'+resources.length+'</span>':'')+'</button>').join('')+'</div></div><div id="rh-feed" role="tabpanel" aria-labelledby="rh-tab-'+RESEARCH_HOME.tab+'">'+(RESEARCH_HOME.tab==='news'&&rows.length?'<p class="rh-news-note">示例资讯：还没接入资讯源，以下条目为虚构，仅用于展示版式与交互。</p>':'')+rows.slice(0,6).join('')+(!rows.length?'<p class="rh-empty">'+(RESEARCH_HOME.tab==='news'?'暂无学术资讯，相关研究论文可在“文献”中查看。':RESEARCH_HOME.tab==='resources'?'暂无与课题匹配的已发布平台资源更新。':'暂无匹配文献。')+'</p>':'')+'</div></div>'+'</section></div>';
 };
 const researchOriginalBind=wbBind;
 wbBind=function(root){
@@ -25379,6 +25394,19 @@ document.addEventListener('click',e=>{
  if(!t||t.closest('form,dialog'))return;
  e.stopPropagation();e.preventDefault();
 },true);
+
+/* 父级表里留着几个已经并掉的旧路由名（task→tasks、viewer→models、admin→account…）。
+   以前返回优先走历史，这些死链被掩盖着；现在返回优先走父级，它们就会让返回失效。
+   启动时顺着 ROUTE_MOVED（go() 用的同一张并表）解析一次，表里就只剩真存在的页面。 */
+(function(){
+ if(typeof ROUTE_MOVED==='undefined'||typeof V==='undefined')return;
+ const fix=m=>{if(!m)return;
+  for(const k of Object.keys(m)){let v=m[k];
+   for(let i=0;i<4&&v&&!V[v]&&ROUTE_MOVED[v];i++)v=ROUTE_MOVED[v];
+   if(v&&V[v])m[k]=v}};
+ if(typeof BACK_PARENT!=='undefined')fix(BACK_PARENT);
+ if(typeof NAV_PARENT!=='undefined')fix(NAV_PARENT);
+})();
 
 /* 与全部对话共用 SESSIONS / CONV，搜索只刷新列表，不重建正在编辑的正文。 */
 function researchHistoryList(){

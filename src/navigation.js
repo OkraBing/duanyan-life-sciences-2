@@ -254,3 +254,16 @@ document.addEventListener('click',e=>{
  if(!t||t.closest('form,dialog'))return;
  e.stopPropagation();e.preventDefault();
 },true);
+
+/* 父级表里留着几个已经并掉的旧路由名（task→tasks、viewer→models、admin→account…）。
+   以前返回优先走历史，这些死链被掩盖着；现在返回优先走父级，它们就会让返回失效。
+   启动时顺着 ROUTE_MOVED（go() 用的同一张并表）解析一次，表里就只剩真存在的页面。 */
+(function(){
+ if(typeof ROUTE_MOVED==='undefined'||typeof V==='undefined')return;
+ const fix=m=>{if(!m)return;
+  for(const k of Object.keys(m)){let v=m[k];
+   for(let i=0;i<4&&v&&!V[v]&&ROUTE_MOVED[v];i++)v=ROUTE_MOVED[v];
+   if(v&&V[v])m[k]=v}};
+ if(typeof BACK_PARENT!=='undefined')fix(BACK_PARENT);
+ if(typeof NAV_PARENT!=='undefined')fix(NAV_PARENT);
+})();

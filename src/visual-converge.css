@@ -384,3 +384,12 @@ dialog{border-radius:12px}
 #view .lv-bucket{display:inline-flex;align-items:center;height:1.375rem;
   padding:0 .5rem;border-radius:999px;background:var(--err-soft);color:var(--err);
   font-size:.6875rem;line-height:1;white-space:nowrap}
+
+
+/* ===== 26、长表单的底部操作条钉住（2026-11-30）=====
+   40 轮走查第 45 轮量出来的：1280×700 时「新建训练任务」的「开始训练」
+   落在 y=1374，整个按钮在折线以下——表单越长越看不见。
+   规范里表单页的底部操作条本来就不该跟着滚。 */
+#view .fbar{position:sticky;bottom:0;z-index:4;
+  background:var(--surface);border-top:1px solid var(--line-2);
+  margin-inline:calc(var(--s4) * -1);padding-inline:var(--s4)}
