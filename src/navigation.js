@@ -60,7 +60,8 @@ function navigationProjectsPage(mode){
  /* 第二版：资料空间没有左侧入口了，它的家在课题项目页右上角——
     资料本来就按课题归档，从课题列表进去比从导航进去顺。 */
  if(create){create.textContent='＋ 新建课题';create.insertAdjacentHTML('beforebegin','<button class="btn" type="button" data-go="materials">资料空间</button><button class="btn" type="button" data-project-join>申请加入课题</button>');}
- const description=template.content.querySelector('.projects-header p');if(description)description.textContent='我的课题 · 包含我创建的和共享给我的课题';
+ /* 页头描述删掉：列表里每张卡都标了来源，这行只是把标题展开 */
+ const description=template.content.querySelector('.projects-header p');if(description)description.remove();
  const projTab=mode==='resources'?'resources':'projects';
  let grid=template.content.querySelector('.pgrid');
  if(!grid){const section=template.content.querySelector('section');if(section){section.querySelector('.empty')?.remove();grid=document.createElement('div');grid.className='pgrid';section.appendChild(grid);}}

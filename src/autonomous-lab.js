@@ -237,7 +237,7 @@ V.labnew=()=>{
  const saveStatus=f.dirty?'有未保存的修改':f.savedAt?'本机已保存 '+f.savedAt:'还没保存';
  return `<div class="page al-page">
   <header class="al-page-head">
-   <div><button class="rs-link" data-go="lab">← 实验管理</button><h1>设计实验</h1><p>明确实验方案，系统生成执行编排，预检后创建任务。</p></div>
+   <div><button class="rs-link" data-go="lab">← 实验管理</button><h1>设计实验</h1></div>
    <div class="rs-actions"><span class="al-save-status">${esc(saveStatus)}</span><button class="btn" data-al-save="draft" ${disabled}>保存草稿</button><button class="btn btn-pri" data-al-panel="preflight" ${disabled}>预检并创建任务</button></div>
   </header>
   ${alComposerContent(f)}

@@ -5821,8 +5821,7 @@ V.dsets=()=>{
   <div class="pg-hd">
     <div class="row wrap" style="align-items:flex-end">
       <div class="col grow" style="gap:6px">
-        <h1>模型制备</h1>
-        <p class="mut t-md pg-sub">用于模型训练的数据集，可按课题筛选</p>
+        <h1>数据集</h1>
       </div>
       <div class="row wrap" style="gap:var(--s3);flex:0 0 auto">
         <button class="btn" type="button" data-go="set">模型接入</button>
@@ -5986,13 +5985,15 @@ function toolDetail(n){
 
 function mdlTabsBar(selected){return `<div class="tabs">${MDL_TABS.map(([k,n])=>{const c=mdlCount(k);return `<button class="tab${selected===k?' is-on':''}" type="button" data-mtab="${k}" aria-selected="${selected===k}">${esc(n)}${c==null?'':`<span class="tab-c num">${c}</span>`}</button>`}).join('')}</div>`}
 const MDL_TABS=[['cur','模型库'],['dset','数据集'],['job','模型训练'],['eval','模型评测'],['batch','模型推理']];
+/* 只有标题说不清、而且不知道就会做错的，才留一行描述。
+   「查看模型、评测结果与部署状态」这类是把标题展开，删掉。 */
 const MDL_SUB={
-  cur:'查看模型、评测结果与部署状态',
-  job:'跟踪训练任务的进度与结果',
-  eval:'查看模型的留出集评测结果',
+  cur:'',
+  job:'',
+  eval:'',
   infer:'与已接入的模型对话，或并排比较回答',
   services:'管理模型库版本发布的在线服务',
-  batch:'查看推理任务的执行进度、所用版本和结果'};
+  batch:''};
 /* 训练这件事新手最常漏的是第三步：训出来的模型默认是停用的，
    不启用就 @ 不到、排序任务里也选不着，而界面上看不出「它还没被挂上去」。
    所以这三步里真正要写的是那一步。 */
@@ -6168,8 +6169,10 @@ V.mdl=(activeTab=S.mtab)=>{
   <div class="pg-hd">
     <div class="row wrap" style="align-items:flex-end">
       <div class="col grow" style="gap:6px">
-        <h1>模型制备</h1>
-        <p class="mut t-md pg-sub">${esc(MDL_SUB[tab]||MDL_SUB.cur)}</p>
+        <!-- 页面叫自己的名字。原先模型库、数据集、新建打分器三张页都叫「模型制备」，
+             用户看标题分不出自己在哪 -->
+        <h1>${esc((MDL_TABS.find(x=>x[0]===tab)||['','模型库'])[1])}</h1>
+        ${MDL_SUB[tab]?`<p class="mut t-md pg-sub">${esc(MDL_SUB[tab])}</p>`:''}
       </div>
       <!-- flex:0 0 auto：左边标题那一列是 grow，不写这句的话这一排会被压窄、
            自己折成两行（搜索框一行、按钮一行）。 -->
@@ -6254,7 +6257,7 @@ function mdlCur(){
           {n:'下载权重',attr:`data-mdl="${esc(m.id)}"`}
         ])}
       </tr>`}).join('')}</tbody></table></div>
-      <span class="t-xs mut2">${(typeof DEPLOY_API==='undefined'||!DEPLOY_API)?'这一版没有接在线部署后端，模型的部署状态不显示。':''}「排序相关性 ρ」是留出集上的 Spearman ρ，−1 到 1，越接近 1 表示候选排得越对，负数表示排反了；n 是留出集条数，n 小于 8 时这个数波动很大，只能当参考。与基线的对比见「模型评测」。</span>`
+      <span class="t-xs mut2">「排序相关性 ρ」是留出集上的 Spearman ρ，−1 到 1，越接近 1 表示候选排得越对，负数表示排反了；n 是留出集条数，n 小于 8 时这个数波动很大，只能当参考。与基线的对比见「模型评测」。</span>`
     :(q?`<div class="empty" style="padding:var(--s6)"><div class="col" style="gap:4px">
        <strong class="t-md" style="color:var(--ink)">没有匹配的模型</strong>
        <span class="t-sm">换个关键词试试</span></div></div>`
@@ -6683,8 +6686,6 @@ V.dsnew=()=>{
   return `<div class="page">
   <div class="col" style="gap:6px">
     <h1>新建数据集</h1>
-    <p class="mut t-md" style="margin:0;max-width:62ch">上传数据表并指定目标列。切分比例与随机种子在此确定，
-      此后每个模型均可追溯其所依据的数据集版本。</p>
   </div>
 
   <section class="fsec">
@@ -7036,7 +7037,7 @@ V.me=()=>{
       +(kb<1024?kb.toFixed(1)+' KB':(kb/1024).toFixed(2)+' MB')+'</span>',
       '<button class="btn me-wipe" type="button" data-act="wipe">清除数据</button>')}
   </div></section>
-  <p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　v0.95　这一版没有接账号系统。</p>
+  <p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　v0.95</p>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-3.5 4-5 7-5s6 1.5 7 5"/></svg></span>',
@@ -7894,21 +7895,21 @@ const BASE_MODELS=[
  {id:'none', n:'Descriptor Baseline', ck:'本课题特征表', where:'浏览器', ok:1,
   d:'手工描述子直接入模：用候选身上已有的计算量（ipTM、自洽 RMSD、可开发性）当特征。特征少、样本少的时候，这条路通常不输给更复杂的。'},
  {id:'esm2-8m', n:'ESM-2 8M', ck:'facebook/esm2_t6_8M_UR50D', where:'算力后端', ok:0,
-  d:'ESM-2 系列里最小的一档，6 层，在 UniRef50 上做掩码预训练。', why:'要先把序列跑一遍拿 embedding，浏览器里跑不动'},
+  d:'ESM-2 系列里最小的一档，6 层，在 UniRef50 上做掩码预训练。', why:'这一版用不了：要先算 embedding'},
  {id:'esm2-35m', n:'ESM-2 35M', ck:'facebook/esm2_t12_35M_UR50D', where:'算力后端', ok:0,
-  d:'同系列，12 层。', why:'要先把序列跑一遍拿 embedding，浏览器里跑不动'},
+  d:'同系列，12 层。', why:'这一版用不了：要先算 embedding'},
  {id:'esm2-150m', n:'ESM-2 150M', ck:'facebook/esm2_t30_150M_UR50D', where:'算力后端', ok:0,
-  d:'同系列，30 层。拿它的残基表示当特征，或者继续训。', why:'要先把序列跑一遍拿 embedding，浏览器里跑不动'},
+  d:'同系列，30 层。拿它的残基表示当特征，或者继续训。', why:'这一版用不了：要先算 embedding'},
  {id:'esm2-650m', n:'ESM-2 650M', ck:'facebook/esm2_t33_650M_UR50D', where:'算力后端', ok:0,
-  d:'同系列，33 层。小数据上不一定比 150M 好。', why:'要先把序列跑一遍拿 embedding，浏览器里跑不动'},
+  d:'同系列，33 层。小数据上不一定比 150M 好。', why:'这一版用不了：要先算 embedding'},
  {id:'protbert', n:'ProtBert', ck:'Rostlab/prot_bert', where:'算力后端', ok:0,
-  d:'BERT 架构，在 UniRef100 的 2.17 亿条序列上做掩码预训练。', why:'要先把序列跑一遍拿 embedding，浏览器里跑不动'}];
+  d:'BERT 架构，在 UniRef100 的 2.17 亿条序列上做掩码预训练。', why:'这一版用不了：要先算 embedding'}];
 const TRAIN_METHOD=[
  {id:'sft', n:'SFT', ok:1, need:'none', algo:'岭回归（闭式解）',
   d:'有监督微调：拿已回流的实测值当标签训。这一版的解法是闭式解的岭回归，权重能直接读。'},
  {id:'rl', n:'RL', ok:0, need:'none', algo:'—',
   d:'强化学习：按回报信号训，不逐条给标签。',
-  why:'需要回报模型和训练后端，这里没接'}];
+  why:'这一版用不了：需要训练后端'}];
 const PARAM_UPD=[
  {id:'na', n:'—', ok:1, d:'闭式解没有「哪些参数动」这回事，整组权重一起解出来。'},
  {id:'lora', n:'LoRA', ok:0, d:'插低秩适配层，只训适配层。小数据上通常比全量稳。'},
@@ -13661,8 +13662,9 @@ function regDataset(){
    ① wired —— 这个工作台到底接没接它的接口（端砚不管这件事）
    ② api  —— 接了的话走哪个地址
    引用数是端砚页面上的数，不是本产品数出来的，所以标明了出处。 */
-const DATA_SRC_NOTE='名称、简介、大小、引用数与许可抄自端砚「科学数据」页（2026-11-13）；'
-  +'「已接入 / 未接入」是本工作台的接入状态。';
+/* 来源归属收进每张卡的 tooltip，页脚只留对用户有用的那一句合规提醒。
+   原先那段是第一人称的自白（「是我没有逐条核对」），说给评审听的。 */
+const DATA_SRC_NOTE='许可写「未核实」的，用于训练或对外交付之前请先核实。';
 const DATASRC=[
  {n:'UniProt（Universal Protein Resource）', ab:'UNIPROT', cap:'seq', org:'上海人工智能实验室',
   s:'全球最权威的蛋白质数据库，整合序列、功能注释及结构信息，支持生物医学与蛋白质组学研究。',
@@ -16587,7 +16589,7 @@ function bNewBody(){
     </fieldset>
     ${local?`<div class="field"><label for="benv" class="label">任务环境</label>
       <input id="benv" class="input" value="${B_ENV}" readonly>
-      <span class="t-xs mut2">在当前浏览器执行。任务运行时请保持页面打开。</span></div>`:''}
+      <span class="t-xs mut2">任务运行时别关页面</span></div>`:''}
     <div class="field">
       <label class="label" for="${local?'bmodelid':'bmdl'}">${local?'模型版本':'在线模型服务'} <span class="c-err">*</span></label>
       <select id="${local?'bmodelid':'bmdl'}" class="input" style="width:100%">
@@ -16899,10 +16901,16 @@ const BACK_PARENT={project:'projects',pw:'projects',hypo:'project',round:'projec
   viewer:'models',tool:'shelf',dataset:'data',
   inbox:'chat',account:'chat',admin:'account',chats:'chat'};
 function backPrev(){
+  /* 返回写父级，不写「你从哪来」。
+     原先优先取 S.back 的最后一项，于是同一个「模型库」从不同入口进来，
+     返回分别写「← 新建数据库」「← 数据集」「← 科研工具」——
+     同一个页面的返回名会变，人会真的迷路。
+     父级没定义时才退回历史，总比写死一个路由名强。 */
+  const up=BACK_PARENT[S.route]||(typeof NAV_PARENT!=='undefined'?NAV_PARENT[S.route]:null);
+  if(up&&V[up])return {r:up,n:BACKNAME[up]||NAVNAME[up]||up,hist:false};
   const L=S.back||[];const r=L[L.length-1];
   if(r&&V[r])return {r:r,n:BACKNAME[r]||NAVNAME[r]||r,hist:true};
-  const up=BACK_PARENT[S.route];
-  return up&&V[up]?{r:up,n:BACKNAME[up]||NAVNAME[up]||up,hist:false}:null;
+  return null;
 }
 /* 进来的路由先归一：产品里还有二十多处 go('pw') / go('round') / go('task') 这样的旧名字，
    它们本来就该落到并过去的那一页。不归一的话 S.route 和地址栏都停在一个 V 里没有的名字上，
@@ -20389,7 +20397,7 @@ V.lab=()=>{
  const f=LABUI.filter==='all'&&S.lflt==='run'?'normal':LABUI.filter==='all'&&S.lflt==='past'?'conclusion':LABUI.filter;
  const pid=DB.projects.some(p=>p.id===S.labProject)?S.labProject:'all';
  const rows=BATCHES.filter(b=>(pid==='all'||b.pid===pid)&&(f==='all'||labSummary(b).status===f));
- return `<div class="page lv"><header class="lv-head"><div><h1>实验管理</h1><p>查看实验进展与结论</p></div><div class="lv-actions"><button class="btn" data-go="devices" type="button">设备管理</button><button class="btn btn-pri" data-act="labnew" type="button">发起新实验</button></div></header><div class="lv-toolbar"><select class="input" style="max-width:250px" data-lv-project-filter aria-label="按课题筛选实验"><option value="all" ${pid==='all'?'selected':''}>全部课题</option>${DB.projects.map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select><div class="lv-filters" role="group" aria-label="实验状态">${[['all','全部实验'],['normal','正常进行中'],['exception','异常'],['conclusion','有结论'],['draft','草稿']].map(([k,n])=>`<button class="pill lv-filter${f===k?' is-on':''}" type="button" data-lv-filter="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div><span class="lv-small">${rows.length} 项记录</span></div><div class="lv-cards">${rows.map(labCardV2).join('')}</div>${!rows.length?'<div class="lv-empty">当前状态下暂无实验，可切换筛选或发起新实验。</div>':''}</div>`;
+ return `<div class="page lv"><header class="lv-head"><div><h1>实验管理</h1></div><div class="lv-actions"><button class="btn" data-go="devices" type="button">设备管理</button><button class="btn btn-pri" data-act="labnew" type="button">发起新实验</button></div></header><div class="lv-toolbar"><select class="input" style="max-width:250px" data-lv-project-filter aria-label="按课题筛选实验"><option value="all" ${pid==='all'?'selected':''}>全部课题</option>${DB.projects.map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select><div class="lv-filters" role="group" aria-label="实验状态">${[['all','全部实验'],['normal','正常进行中'],['exception','异常'],['conclusion','有结论'],['draft','草稿']].map(([k,n])=>`<button class="pill lv-filter${f===k?' is-on':''}" type="button" data-lv-filter="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div><span class="lv-small">${rows.length} 项记录</span></div><div class="lv-cards">${rows.map(labCardV2).join('')}</div>${!rows.length?'<div class="lv-empty">当前状态下暂无实验，可切换筛选或发起新实验。</div>':''}</div>`;
 };
 const labLegacyDetail=V.labdet;
 V.labdet=()=>{
