@@ -173,3 +173,11 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
   #view .pjn-act{min-height:40px}
   #view .pjn-link{min-height:40px;align-items:center}
 }
+
+/* ── 工具卡上的「何时别用」 ───────────────────────────────────────
+   来自 SeekBrain 的菜谱结构（SKILL.md / recipe-card.json 里的 when-not-to-use）。
+   它拦的是方法幻觉：工具跑通了不等于用对了。
+   没写的那条不藏起来——「没人写过这工具什么时候不该用」本身是要补的活。 */
+#view .scard-no{margin:6px 0 0;font-size:11px;line-height:1.6;color:var(--ink-2)}
+#view .scard-no>span{display:inline-block;margin-right:6px;color:var(--ink-3)}
+#view .scard-no.is-gap{color:var(--ink-4)}

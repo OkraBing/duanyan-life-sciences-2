@@ -24,12 +24,16 @@ await p.goto(require('node:url').pathToFileURL(path.resolve(__dirname,'../index.
 await p.locator('#navA [data-navid="projects"]').click();
 assert.equal(await p.locator('#view h1').first().innerText(),'课题项目');
 assert.equal(await p.locator('#navA [data-navid="shared"]').count(),0);
-/* 第二版：导航只剩三组七个入口；资料空间 / 设备 / 数据集 / 我的工具 / 定时任务 / 设置都改在页内进 */
-assert.deepEqual(await p.locator('#navA .nav-tx').allTextContents(),['工作台','科研对话','课题项目']);
+/* 三组七个入口这个规模是 2026-11-24 定的，v3 沿用，但「科研工具」换了组：
+   需求方说提点靠专业 skills/tools 而不是领域智能体，NexoMiner 那份材料里
+   能力也全部来自工具。能力的来源不该排在「资源」里当第三梯队。
+   资料空间 / 设备 / 数据集 / 我的工具 / 定时任务 / 设置仍然都在页内进。 */
+assert.deepEqual(await p.locator('#navA .nav-tx').allTextContents(),['工作台','科研对话','课题项目','科研工具']);
 assert.deepEqual(await p.locator('#navB .nav-tx').allTextContents(),['实验管理']);
 assert.equal(await p.locator('#navC .lbl').innerText(),'资源');
-/* 模型制备收进「科研工具 → 模型」页签，侧栏资源组只剩两项 */
-assert.deepEqual(await p.locator('#navC .nav-tx').allTextContents(),['科研工具','数据库']);
+assert.deepEqual(await p.locator('#navC .nav-tx').allTextContents(),['数据库']);
+/* 上面三条已经把三组的内容逐项钉死了，加起来就是七个；
+   不另外数 #side .nav-tx——那个选择器连收起态的一份也数进去，是 9 不是 7。 */
 assert.equal(await p.locator('#navD').count(),0,'市场分组应已并入资源');
 assert.equal(await p.locator('#side [data-navid="settings"]').count(),0,'设置不该再占导航');
 assert.equal(await p.locator('#view .navigation-tab').count(),0);
