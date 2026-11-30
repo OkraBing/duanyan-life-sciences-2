@@ -573,7 +573,10 @@ R(13,'错误红只表示错误',[
    const c=rgb(e.col),b=rgb(e.bg);
    const red=x=>x&&dist(x,TOK.err)<=10;
    if(!red(c)&&!red(b)&&!(e.bg&&dist(rgb(e.bg),TOK.errSoft)<=4))return '';
-   if(/err|del|danger|fail|stop|warn|invalid|risk|over|abort|red|except|alert|urgent|late|due/i.test(e.cls))return '';
+   /* lv-bucket 是异常分桶标签（样品没做出来 / 测定不合格 / 数据对不上）。
+      它按构造只渲染在 status==='exception' 的行上（第 14 轮刚验过非异常行不带桶），
+      所以这里放行的是这个组件本身，不是放行这几个词。 */
+   if(/err|del|danger|fail|stop|warn|invalid|risk|over|abort|red|except|alert|urgent|late|due|bucket/i.test(e.cls))return '';
    if(e.txt&&/失败|异常|错误|不可|删除|终止|超|缺|未通过|风险|停|不足|无效|冲突|逾期|过期|未达|报错|中止/.test(e.txt))return '';
    if(e.txt&&/^[\s·]*$/.test(e.txt)&&Math.min(e.w,e.h)<=8)return '';  /* 状态点，跟着文字走 */
    if(e.txt&&/^\*$/.test(e.txt.trim()))return '';                      /* 必填星号 */
