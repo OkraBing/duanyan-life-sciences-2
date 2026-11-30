@@ -49,24 +49,59 @@
   /* 四条全满足的有几条——这个数今天界面上一处都没有，
      而它才是「这个课题走到哪了」的答案。 */
   const hit=(typeof isHit==='function')?cs.filter(c=>isHit(c,p)).length:null;
+  /* 对照：四个方向里有三个的「达标」本来就是相对的，所以它和那四条规格同级。
+     算不出来时 baselineEval 给 why，界面照着 why 说，不拿数字去填。 */
+  const bl=(typeof baselineEval==='function')?baselineEval(cs,p):null;
+  /* 改判过几条。这个数要摆出来：达标数是改判之后的数，
+     不说清楚的话，同一个课题两个人看到不同的数却不知道为什么。 */
+  const rej=(typeof rejudgeOf==='function')?rejudgeOf(p.id).length:0;
   S.pid=was;
-  return {rows,hit,total:cs.length,
-          /* 对照：目标里没有「赢过谁」，这本身是缺口，不拿数字去填 */
-          baseline:(p.baseline||null)};
+  return {rows,hit,total:cs.length,baseline:bl,rejudged:rej};
  }
 
  const ORD={none:0,partial:1,soft:2,done:3};
 
+
+ /* ── 对照 ──────────────────────────────────────────────────────
+    命中率 1% 摆在那里没有参照——不知道是好是坏。对照回答「跟谁比」。
+    算不出来就照 why 说，不填数。 */
+ function blCell(bl){
+  if(!bl)return '';
+  if(!bl.b||bl.why)return '<div class="pjsp-i is-none"><span class="pjsp-r">对照</span>'
+    +'<span class="pjsp-e">'+esc(bl.why||'没有设对照')+'</span></div>';
+  return '<div class="pjsp-i is-'+(bl.ok?'done':'partial')+'">'
+   +'<span class="pjsp-r">对照 '+esc(bl.curName)+' 比 '+esc(bl.refName)+'</span>'
+   +'<span class="pjsp-e">'+esc(ptsText(bl.delta))+'　'+esc(bl.note)+'</span></div>';
+ }
+ /* 分层：总命中率会骗人。逐轮摊开，哪一轮真出过东西一眼看得见。 */
+ function blRows(bl){
+  if(!bl)return '';
+  const head=(!bl.b||bl.why)
+   ? '<div class="pjn-gap is-none"><span class="pjn-gap-r">对照</span>'
+     +'<span class="pjn-gap-e">'+esc(bl.why||'没有设对照')+'</span></div>'
+   : '<div class="pjn-gap is-'+(bl.ok?'done':'partial')+'">'
+     +'<span class="pjn-gap-r">对照　'+esc(bl.curName)+' 比 '+esc(bl.refName)+'</span>'
+     +'<span class="pjn-gap-e">'+esc(ptsText(bl.delta))+'</span></div>';
+  const rounds=(bl.rounds||[]).filter(r=>r.measured>0);
+  if(!rounds.length)return head;
+  return head+'<div class="pjn-strata">'+rounds.map(r=>
+    '<span class="pjn-st'+(r.hits?' has':'')+'">R'+r.r
+    +'<b class="num">'+r.hits+'/'+r.measured+'</b>'
+    +(r.hits?'达标':'')+'</span>').join('')+'</div>';
+ }
  /* ── 页头：规格书 ───────────────────────────────────────────────── */
  function strip(p,sp){
   if(!sp.rows.length)return '<span class="t-xs mut2">'+esc(goalText(p))+'</span>';
   return '<div class="pjsp">'
    +(sp.hit!=null?'<div class="pjsp-hit"><span class="pjsp-hit-n">'+N(sp.hit)
-     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足</span></div>':'')
+     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足'
+     +(sp.rejudged?'<em class="pjsp-rej">含 '+N(sp.rejudged)+' 条复核改判</em>':'')
+     +'</span></div>':'')
    +'<div class="pjsp-rules">'+sp.rows.map(r=>
      '<div class="pjsp-i is-'+r.state+'">'
      +'<span class="pjsp-r">'+esc(r.text)+'</span>'
      +'<span class="pjsp-e">'+esc(r.note)+'</span></div>').join('')
+     +blCell(sp.baseline)
    +'</div></div>';
  }
 
@@ -88,6 +123,16 @@
     why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
       +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
     hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
+  /* 对账：回传和送检对不上号的那些，既不算达标也不算不达标，
+     把命中率的分母搞错了。有缺口就摆到「待你处理」里，不等人自己翻到实验页签。 */
+  if(typeof reconGap==='function'){
+    const p0=(typeof PRJ==='function')?PRJ():null;
+    const rc=p0?reconGap(p0.id):null;
+    if(rc&&rc.worst&&rc.worst.unmatched>0)
+      out.push({t:'对账 '+rc.worst.id+'：'+rc.worst.unmatched+' 条对不上号',
+        why:'送检 '+rc.worst.sent+' 条，挂上号 '+rc.worst.matched+' 条',
+        hook:' data-pjtab="exp"'});
+  }
   const rank=f.asks.filter(a=>a.k==='rank')[0];
   if(rank)out.push({t:'用 '+esc(f.best&&(f.best.name||f.best.id)||'评分器')+' 重新排序候选',
     why:'候选未按预测值排序',
@@ -111,11 +156,11 @@
    +'<div class="pjn-b">'
     +'<p class="pjn-prog">'+prog+'</p>'
     +'<div class="pjn-sec"><span class="pjn-lbl">还差'
-      +(gaps.length?' '+N(gaps.length+(sp.baseline?0:1)):'')+'</span>'
+      +(()=>{const blGap=!sp.baseline||!sp.baseline.b||sp.baseline.why||!sp.baseline.ok?1:0;
+        const n=gaps.length+blGap;return n?' '+N(n):''})()+'</span>'
       +gaps.map(gapRow).join('')
-      /* 对照没设就直说。目标形如「超过最强基线」，没有对照的命中率没有参照。 */
-      +(sp.baseline?'':'<div class="pjn-gap is-none"><span class="pjn-gap-r">对照</span>'
-        +'<span class="pjn-gap-e">没有设对照，命中率没有参照</span></div>')
+      /* 对照和逐轮分层。原先这里是一句写死的「没有设对照」。 */
+      +blRows(sp.baseline)
     +'</div>'
     +(met.length?'<div class="pjn-sec"><span class="pjn-lbl">已达成 '+N(met.length)+'</span>'
       +met.map(gapRow).join('')+'</div>':'')
@@ -206,4 +251,50 @@ document.addEventListener('click',function(e){
   if(typeof CONV!=='undefined'&&!CONV[k])CONV[k]=[]}
  if(el.dataset.pjconvPick)S.sid=el.dataset.pjconvPick;
  if(typeof go==='function')go('chat');
+});
+
+/* ── 复核与改判 ────────────────────────────────────────────────
+   对账卡上点「复核这 N 条」，把这一批里「测定失败 / 未测」的候选摊开，
+   逐条可以改判。改判只改「这条算不算数」，不改仪器给的数值。
+   每一次改判都要填原因并留痕——这个动作直接决定页头那个达标数。 */
+function reconDialog(bid){
+ const p=(typeof PRJ==='function')?PRJ():null;if(!p)return;
+ const rows=(typeof reconcile==='function'?reconcile(p.id):[]).find(r=>r.id===bid);
+ if(!rows)return;
+ const todo=rows.list.filter(c=>c.disposition==='failed'||c.disposition==='untested');
+ if(!todo.length){toast('这一批没有要复核的条目');return}
+ const opt=(v,n,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+n+'</option>';
+ const body='<p class="rs-help" style="margin-bottom:14px">'
+  +esc(bid)+' 送检 '+rows.sent+' 条，挂上号 '+rows.matched+' 条。'
+  +'下面是测定失败和未测的 '+todo.length+' 条。改判只改「这条算不算数」，不改测出来的数值。</p>'
+  +'<div class="rcn-list">'+todo.map(c=>
+    '<label class="rcn-item"><span class="rcn-item-n num">'+esc(c.id)+'</span>'
+    +'<span class="rcn-item-m">'+esc(c.mut||(c.muts||[]).join('、')||'—')
+    +'　现在：'+esc((DISPOSITION[c.disposition]||{}).n||c.disposition)+'</span>'
+    +'<select class="input rcn-sel" data-cid="'+esc(c.id)+'">'
+    +opt('','不改判',  '')
+    +opt('measured','改判为：有结果','')
+    +opt('failed','改判为：测定失败','')
+    +opt('untested','改判为：未测','')
+    +'</select></label>').join('')+'</div>'
+  +'<label class="rs-field" style="margin-top:16px"><span>改判原因 <b>*</b></span>'
+  +'<textarea class="input" id="rcn-why" rows="2" maxlength="200" '
+  +'placeholder="例如「参考孔换过之后重新拟合，这几条读数可用」"></textarea></label>'
+  +'<p class="rs-help" id="rcn-err" style="color:var(--err)"></p>';
+ modal('复核 '+bid, body, '改判并留痕', ()=>{
+  const d=document.getElementById('dlg');
+  const picks=[...d.querySelectorAll('.rcn-sel')].filter(s=>s.value)
+    .map(s=>({cid:s.dataset.cid,to:s.value}));
+  const why=(d.querySelector('#rcn-why').value||'').trim();
+  const err=d.querySelector('#rcn-err');
+  if(!picks.length){err.textContent='一条都没选，没有要改判的';return false}
+  if(!why){err.textContent='改判必须填原因——这个动作会改变页头的达标数';return false}
+  let n=0;for(const x of picks)if(rejudge(x.cid,x.to,why))n++;
+  toast('已改判 '+n+' 条，页头的达标数已经跟着变了');
+  render();
+ });
+}
+document.addEventListener('click',function(e){
+ const el=e.target.closest&&e.target.closest('[data-rcn]');
+ if(!el)return;e.preventDefault();reconDialog(el.dataset.rcn);
 });

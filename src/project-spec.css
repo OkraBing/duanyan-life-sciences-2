@@ -230,3 +230,44 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
   #side .side-toggle{width:40px!important;min-width:40px!important;max-width:40px!important;
     height:40px!important;min-height:40px!important;max-height:40px!important}
 }
+
+/* 逐轮分层。总命中率会骗人——睡眠那条线的总一致率 85.6% 底下
+   N1 只有 63.0%。这里把每一轮摊开，哪一轮真出过东西一眼看得见。 */
+#view .pjn-strata{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
+#view .pjn-st{display:inline-flex;align-items:center;gap:5px;
+  padding:3px 8px;border-radius:999px;background:var(--surface-2);
+  color:var(--ink-3);font-size:.6875rem;line-height:1.4}
+#view .pjn-st.has{background:var(--ok-soft);color:var(--ok-ink)}
+#view .pjn-st b{font-weight:500}
+
+/* 对账卡 */
+#view .rcn{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+#view .rcn-why{margin:0 0 4px;font-size:.6875rem;line-height:1.7;color:var(--ink-3)}
+#view .rcn-row{display:flex;flex-direction:column;gap:4px;padding:11px 12px;
+  border:1px solid var(--line-2);border-radius:.625rem;background:var(--surface)}
+#view .rcn-id{font-size:.75rem;color:var(--ink)}
+#view .rcn-n,#view .rcn-d{font-size:.6875rem;color:var(--ink-3)}
+#view .rcn-n b{color:var(--ink);font-weight:500}
+#view .rcn-miss{font-style:normal;color:var(--err)}
+#view .rcn-go{align-self:flex-start;margin-top:4px;min-height:1.75rem;
+  padding:0 10px;border:1px solid var(--line);border-radius:.5rem;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:.6875rem;cursor:pointer}
+#view .rcn-go:hover{background:var(--surface-2)}
+/* 复核弹窗里的逐条改判 */
+.rcn-list{display:flex;flex-direction:column;max-height:46vh;overflow:auto;
+  border:1px solid var(--line);border-radius:.625rem}
+.rcn-item{display:grid;grid-template-columns:7rem 1fr 11rem;gap:12px;align-items:center;
+  padding:10px 12px;border-bottom:1px solid var(--line-2);font-size:.75rem}
+.rcn-item:last-child{border-bottom:0}
+.rcn-item-m{color:var(--ink-3);min-width:0;overflow-wrap:anywhere}
+.rcn-sel{height:2rem;min-height:2rem;font-size:.75rem}
+@media(max-width:600px){.rcn-item{grid-template-columns:1fr;gap:6px}}
+#view .pjsp-rej{display:block;font-style:normal;font-size:.625rem;
+  line-height:1.5;color:var(--ink-3);margin-top:2px}
+
+
+/* 复核按钮在窄屏下要够得着。40 是触摸目标的下限，
+   撑的是可点区域（padding-block），不是把按钮画大。 */
+@media(pointer:coarse),(max-width:640px){
+  #view .rcn-go{min-height:2.5rem;padding-block:0}
+}

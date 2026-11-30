@@ -3133,7 +3133,10 @@ const DB={
      msa:{mode:'batch',queued:2,done:34,eta:'约 40 分钟'},   // 只有 p1 这一轮在跑 MSA
 
      /* 结构化目标：主目标 + 约束。项目页显示的目标文字由它推导，不再手写。 */
-     tcp:{primary:{k:'dTm',cmp:'>=',v:5},
+     /* 对照设成「跟上一轮比」：值由 roundStats 按 firstRound 自己算出来。
+        这条线没有外部基线可比，但「这一轮比上一轮好了没有」是每轮都要回答的。 */
+     tcp:{baseline:{kind:'round'},
+       primary:{k:'dTm',cmp:'>=',v:5},
           /* 野生型 KD 0.011 pM 在 SPR 可靠区间之外，「不劣于野生型」这条判据
              用本课题的测定方法根本判不了。判据只能卡在测得出来的地方：
              SPR 可靠下限 1 pM，等于允许界面最多松约 90 倍。 */
@@ -3343,6 +3346,9 @@ const S={
   as:LS.get('as',0), failPage:1, depth:LS.get('depth','fast'), group:LS.get('group',0),
   bq:'', bDrawer:null, bTab:'log', checkpointPick:null
 };
+/* 改判存在本机，启动时重放回候选上——不然刷新一次改判就丢了 */
+try{if(typeof rejudgeReplay==='function')rejudgeReplay()}catch(e){}
+
 /* 八处代码直接取 p.rounds[len-1]，所以项目必须至少有一轮。
    产品自己建的项目一定带 Round 1（见新建课题那一段），走不到零轮次；
    这道保险是给以后可能出现的入口留的——导入、接口、脚本建出来的项目。 */
@@ -9913,6 +9919,25 @@ const ICON_TRAIN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" ar
 const ICON_FLASK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5v6L4.6 18a2 2 0 0 0 1.8 3h11.2a2 2 0 0 0 1.8-3l-4.9-8.5v-6M8 3.5h8M7.6 14.5h8.8"/></svg>';
 /* 项目里的「实验」页签：这个课题名下的两类任务，各一组卡片。
    模型训练在前——它决定下一批送谁去测；实验任务按「谁在等」排，等你的在最前。 */
+/* 对账卡。只在真有对不上的时候出现——没有缺口就不占地方。 */
+function reconCard(rc){
+  if(!rc.unmatched&&!rc.rejudged)return '';
+  const rows=rc.rows.filter(r=>r.unmatched>0||r.failed>0||r.untested>0);
+  return `<div class="pjx-sec"><span class="lbl">对账</span>
+    <span class="t-xs mut2 num">${rc.unmatched}</span><span class="grow"></span>
+    ${rc.rejudged?`<span class="t-xs mut2">已改判 ${rc.rejudged} 条</span>`:''}</div>
+  <div class="rcn">
+    <p class="rcn-why">送检数来自批次，挂上号的来自候选。两者之差就是回传时对不上的那些——
+      它们既不算达标也不算不达标，所以会把命中率的分母搞错。</p>
+    ${rows.map(r=>`<div class="rcn-row">
+      <span class="rcn-id num">${esc(r.id)}</span>
+      <span class="rcn-n">送检 <b class="num">${r.sent}</b>　挂上号 <b class="num">${r.matched}</b>${
+        r.unmatched?`　<em class="rcn-miss">对不上 ${r.unmatched}</em>`:''}</span>
+      <span class="rcn-d">有结果 ${r.measured}　测定失败 ${r.failed}　未测 ${r.untested}</span>
+      ${(r.failed+r.untested)?`<button class="rcn-go" type="button" data-rcn="${esc(r.id)}">复核这 ${r.failed+r.untested} 条</button>`:''}
+    </div>`).join('')}
+  </div>`;
+}
 function pjExpTab(p){
   const M=PMODELS(p.id);
   const B=BATCHES.filter(b=>b.pid===p.id);
@@ -9959,7 +9984,9 @@ function pjExpTab(p){
   /* 实验任务在前，模型训练在后。原来是反的——对一个要把候选送去测的人，
      真实验是主线，打分器是辅助。NexoMiner 那份材料里也是这个关系：
      模型选出靶点，湿实验定胜负。 */
+  const rc=(typeof reconGap==='function')?reconGap(p.id):null;
   return `<div class="pjx-side-b pjx-exps">
+    ${rc?reconCard(rc):''}
     <div class="pjx-sec"><span class="lbl">实验任务</span>
       <span class="t-xs mut2 num">${B.length}</span><span class="grow"></span>
       ${add('labnew','发起新实验','data-act="labnew"')}</div>
@@ -12623,6 +12650,94 @@ function hitStats(list,pr){
     byMeasured:measured.length?hits.length/measured.length:null,
     byOrdered:ordered.length?hits.length/ordered.length:null, list:hits};
 }
+/* ── 对账与改判（2026-11-30）──────────────────────────────────
+   回传的数据和送检的对不上号，是三个方向都会踩的事，而产品里没有位置。
+   暗病毒那份材料里是真发生过的：200 条送检、195 条受检、163 条阳性，
+   复核之后 32 条改判为假阴性，精确度从 83.6% 变成 100%。
+   ——改判这个动作直接决定最终数字，所以它必须留痕，页头的数也必须跟着变。
+
+   改判只改 disposition（测定失败 ⇄ 有结果 ⇄ 未测），不改测出来的数值：
+   数值是仪器给的，改判改的是「这条结果算不算数」。 */
+const REJUDGE=LS.get('rejudge',[]);
+function rejudgeReplay(){for(const r of REJUDGE){
+  const c=DB.cands.find(x=>x.id===r.cid);if(c)c.disposition=r.to}}
+function rejudgeOf(pid){return REJUDGE.filter(r=>r.pid===pid)}
+function rejudge(cid,to,why){
+  const c=DB.cands.find(x=>x.id===cid);if(!c)return null;
+  const from=c.disposition;if(from===to)return null;
+  c.disposition=to;
+  REJUDGE.push({cid,pid:c.pid,from,to,why:String(why||'').trim(),at:nowStamp(),by:'我'});
+  LS.set('rejudge',REJUDGE);
+  return {from,to};
+}
+/* 逐批对账。送检数来自批次，挂上号的来自候选的 batch 字段，
+   两者之差就是对不上的——这个数产品算得出来，不用猜。 */
+function reconcile(pid){
+  const cs=DB.cands.filter(c=>c.pid===pid);
+  return BATCHES.filter(b=>b.pid===pid&&b.status!=='draft').map(b=>{
+    const inb=cs.filter(c=>c.batch===b.id);
+    const by=k=>inb.filter(c=>c.disposition===k).length;
+    return {id:b.id,round:b.round,status:b.status,
+      sent:b.n,matched:inb.length,unmatched:Math.max(0,(b.n||0)-inb.length),
+      measured:by('measured'),failed:by('failed'),untested:by('untested'),list:inb};
+  });
+}
+function reconGap(pid){const rs=reconcile(pid);
+  return {rows:rs,unmatched:rs.reduce((a,x)=>a+x.unmatched,0),
+    rejudged:rejudgeOf(pid).length,
+    worst:rs.slice().sort((a,b)=>b.unmatched-a.unmatched)[0]||null}}
+/* ── 对照与分层（2026-11-30）─────────────────────────────────────
+   五个方向查下来，四个方向的「达标」不是绝对阈值，而是「超过某个对照」：
+     暗病毒要超过最强基线的召回率、虚拟细胞要超过 mean/linear baseline、
+     睡眠要达到评分者间一致性那条线、抗病基因簇要比现有注释多找到。
+   只有蛋白质设计是绝对阈值。而规格书原先只能写绝对阈值，
+   所以「命中率 1%」这种数摆在那里没有参照——不知道是好是坏。
+
+   对照只有两种来源，都不编数：
+     kind:'round'  跟上一轮比。值由产品按 firstRound 自己算。
+     kind:'fixed'  跟一个外部基线比。值是人录进来的，界面上标明是录入的——
+                   别人的数产品算不出来，不许拿一个数去填。
+
+   分层跟着对照一起出：总命中率会骗人（睡眠的总一致率 85.6% 底下
+   N1 只有 63.0%），所以逐轮的数要能摊开看。 */
+function roundStats(list,pr){
+  const by=new Map();
+  for(const c of list){
+    const r=c.firstRound;if(r==null)continue;
+    if(!by.has(r))by.set(r,{r,n:0,measured:0,hits:0});
+    const g=by.get(r);g.n++;
+    if(c.disposition==='measured'){g.measured++;if(isHit(c,pr))g.hits++}
+  }
+  return [...by.values()].sort((a,b)=>a.r-b.r)
+    .map(g=>Object.assign(g,{rate:g.measured?g.hits/g.measured:null}));
+}
+/* 对照的判定。算不出来就说算不出来，返回 why，不返回一个假的 0。 */
+function baselineEval(list,pr){
+  const t=tcpOf(pr),b=t&&t.baseline;
+  const rounds=roundStats(list,pr);
+  if(!b)return {b:null,rounds,why:'没有设对照，命中率没有参照'};
+  if(b.kind==='round'){
+    const done=rounds.filter(x=>x.measured>0);
+    if(done.length<2)return {b,rounds,why:'只有一轮有结果，还没法跟上一轮比'};
+    const cur=done[done.length-1],ref=done[done.length-2];
+    return {b,rounds,kind:'round',
+      curName:'R'+cur.r,refName:'R'+ref.r,
+      cur:cur.rate,ref:ref.rate,delta:cur.rate-ref.rate,
+      note:cur.hits+' / '+cur.measured+' 对 '+ref.hits+' / '+ref.measured,
+      ok:cur.rate>ref.rate};
+  }
+  const h=hitStats(list,pr);
+  if(h.byMeasured==null)return {b,rounds,why:'还没有测过的候选，算不出命中率'};
+  return {b,rounds,kind:'fixed',
+    curName:'本课题',refName:b.n||'对照',
+    cur:h.byMeasured,ref:b.v,delta:h.byMeasured-b.v,
+    note:h.hits+' / '+h.measured+' 条测过　对照值是录入的',
+    ok:h.byMeasured>b.v};
+}
+/* 差多少「个点」——比例之间的差要说个点，说百分比会被读成相对变化 */
+function ptsText(d){if(d==null)return '—';
+  const v=Math.abs(d*100);if(v<0.05)return '持平';
+  return (d>0?'高 ':'低 ')+v.toFixed(1)+' 个点'}
 const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
 
 /* C1 送检前的预期命中。做法上有两条路：训一个校准模型，或者用本课题历史实测外推。

@@ -96,12 +96,47 @@ if(candFields.includes('mut')||candFields.includes('muts'))
   gap('候选写死成分子变体','这条线的候选是 vOTU 和蛋白家族，不是 mut/seq/parent。候选字段：'+candFields.slice(0,8).join('、'));
 const bigList=await ev(()=>{try{return (DB.cands||[]).length}catch(e){return 0}});
 if(bigList<1000)gap('列表是按几十条设计的','这条线是 63,938 个 vOTU，差四个数量级。当前最大候选数：'+bigList);
-const hasBaseline=await ev(()=>{try{
-  return (DB.projects||[]).some(p=>{const t=(typeof tcpOf==='function')?tcpOf(p):null;
-    return t&&JSON.stringify(t).includes('baseline')})}catch(e){return false}});
-if(!hasBaseline)gap('规格书没有「对照」这一栏','目标形如「召回率要超过最强基线 59.4%」，没有对照的命中率没有参照');
-const hasRejudge=await ev(()=>/改判|复核改判|对账/.test(document.body.innerText));
-if(!hasRejudge)gap('没有对账与改判的位置','材料里 163/195 阳性复核后 32 条改判为假阴性，精确度从 83.6% 变成 100%——这个动作直接决定最终数字');
+console.log('\n— 对照（2026-11-30 补上的）—');
+await go('project');
+const blTxt=await text('#view .pjsp');
+ok(/对照/.test(blTxt),'规格书里有「对照」这一格');
+ok(/比|持平|高 |低 /.test(blTxt),'对照说清了跟谁比、差多少：'+(blTxt.split('\n').filter(x=>/对照/.test(x))[0]||''));
+const strata=await ev(()=>[...document.querySelectorAll('.pjn-st')].map(x=>x.innerText.replace(/\s+/g,' ')));
+ok(strata.length>=2,'逐轮分层摊开了：'+strata.join(' · '));
+ok(strata.some(x=>/达标/.test(x)),'哪一轮真出过东西一眼看得见');
+const noBl=await ev(()=>{const p=DB.projects.find(x=>x.id==='p2');
+  const l=DB.cands.filter(c=>c.pid==='p2');return baselineEval(l,p).why||''});
+ok(/没有设对照/.test(noBl),'没设对照的课题照实说，不填数：'+noBl);
+console.log('\n— 对账与改判（2026-11-30 补上的）—');
+await p.evaluate(()=>{const t=[...document.querySelectorAll('.pjx-tab')].find(x=>x.innerText.includes('实验'));t&&t.click()});
+await p.waitForTimeout(600);
+const rcn=await text('#view .rcn');
+ok(/送检/.test(rcn)&&/挂上号/.test(rcn),'实验页签里有对账');
+ok(/对不上/.test(rcn),'对不上号的条数摆出来了');
+const rcnRows=await ev(()=>[...document.querySelectorAll('.rcn-row')].length);
+ok(rcnRows>0,'逐批对账：'+rcnRows+' 批');
+ok(await ev(()=>!!document.querySelector('[data-rcn]')),'有「复核」入口');
+const todo2=await ev(()=>[...document.querySelectorAll('.pjn-act')].map(b=>b.innerText.replace(/\s+/g,' ')));
+ok(todo2.some(x=>/对账/.test(x)),'对账也出现在「待你处理」里，不用自己翻到实验页签');
+/* 改判必须填原因——这个动作会改变页头的达标数 */
+await p.evaluate(()=>{const b=document.querySelector('[data-rcn]');b&&b.click()});
+await p.waitForTimeout(500);
+const dlgOpen=await ev(()=>!!document.querySelector('.rcn-sel'));
+ok(dlgOpen,'复核弹窗能打开');
+if(dlgOpen){
+  await p.evaluate(()=>{const s=document.querySelector('.rcn-sel');if(s)s.value='measured'});
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('#dlg button')].find(x=>x.value==='ok');b&&b.click()});
+  await p.waitForTimeout(400);
+  const err=await ev(()=>document.querySelector('#rcn-err')?.innerText||'');
+  ok(/必须填原因/.test(err),'不填原因被拦住：'+err);
+  await p.evaluate(()=>{const t=document.querySelector('#rcn-why');if(t)t.value='参考孔换过之后重新拟合，这条读数可用'});
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('#dlg button')].find(x=>x.value==='ok');b&&b.click()});
+  await p.waitForTimeout(800);
+  const head=await text('#view .pjsp-hit');
+  ok(/复核改判/.test(head),'改判之后页头标出来了：'+head.replace(/\n/g,' '));
+  const log=await ev(()=>JSON.stringify((typeof REJUDGE!=='undefined'?REJUDGE:[]).slice(-1)));
+  ok(/"why":"[^"]+"/.test(log)&&/"from":/.test(log),'留痕记了原来是什么、改成什么、为什么');
+}
 
 console.log('\n════ UC-3 抗病毒小分子｜白研究员｜ViraForge ════');
 console.log('（原型里没有这条线的数据，查的是结构性有无）');

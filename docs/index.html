@@ -5442,6 +5442,47 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
     height:40px!important;min-height:40px!important;max-height:40px!important}
 }
 
+/* 逐轮分层。总命中率会骗人——睡眠那条线的总一致率 85.6% 底下
+   N1 只有 63.0%。这里把每一轮摊开，哪一轮真出过东西一眼看得见。 */
+#view .pjn-strata{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
+#view .pjn-st{display:inline-flex;align-items:center;gap:5px;
+  padding:3px 8px;border-radius:999px;background:var(--surface-2);
+  color:var(--ink-3);font-size:.6875rem;line-height:1.4}
+#view .pjn-st.has{background:var(--ok-soft);color:var(--ok-ink)}
+#view .pjn-st b{font-weight:500}
+
+/* 对账卡 */
+#view .rcn{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+#view .rcn-why{margin:0 0 4px;font-size:.6875rem;line-height:1.7;color:var(--ink-3)}
+#view .rcn-row{display:flex;flex-direction:column;gap:4px;padding:11px 12px;
+  border:1px solid var(--line-2);border-radius:.625rem;background:var(--surface)}
+#view .rcn-id{font-size:.75rem;color:var(--ink)}
+#view .rcn-n,#view .rcn-d{font-size:.6875rem;color:var(--ink-3)}
+#view .rcn-n b{color:var(--ink);font-weight:500}
+#view .rcn-miss{font-style:normal;color:var(--err)}
+#view .rcn-go{align-self:flex-start;margin-top:4px;min-height:1.75rem;
+  padding:0 10px;border:1px solid var(--line);border-radius:.5rem;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:.6875rem;cursor:pointer}
+#view .rcn-go:hover{background:var(--surface-2)}
+/* 复核弹窗里的逐条改判 */
+.rcn-list{display:flex;flex-direction:column;max-height:46vh;overflow:auto;
+  border:1px solid var(--line);border-radius:.625rem}
+.rcn-item{display:grid;grid-template-columns:7rem 1fr 11rem;gap:12px;align-items:center;
+  padding:10px 12px;border-bottom:1px solid var(--line-2);font-size:.75rem}
+.rcn-item:last-child{border-bottom:0}
+.rcn-item-m{color:var(--ink-3);min-width:0;overflow-wrap:anywhere}
+.rcn-sel{height:2rem;min-height:2rem;font-size:.75rem}
+@media(max-width:600px){.rcn-item{grid-template-columns:1fr;gap:6px}}
+#view .pjsp-rej{display:block;font-style:normal;font-size:.625rem;
+  line-height:1.5;color:var(--ink-3);margin-top:2px}
+
+
+/* 复核按钮在窄屏下要够得着。40 是触摸目标的下限，
+   撑的是可点区域（padding-block），不是把按钮画大。 */
+@media(pointer:coarse),(max-width:640px){
+  #view .rcn-go{min-height:2.5rem;padding-block:0}
+}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -5535,7 +5576,10 @@ const DB={
      msa:{mode:'batch',queued:2,done:34,eta:'约 40 分钟'},   // 只有 p1 这一轮在跑 MSA
 
      /* 结构化目标：主目标 + 约束。项目页显示的目标文字由它推导，不再手写。 */
-     tcp:{primary:{k:'dTm',cmp:'>=',v:5},
+     /* 对照设成「跟上一轮比」：值由 roundStats 按 firstRound 自己算出来。
+        这条线没有外部基线可比，但「这一轮比上一轮好了没有」是每轮都要回答的。 */
+     tcp:{baseline:{kind:'round'},
+       primary:{k:'dTm',cmp:'>=',v:5},
           /* 野生型 KD 0.011 pM 在 SPR 可靠区间之外，「不劣于野生型」这条判据
              用本课题的测定方法根本判不了。判据只能卡在测得出来的地方：
              SPR 可靠下限 1 pM，等于允许界面最多松约 90 倍。 */
@@ -5745,6 +5789,9 @@ const S={
   as:LS.get('as',0), failPage:1, depth:LS.get('depth','fast'), group:LS.get('group',0),
   bq:'', bDrawer:null, bTab:'log', checkpointPick:null
 };
+/* 改判存在本机，启动时重放回候选上——不然刷新一次改判就丢了 */
+try{if(typeof rejudgeReplay==='function')rejudgeReplay()}catch(e){}
+
 /* 八处代码直接取 p.rounds[len-1]，所以项目必须至少有一轮。
    产品自己建的项目一定带 Round 1（见新建课题那一段），走不到零轮次；
    这道保险是给以后可能出现的入口留的——导入、接口、脚本建出来的项目。 */
@@ -12315,6 +12362,25 @@ const ICON_TRAIN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" ar
 const ICON_FLASK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5v6L4.6 18a2 2 0 0 0 1.8 3h11.2a2 2 0 0 0 1.8-3l-4.9-8.5v-6M8 3.5h8M7.6 14.5h8.8"/></svg>';
 /* 项目里的「实验」页签：这个课题名下的两类任务，各一组卡片。
    模型训练在前——它决定下一批送谁去测；实验任务按「谁在等」排，等你的在最前。 */
+/* 对账卡。只在真有对不上的时候出现——没有缺口就不占地方。 */
+function reconCard(rc){
+  if(!rc.unmatched&&!rc.rejudged)return '';
+  const rows=rc.rows.filter(r=>r.unmatched>0||r.failed>0||r.untested>0);
+  return `<div class="pjx-sec"><span class="lbl">对账</span>
+    <span class="t-xs mut2 num">${rc.unmatched}</span><span class="grow"></span>
+    ${rc.rejudged?`<span class="t-xs mut2">已改判 ${rc.rejudged} 条</span>`:''}</div>
+  <div class="rcn">
+    <p class="rcn-why">送检数来自批次，挂上号的来自候选。两者之差就是回传时对不上的那些——
+      它们既不算达标也不算不达标，所以会把命中率的分母搞错。</p>
+    ${rows.map(r=>`<div class="rcn-row">
+      <span class="rcn-id num">${esc(r.id)}</span>
+      <span class="rcn-n">送检 <b class="num">${r.sent}</b>　挂上号 <b class="num">${r.matched}</b>${
+        r.unmatched?`　<em class="rcn-miss">对不上 ${r.unmatched}</em>`:''}</span>
+      <span class="rcn-d">有结果 ${r.measured}　测定失败 ${r.failed}　未测 ${r.untested}</span>
+      ${(r.failed+r.untested)?`<button class="rcn-go" type="button" data-rcn="${esc(r.id)}">复核这 ${r.failed+r.untested} 条</button>`:''}
+    </div>`).join('')}
+  </div>`;
+}
 function pjExpTab(p){
   const M=PMODELS(p.id);
   const B=BATCHES.filter(b=>b.pid===p.id);
@@ -12361,7 +12427,9 @@ function pjExpTab(p){
   /* 实验任务在前，模型训练在后。原来是反的——对一个要把候选送去测的人，
      真实验是主线，打分器是辅助。NexoMiner 那份材料里也是这个关系：
      模型选出靶点，湿实验定胜负。 */
+  const rc=(typeof reconGap==='function')?reconGap(p.id):null;
   return `<div class="pjx-side-b pjx-exps">
+    ${rc?reconCard(rc):''}
     <div class="pjx-sec"><span class="lbl">实验任务</span>
       <span class="t-xs mut2 num">${B.length}</span><span class="grow"></span>
       ${add('labnew','发起新实验','data-act="labnew"')}</div>
@@ -15025,6 +15093,94 @@ function hitStats(list,pr){
     byMeasured:measured.length?hits.length/measured.length:null,
     byOrdered:ordered.length?hits.length/ordered.length:null, list:hits};
 }
+/* ── 对账与改判（2026-11-30）──────────────────────────────────
+   回传的数据和送检的对不上号，是三个方向都会踩的事，而产品里没有位置。
+   暗病毒那份材料里是真发生过的：200 条送检、195 条受检、163 条阳性，
+   复核之后 32 条改判为假阴性，精确度从 83.6% 变成 100%。
+   ——改判这个动作直接决定最终数字，所以它必须留痕，页头的数也必须跟着变。
+
+   改判只改 disposition（测定失败 ⇄ 有结果 ⇄ 未测），不改测出来的数值：
+   数值是仪器给的，改判改的是「这条结果算不算数」。 */
+const REJUDGE=LS.get('rejudge',[]);
+function rejudgeReplay(){for(const r of REJUDGE){
+  const c=DB.cands.find(x=>x.id===r.cid);if(c)c.disposition=r.to}}
+function rejudgeOf(pid){return REJUDGE.filter(r=>r.pid===pid)}
+function rejudge(cid,to,why){
+  const c=DB.cands.find(x=>x.id===cid);if(!c)return null;
+  const from=c.disposition;if(from===to)return null;
+  c.disposition=to;
+  REJUDGE.push({cid,pid:c.pid,from,to,why:String(why||'').trim(),at:nowStamp(),by:'我'});
+  LS.set('rejudge',REJUDGE);
+  return {from,to};
+}
+/* 逐批对账。送检数来自批次，挂上号的来自候选的 batch 字段，
+   两者之差就是对不上的——这个数产品算得出来，不用猜。 */
+function reconcile(pid){
+  const cs=DB.cands.filter(c=>c.pid===pid);
+  return BATCHES.filter(b=>b.pid===pid&&b.status!=='draft').map(b=>{
+    const inb=cs.filter(c=>c.batch===b.id);
+    const by=k=>inb.filter(c=>c.disposition===k).length;
+    return {id:b.id,round:b.round,status:b.status,
+      sent:b.n,matched:inb.length,unmatched:Math.max(0,(b.n||0)-inb.length),
+      measured:by('measured'),failed:by('failed'),untested:by('untested'),list:inb};
+  });
+}
+function reconGap(pid){const rs=reconcile(pid);
+  return {rows:rs,unmatched:rs.reduce((a,x)=>a+x.unmatched,0),
+    rejudged:rejudgeOf(pid).length,
+    worst:rs.slice().sort((a,b)=>b.unmatched-a.unmatched)[0]||null}}
+/* ── 对照与分层（2026-11-30）─────────────────────────────────────
+   五个方向查下来，四个方向的「达标」不是绝对阈值，而是「超过某个对照」：
+     暗病毒要超过最强基线的召回率、虚拟细胞要超过 mean/linear baseline、
+     睡眠要达到评分者间一致性那条线、抗病基因簇要比现有注释多找到。
+   只有蛋白质设计是绝对阈值。而规格书原先只能写绝对阈值，
+   所以「命中率 1%」这种数摆在那里没有参照——不知道是好是坏。
+
+   对照只有两种来源，都不编数：
+     kind:'round'  跟上一轮比。值由产品按 firstRound 自己算。
+     kind:'fixed'  跟一个外部基线比。值是人录进来的，界面上标明是录入的——
+                   别人的数产品算不出来，不许拿一个数去填。
+
+   分层跟着对照一起出：总命中率会骗人（睡眠的总一致率 85.6% 底下
+   N1 只有 63.0%），所以逐轮的数要能摊开看。 */
+function roundStats(list,pr){
+  const by=new Map();
+  for(const c of list){
+    const r=c.firstRound;if(r==null)continue;
+    if(!by.has(r))by.set(r,{r,n:0,measured:0,hits:0});
+    const g=by.get(r);g.n++;
+    if(c.disposition==='measured'){g.measured++;if(isHit(c,pr))g.hits++}
+  }
+  return [...by.values()].sort((a,b)=>a.r-b.r)
+    .map(g=>Object.assign(g,{rate:g.measured?g.hits/g.measured:null}));
+}
+/* 对照的判定。算不出来就说算不出来，返回 why，不返回一个假的 0。 */
+function baselineEval(list,pr){
+  const t=tcpOf(pr),b=t&&t.baseline;
+  const rounds=roundStats(list,pr);
+  if(!b)return {b:null,rounds,why:'没有设对照，命中率没有参照'};
+  if(b.kind==='round'){
+    const done=rounds.filter(x=>x.measured>0);
+    if(done.length<2)return {b,rounds,why:'只有一轮有结果，还没法跟上一轮比'};
+    const cur=done[done.length-1],ref=done[done.length-2];
+    return {b,rounds,kind:'round',
+      curName:'R'+cur.r,refName:'R'+ref.r,
+      cur:cur.rate,ref:ref.rate,delta:cur.rate-ref.rate,
+      note:cur.hits+' / '+cur.measured+' 对 '+ref.hits+' / '+ref.measured,
+      ok:cur.rate>ref.rate};
+  }
+  const h=hitStats(list,pr);
+  if(h.byMeasured==null)return {b,rounds,why:'还没有测过的候选，算不出命中率'};
+  return {b,rounds,kind:'fixed',
+    curName:'本课题',refName:b.n||'对照',
+    cur:h.byMeasured,ref:b.v,delta:h.byMeasured-b.v,
+    note:h.hits+' / '+h.measured+' 条测过　对照值是录入的',
+    ok:h.byMeasured>b.v};
+}
+/* 差多少「个点」——比例之间的差要说个点，说百分比会被读成相对变化 */
+function ptsText(d){if(d==null)return '—';
+  const v=Math.abs(d*100);if(v<0.05)return '持平';
+  return (d>0?'高 ':'低 ')+v.toFixed(1)+' 个点'}
 const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
 
 /* C1 送检前的预期命中。做法上有两条路：训一个校准模型，或者用本课题历史实测外推。
@@ -26730,24 +26886,59 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
   /* 四条全满足的有几条——这个数今天界面上一处都没有，
      而它才是「这个课题走到哪了」的答案。 */
   const hit=(typeof isHit==='function')?cs.filter(c=>isHit(c,p)).length:null;
+  /* 对照：四个方向里有三个的「达标」本来就是相对的，所以它和那四条规格同级。
+     算不出来时 baselineEval 给 why，界面照着 why 说，不拿数字去填。 */
+  const bl=(typeof baselineEval==='function')?baselineEval(cs,p):null;
+  /* 改判过几条。这个数要摆出来：达标数是改判之后的数，
+     不说清楚的话，同一个课题两个人看到不同的数却不知道为什么。 */
+  const rej=(typeof rejudgeOf==='function')?rejudgeOf(p.id).length:0;
   S.pid=was;
-  return {rows,hit,total:cs.length,
-          /* 对照：目标里没有「赢过谁」，这本身是缺口，不拿数字去填 */
-          baseline:(p.baseline||null)};
+  return {rows,hit,total:cs.length,baseline:bl,rejudged:rej};
  }
 
  const ORD={none:0,partial:1,soft:2,done:3};
 
+
+ /* ── 对照 ──────────────────────────────────────────────────────
+    命中率 1% 摆在那里没有参照——不知道是好是坏。对照回答「跟谁比」。
+    算不出来就照 why 说，不填数。 */
+ function blCell(bl){
+  if(!bl)return '';
+  if(!bl.b||bl.why)return '<div class="pjsp-i is-none"><span class="pjsp-r">对照</span>'
+    +'<span class="pjsp-e">'+esc(bl.why||'没有设对照')+'</span></div>';
+  return '<div class="pjsp-i is-'+(bl.ok?'done':'partial')+'">'
+   +'<span class="pjsp-r">对照 '+esc(bl.curName)+' 比 '+esc(bl.refName)+'</span>'
+   +'<span class="pjsp-e">'+esc(ptsText(bl.delta))+'　'+esc(bl.note)+'</span></div>';
+ }
+ /* 分层：总命中率会骗人。逐轮摊开，哪一轮真出过东西一眼看得见。 */
+ function blRows(bl){
+  if(!bl)return '';
+  const head=(!bl.b||bl.why)
+   ? '<div class="pjn-gap is-none"><span class="pjn-gap-r">对照</span>'
+     +'<span class="pjn-gap-e">'+esc(bl.why||'没有设对照')+'</span></div>'
+   : '<div class="pjn-gap is-'+(bl.ok?'done':'partial')+'">'
+     +'<span class="pjn-gap-r">对照　'+esc(bl.curName)+' 比 '+esc(bl.refName)+'</span>'
+     +'<span class="pjn-gap-e">'+esc(ptsText(bl.delta))+'</span></div>';
+  const rounds=(bl.rounds||[]).filter(r=>r.measured>0);
+  if(!rounds.length)return head;
+  return head+'<div class="pjn-strata">'+rounds.map(r=>
+    '<span class="pjn-st'+(r.hits?' has':'')+'">R'+r.r
+    +'<b class="num">'+r.hits+'/'+r.measured+'</b>'
+    +(r.hits?'达标':'')+'</span>').join('')+'</div>';
+ }
  /* ── 页头：规格书 ───────────────────────────────────────────────── */
  function strip(p,sp){
   if(!sp.rows.length)return '<span class="t-xs mut2">'+esc(goalText(p))+'</span>';
   return '<div class="pjsp">'
    +(sp.hit!=null?'<div class="pjsp-hit"><span class="pjsp-hit-n">'+N(sp.hit)
-     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足</span></div>':'')
+     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足'
+     +(sp.rejudged?'<em class="pjsp-rej">含 '+N(sp.rejudged)+' 条复核改判</em>':'')
+     +'</span></div>':'')
    +'<div class="pjsp-rules">'+sp.rows.map(r=>
      '<div class="pjsp-i is-'+r.state+'">'
      +'<span class="pjsp-r">'+esc(r.text)+'</span>'
      +'<span class="pjsp-e">'+esc(r.note)+'</span></div>').join('')
+     +blCell(sp.baseline)
    +'</div></div>';
  }
 
@@ -26769,6 +26960,16 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
     why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
       +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
     hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
+  /* 对账：回传和送检对不上号的那些，既不算达标也不算不达标，
+     把命中率的分母搞错了。有缺口就摆到「待你处理」里，不等人自己翻到实验页签。 */
+  if(typeof reconGap==='function'){
+    const p0=(typeof PRJ==='function')?PRJ():null;
+    const rc=p0?reconGap(p0.id):null;
+    if(rc&&rc.worst&&rc.worst.unmatched>0)
+      out.push({t:'对账 '+rc.worst.id+'：'+rc.worst.unmatched+' 条对不上号',
+        why:'送检 '+rc.worst.sent+' 条，挂上号 '+rc.worst.matched+' 条',
+        hook:' data-pjtab="exp"'});
+  }
   const rank=f.asks.filter(a=>a.k==='rank')[0];
   if(rank)out.push({t:'用 '+esc(f.best&&(f.best.name||f.best.id)||'评分器')+' 重新排序候选',
     why:'候选未按预测值排序',
@@ -26792,11 +26993,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
    +'<div class="pjn-b">'
     +'<p class="pjn-prog">'+prog+'</p>'
     +'<div class="pjn-sec"><span class="pjn-lbl">还差'
-      +(gaps.length?' '+N(gaps.length+(sp.baseline?0:1)):'')+'</span>'
+      +(()=>{const blGap=!sp.baseline||!sp.baseline.b||sp.baseline.why||!sp.baseline.ok?1:0;
+        const n=gaps.length+blGap;return n?' '+N(n):''})()+'</span>'
       +gaps.map(gapRow).join('')
-      /* 对照没设就直说。目标形如「超过最强基线」，没有对照的命中率没有参照。 */
-      +(sp.baseline?'':'<div class="pjn-gap is-none"><span class="pjn-gap-r">对照</span>'
-        +'<span class="pjn-gap-e">没有设对照，命中率没有参照</span></div>')
+      /* 对照和逐轮分层。原先这里是一句写死的「没有设对照」。 */
+      +blRows(sp.baseline)
     +'</div>'
     +(met.length?'<div class="pjn-sec"><span class="pjn-lbl">已达成 '+N(met.length)+'</span>'
       +met.map(gapRow).join('')+'</div>':'')
@@ -26887,6 +27088,52 @@ document.addEventListener('click',function(e){
   if(typeof CONV!=='undefined'&&!CONV[k])CONV[k]=[]}
  if(el.dataset.pjconvPick)S.sid=el.dataset.pjconvPick;
  if(typeof go==='function')go('chat');
+});
+
+/* ── 复核与改判 ────────────────────────────────────────────────
+   对账卡上点「复核这 N 条」，把这一批里「测定失败 / 未测」的候选摊开，
+   逐条可以改判。改判只改「这条算不算数」，不改仪器给的数值。
+   每一次改判都要填原因并留痕——这个动作直接决定页头那个达标数。 */
+function reconDialog(bid){
+ const p=(typeof PRJ==='function')?PRJ():null;if(!p)return;
+ const rows=(typeof reconcile==='function'?reconcile(p.id):[]).find(r=>r.id===bid);
+ if(!rows)return;
+ const todo=rows.list.filter(c=>c.disposition==='failed'||c.disposition==='untested');
+ if(!todo.length){toast('这一批没有要复核的条目');return}
+ const opt=(v,n,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+n+'</option>';
+ const body='<p class="rs-help" style="margin-bottom:14px">'
+  +esc(bid)+' 送检 '+rows.sent+' 条，挂上号 '+rows.matched+' 条。'
+  +'下面是测定失败和未测的 '+todo.length+' 条。改判只改「这条算不算数」，不改测出来的数值。</p>'
+  +'<div class="rcn-list">'+todo.map(c=>
+    '<label class="rcn-item"><span class="rcn-item-n num">'+esc(c.id)+'</span>'
+    +'<span class="rcn-item-m">'+esc(c.mut||(c.muts||[]).join('、')||'—')
+    +'　现在：'+esc((DISPOSITION[c.disposition]||{}).n||c.disposition)+'</span>'
+    +'<select class="input rcn-sel" data-cid="'+esc(c.id)+'">'
+    +opt('','不改判',  '')
+    +opt('measured','改判为：有结果','')
+    +opt('failed','改判为：测定失败','')
+    +opt('untested','改判为：未测','')
+    +'</select></label>').join('')+'</div>'
+  +'<label class="rs-field" style="margin-top:16px"><span>改判原因 <b>*</b></span>'
+  +'<textarea class="input" id="rcn-why" rows="2" maxlength="200" '
+  +'placeholder="例如「参考孔换过之后重新拟合，这几条读数可用」"></textarea></label>'
+  +'<p class="rs-help" id="rcn-err" style="color:var(--err)"></p>';
+ modal('复核 '+bid, body, '改判并留痕', ()=>{
+  const d=document.getElementById('dlg');
+  const picks=[...d.querySelectorAll('.rcn-sel')].filter(s=>s.value)
+    .map(s=>({cid:s.dataset.cid,to:s.value}));
+  const why=(d.querySelector('#rcn-why').value||'').trim();
+  const err=d.querySelector('#rcn-err');
+  if(!picks.length){err.textContent='一条都没选，没有要改判的';return false}
+  if(!why){err.textContent='改判必须填原因——这个动作会改变页头的达标数';return false}
+  let n=0;for(const x of picks)if(rejudge(x.cid,x.to,why))n++;
+  toast('已改判 '+n+' 条，页头的达标数已经跟着变了');
+  render();
+ });
+}
+document.addEventListener('click',function(e){
+ const el=e.target.closest&&e.target.closest('[data-rcn]');
+ if(!el)return;e.preventDefault();reconDialog(el.dataset.rcn);
 });
 
 /* 收口层里 CSS 做不了的两件事——它们都取决于内容，不取决于选择器。
