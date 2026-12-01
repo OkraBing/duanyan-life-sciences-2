@@ -5244,10 +5244,22 @@ dialog{border-radius:12px}
    3. 底下那块输入框收成一行，打字（聚焦）才展开成完整的对话输入。
    ====================================================================== */
 
-/* ── 1. 宽度对调 ───────────────────────────────────────────────────── */
-body.pj-next .pjx-side{flex:1 1 auto;width:auto;min-width:20rem}
-body.pj-next .pjx-chat{flex:0 0 var(--pjnw,24rem);width:var(--pjnw,24rem);
-  min-width:0;border-left:1px solid var(--line);background:var(--paper)}
+/* ── 1. 宽度对调 ─────────────────────────────────────────────────────
+   只在左右分栏的时候成立。原先这两条没有断点，而 body.pj-next .pjx-side
+   （0,2,1）比 index.html 里 @media(max-width:860px) 中的 .pjx-side（0,1,0）
+   更具体——于是窄屏下的堆叠规则被压掉：侧栏拿到 flex:1 1 auto，
+   在只有 245px 的容器里被挤成 1px 高，而它 overflow:visible，
+   内容就直接画到下面那一栏上。860 以下交还给堆叠那一套。 */
+@media(min-width:861px){
+ body.pj-next .pjx-side{flex:1 1 auto;width:auto;min-width:20rem}
+ body.pj-next .pjx-chat{flex:0 0 var(--pjnw,24rem);width:var(--pjnw,24rem);
+   min-width:0;border-left:1px solid var(--line);background:var(--paper)}
+}
+/* 堆叠之后「下一步」排在下面，不再是一条细长的侧边 */
+@media(max-width:860px){
+ body.pj-next .pjx-chat{flex:1 1 auto;width:100%;min-width:0;
+   border-left:0;border-top:1px solid var(--line);background:var(--paper)}
+}
 
 /* ── 2.「下一步」面板 ─────────────────────────────────────────────── */
 .pjn{display:flex;flex-direction:column;height:100%;min-height:0}
@@ -5548,6 +5560,57 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 .mdvf em{display:block;font-style:normal;margin-top:4px;color:var(--ink-4)}
 .mdvf.is-soft{padding:var(--s3);background:var(--surface-2);
   border-radius:var(--r1);border:1px solid var(--line-2)}
+
+/* ── 成稿（2026-12-01，期五）──────────────────────────────────
+   一件成稿有三种状态：还作数、依据变了、已被取代。
+   三种都用字说，不用颜色说——「依据变了」不是报错，是现状，
+   染成红的会让人以为哪里坏了。 */
+.ms-card{display:flex;flex-direction:column;gap:6px;padding:var(--s3) var(--s4);
+  border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);
+  margin-bottom:var(--s2)}
+.ms-card.is-stale{border-color:var(--line)}
+.ms-card.is-old{background:var(--paper);border-style:dashed}
+.ms-card-h{display:flex;align-items:baseline;gap:var(--s2)}
+.ms-card-n{font-size:.8125rem;font-weight:600;color:var(--ink);flex:1 1 auto;min-width:0}
+.ms-card-n em{font-style:normal;font-weight:400;font-size:.6875rem;color:var(--ink-4);
+  margin-left:6px;font-variant-numeric:tabular-nums}
+.ms-card-m{font-variant-numeric:tabular-nums}
+.ms-ok,.ms-stale,.ms-sup{margin:0;font-size:.75rem;line-height:1.6}
+.ms-ok{color:var(--ink-4)}
+.ms-stale{color:var(--ink-2)}
+.ms-sup{color:var(--ink-4)}
+.ms-redo{display:inline-block;margin-left:6px;border:0;background:none;padding:0;
+  font:inherit;color:var(--dry-ink);cursor:pointer;text-decoration:underline}
+.ms-redo:hover{color:var(--ink)}
+.ms-redo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.ms-card-f{display:flex;flex-wrap:wrap;gap:var(--s3);padding-top:2px}
+.ms-act{border:0;background:none;padding:0;font:inherit;font-size:.75rem;
+  color:var(--ink-3);cursor:pointer}
+.ms-act:hover{color:var(--ink);text-decoration:underline}
+.ms-act:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.ms-top-warn{margin:0 0 var(--s3);font-size:.75rem;color:var(--ink-2);
+  padding:var(--s2) var(--s3);background:var(--surface-2);border-radius:var(--r1)}
+.ms-empty,.ms-note{margin:0;font-size:.75rem;line-height:1.7;color:var(--ink-3)}
+.ms-note{padding-top:var(--s2)}
+/* 触屏上那几个文字按钮也要够得着 */
+@media(pointer:coarse),(max-width:640px){
+  .ms-act,.ms-redo{min-height:2.5rem;display:inline-flex;align-items:center}
+}
+
+/* 生成时选哪一件 */
+.ms-pick{display:flex;flex-direction:column;gap:6px}
+.ms-pick-i{display:block;cursor:pointer}
+.ms-pick-i input{position:absolute;opacity:0;width:0;height:0}
+.ms-pick-b{display:flex;flex-direction:column;gap:2px;padding:var(--s3) var(--s4);
+  border:1px solid var(--line);border-radius:var(--r2);background:var(--surface)}
+.ms-pick-i:hover .ms-pick-b{border-color:var(--ink-4)}
+.ms-pick-i input:checked + .ms-pick-b{border-color:var(--dry);box-shadow:inset 0 0 0 1px var(--dry)}
+.ms-pick-i input:focus-visible + .ms-pick-b{outline:2px solid var(--focus);outline-offset:2px}
+.ms-pick-n{font-size:.8125rem;font-weight:600;color:var(--ink)}
+.ms-pick-s{font-size:.75rem;color:var(--ink-3);line-height:1.55}
+/* 看内容：等宽摆开，不换行，横向滚 */
+.ms-pre{margin:0;max-height:52vh;overflow:auto;font-size:.75rem;line-height:1.7;
+  font-variant-numeric:tabular-nums;white-space:pre;color:var(--ink-2)}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -12773,7 +12836,7 @@ function pjExpTab(p){
 }
 V.project=()=>{
   if(S.pjtab==null)S.pjtab=LS.get('pjtab','kb');
-  const p=PRJ(), tab=['kb','tool','exp','st','conv'].includes(S.pjtab)?S.pjtab:'kb';
+  const p=PRJ(), tab=['kb','tool','exp','st','conv','ms'].includes(S.pjtab)?S.pjtab:'kb';
   if(LS.get('pjtab','kb')!==tab)LS.set('pjtab',tab);  /* 不管从哪儿切过来的，刷新都回到同一个页签 */
   const L=convOf(pjSid(p.id));
   const F=FILES(p.id).filter(e=>e.kind!=='kb'), up=(p.kb||[]), DC=DOCS(p.id);/* 知识库条目已在 up 里列了，FILES 里那份不再重复列一遍 */
@@ -12809,12 +12872,13 @@ V.project=()=>{
         aria-orientation="vertical" aria-label="拖动调整知识库宽度"
         title="拖动调整宽度，双击还原"></button>
       <div class="pjx-tabs">
-        ${[['kb','知识库'],['tool','工具'],['exp','实验'],['st','定时'],['conv','对话']].map(([k,n])=>{
+        ${[['kb','知识库'],['tool','工具'],['exp','实验'],['st','定时'],['conv','对话'],['ms','成稿']].map(([k,n])=>{
         /* 定时：第二版把定时任务放回课题里；有计划时页签后带个数
            对话：原先挂在右栏底部，和「下一步」挤在一起。它是这个课题的一类内容，
            不是下一步要做的事，所以移到页签里，右栏只留「下一步」。 */
         const c=k==='st'&&typeof stForProject==='function'?stForProject(p.id).length
-          :k==='conv'&&typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id).length:0;
+          :k==='conv'&&typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id).length
+          :k==='ms'&&typeof MS==='function'?MS(p.id).length:0;
         return `<button class="pjx-tab${tab===k?' is-on':''}" type="button" data-pjtab="${k}"
           aria-current="${tab===k?'page':'false'}">${n}${c?`<span class="pjx-tab-c num">${c}</span>`:''}</button>`}).join('')}
       </div>
@@ -12857,7 +12921,7 @@ V.project=()=>{
             <strong class="t-md" style="color:var(--ink)">还没有资料</strong>
             <span class="t-sm mut">点右上角的 ＋ 添加资料</span></div>`}
         <button class="stp-all" type="button" data-ce-mat-pid="${esc(p.id)}">在资料空间打开</button>
-      </div>`:tab==='exp'||tab==='st'||tab==='conv'?'':`
+      </div>`:tab==='exp'||tab==='st'||tab==='conv'||tab==='ms'?'':`
       <div class="pjx-side-h"><span class="lbl">${esc(modeOf(p).n)}用得上</span><span class="grow"></span>
         <span class="t-xs mut2 num">${modeTools(p).filter(t=>ENABLED().indexOf(t.n)>=0).length + modeSrcs(p).filter(d=>dsSrcOn(d.ab)).length}</span>
         <!-- 这一页只能开关已经接进来的。要添新的得去市场，所以开一个新标签页，
@@ -12904,6 +12968,7 @@ V.project=()=>{
       ${tab==='exp'?pjExpTab(p):''}
       ${tab==='st'&&typeof pjSchedTab==='function'?pjSchedTab(p):''}
       ${tab==='conv'&&typeof pjConvTab==='function'?pjConvTab(p):''}
+      ${tab==='ms'&&typeof pjMsTab==='function'?pjMsTab(p):''}
     </aside>
 
     <section class="pjx-chat">
@@ -27410,6 +27475,19 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
         why:'送检 '+rc.worst.sent+' 条，挂上号 '+rc.worst.matched+' 条',
         hook:' data-pjtab="exp"'});
   }
+  /* 成稿。两种情况要摆到这儿：
+     已经有成稿件但依据变了——那张表说的不是今天的事了，比没有表更危险；
+     已经测出达标的候选却一件都还没整理——这一轮的结果还没落到纸上。 */
+  if(typeof MS==='function'&&p){
+    const L=MS(p.id), live=L.filter(x=>!x.supBy);
+    const bad=live.filter(x=>typeof msStale==='function'&&msStale(x,p).length);
+    if(bad.length)out.push({t:'重算 '+bad.length+' 件成稿',
+      why:esc(msStale(bad[0],p)[0])+'，'+(bad.length>1?'等 '+bad.length+' 件':'这一件')+'说的不是今天的事了',
+      hook:' data-pjtab="ms"'});
+    else if(!L.length&&sp.hit)out.push({t:'把 R'+f.r+' 的结果整理成表',
+      why:N(sp.hit)+' / '+N(sp.total)+' 已经达标，这一轮还没有成稿件',
+      hook:' data-ms-new',soft:true});
+  }
   const rank=f.asks.filter(a=>a.k==='rank')[0];
   if(rank)out.push({t:'用 '+esc(f.best&&(f.best.name||f.best.id)||'评分器')+' 重新排序候选',
     why:'候选未按预测值排序',
@@ -27459,6 +27537,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
 
   chat.innerHTML=panel(p,f,sp,convN);
 
+  /* 页签跳转要在这儿自己绑一遍。index.html 的 q('[data-pjtab]') 是在 render 时
+     扫 #view 绑的，而这个面板是 render 之后才塞进去的——
+     于是「对账 B-xxxx」和「重算 N 件成稿」这两张卡点下去没反应。 */
+  chat.querySelectorAll('[data-pjtab]').forEach(b=>b.onclick=()=>{
+   S.pjtab=b.dataset.pjtab;if(typeof LS!=='undefined')LS.set('pjtab',S.pjtab);render()});
   chat.querySelectorAll('[data-pjbatch]').forEach(b=>b.onclick=()=>{
    S.jobPick=null;S.pjBatch=b.dataset.pjbatch;render()});
   /* 输入框没了，askthis 不能再往本页的 textarea 里填，直接去对话页 */
@@ -27576,6 +27659,255 @@ function reconDialog(bid){
 document.addEventListener('click',function(e){
  const el=e.target.closest&&e.target.closest('[data-rcn]');
  if(!el)return;e.preventDefault();reconDialog(el.dataset.rcn);
+});
+
+/* 成稿（2026-12-01，期五）
+
+   五个方向的流程末端是同一件事：把这一轮的结果整理成要写进文章的那张表。
+   调研里每个方向都记下了同一个卡点，只是措辞不同：
+
+     抗病基因簇   图依赖的注释版本变了要重算
+     暗病毒       vOTU 聚类参数变了全表要重算
+     虚拟细胞     换一个 baseline 结论就变
+     睡眠状态     分阶段一致率必须分层报，总数会骗人
+     蛋白质设计   产品里根本没有成稿的位置
+
+   所以成稿要做的不是「放图的地方」，是三件事：
+     1. 内容在生成的那一刻冻住（归档区已经是这个规矩，这里沿用）
+     2. 记下它是按什么算出来的
+     3. 底下的数变了，这一件要自己说出来「依据变了，变在哪」
+
+   第三件是关键。没有它，三个月后回看一张表，没人知道它说的是不是今天的事。
+
+   一个数都不编：每一件的内容都由 hitStats / roundStats / baselineEval /
+   reconcile 现算。算不出来就说算不出来，不出一张空表冒充结果。
+   产品画不出来的（系统发生树、丰度图、结合界面图、混淆矩阵）写在「还需要」里，
+   不假装能出。 */
+
+function MS(pid){
+ const p=(typeof DB!=='undefined')&&DB.projects.find(x=>x.id===(pid||S.pid));
+ if(!p)return [];if(!p.ms)p.ms=[];return p.ms;
+}
+
+/* ── 依据：这一刻的事实 ───────────────────────────────────────
+   成稿件冻住的是内容，这里冻住的是「内容按什么算的」。
+   两者分开存，才能回答「它还作不作数」。 */
+function msBasis(p){
+ const cs=(typeof CANDS==='function')?CANDS(p.id):[];
+ const h=(typeof hitStats==='function')?hitStats(cs,p):{};
+ const bl=(typeof baselineEval==='function')?baselineEval(cs,p):null;
+ const rc=(typeof reconGap==='function')?reconGap(p.id):null;
+ const t=(typeof tcpOf==='function')?tcpOf(p):null;
+ return {
+  round:(p.rounds&&p.rounds.length)?p.rounds[p.rounds.length-1].i:null,
+  cands:cs.length,
+  measured:h.measured||0,
+  hits:h.hits||0,
+  /* 规格书本身改了，之前按旧规格算出来的达标清单当然不作数 */
+  spec:(typeof fp32==='function')?fp32(JSON.stringify(t||null)):'',
+  baseline:(bl&&bl.b&&!bl.why)?(bl.curName+' 比 '+bl.refName+' '+(bl.delta==null?'':bl.delta.toFixed(4))):'',
+  rejudged:(typeof rejudgeOf==='function')?rejudgeOf(p.id).length:0,
+  unmatched:rc?rc.unmatched:0
+ };
+}
+/* 每一项变了之后，怎么跟人说。说的是变化本身，不是字段名。 */
+const MS_BASIS_SAY={
+ round:(a,b)=>'轮次从 R'+a+' 到了 R'+b,
+ cands:(a,b)=>'候选从 '+a+' 条变成 '+b+' 条',
+ measured:(a,b)=>'测过的从 '+a+' 条变成 '+b+' 条',
+ hits:(a,b)=>'达标的从 '+a+' 条变成 '+b+' 条',
+ spec:()=>'规格书改过了',
+ baseline:(a,b)=>'对照从「'+(a||'没有')+'」变成「'+(b||'没有')+'」',
+ rejudged:(a,b)=>'复核改判从 '+a+' 条变成 '+b+' 条',
+ unmatched:(a,b)=>'对不上号的从 '+a+' 条变成 '+b+' 条'
+};
+/* 这一件还作不作数。返回变了的那几句话；没变就是空数组。 */
+function msStale(piece,p){
+ const now=msBasis(p), was=(piece&&piece.basis)||{}, out=[];
+ for(const k of Object.keys(now)){
+  if(String(now[k])===String(was[k]))continue;
+  const say=MS_BASIS_SAY[k];if(say)out.push(say(was[k],now[k]));
+ }
+ return out;
+}
+
+/* ── 四种能算出来的成稿件 ─────────────────────────────────────
+   每个 make 返回 {head,rows,note} 或者 {why}。
+   凑不出内容的时候必须给 why——空表比没有表更糟。 */
+const MS_KINDS={
+ hit:{n:'达标清单',what:'按规格书逐条列出测过的候选，以及它卡在哪一条',
+  make(p){
+   const cs=CANDS(p.id).filter(c=>c.disposition==='measured');
+   if(!cs.length)return {why:'这个课题还没有测过的候选，列不出达标清单'};
+   const t=tcpOf(p);if(!t)return {why:'这个课题还没有规格书，不知道按什么算达标'};
+   const rules=[t.primary].concat(t.constraints||[]);
+   const K=(typeof candKind==='function')?candKind(p):{n:'候选',mk:'标识'};
+   const head=['编号',K.mk].concat(rules.map(r=>ruleText(r))).concat(['是否达标']);
+   const rows=cs.map(c=>[c.id,(typeof candMark==='function')?candMark(c,p):'—']
+    .concat(rules.map(r=>{const v=fmtv(c,r.k);return (v==null?'—':v)+(ruleOk(r,c)?'':' ✗')}))
+    .concat([isHit(c,p)?'达标':'未达标']));
+   const n=rows.filter(r=>r[r.length-1]==='达标').length;
+   return {head,rows,note:cs.length+' 条测过，'+n+' 条全满足。「✗」标的是这一条没过。'};
+  }},
+ strata:{n:'逐轮分层',what:'逐轮摊开达标率——总数会骗人，必须分层报',
+  make(p){
+   const rs=roundStats(CANDS(p.id),p).filter(r=>r.measured>0);
+   if(!rs.length)return {why:'还没有哪一轮有测定结果，分不了层'};
+   return {head:['轮次','候选','测过','达标','达标率'],
+    rows:rs.map(r=>['R'+r.r,r.n,r.measured,r.hits,pct(r.rate)]),
+    note:'最低的那一层是 R'+rs.slice().sort((a,b)=>(a.rate||0)-(b.rate||0))[0].r
+      +'。写进文章时总达标率要和分层一起给，只给总数会把低的那一层盖掉。'};
+  }},
+ ctrl:{n:'对照表',what:'跟谁比、差多少、那个数哪来的',
+  make(p){
+   const bl=baselineEval(CANDS(p.id),p);
+   if(!bl||!bl.b||bl.why)return {why:bl&&bl.why?bl.why:'这个课题没有设对照'};
+   const b=bl.b;
+   return {head:['项','值'],
+    rows:[['本课题',bl.curName+'　'+pct(bl.cur)],
+          ['对照',bl.refName+'　'+(bl.ref==null?'—':pct(bl.ref))],
+          ['差',ptsText(bl.delta)],
+          ['对照出处',b.src||(b.kind==='round'?'本课题上一轮，由逐轮统计算出':'人工录入')],
+          ['口径',bl.note||'—']],
+    note:'对照值的出处要跟着表走。没有出处的基线，审稿人第一个问的就是它。'};
+  }},
+ recon:{n:'对账表',what:'送检与回传对不对得上——对不上的那些会把分母搞错',
+  make(p){
+   const rs=(typeof reconcile==='function')?reconcile(p.id):[];
+   if(!rs.length)return {why:'这个课题还没有送出去的批次，没有要对的账'};
+   return {head:['批次','轮次','送检','挂上号','对不上','有结果','测定失败','未测'],
+    rows:rs.map(r=>[r.id,'R'+r.round,r.sent,r.matched,r.unmatched,r.measured,r.failed,r.untested]),
+    note:'「对不上」的那些既不算达标也不算不达标。写方法学时要说清楚分母用的是哪一个。'};
+  }}
+};
+
+/* 这个方向的成稿要哪几件、还缺哪几件产品做不出来的。
+   做不出来的照实列，不假装能出。 */
+const MS_PLAN={
+ protein:{make:['hit','strata','ctrl','recon'],need:['结合界面图（要结构渲染）','热力学曲线图']},
+ darkvirome:{make:['hit','strata','ctrl','recon'],need:['系统发生树','丰度图','vOTU 聚类参数的版本记录']},
+ vcell:{make:['hit','strata','ctrl'],need:['基线并排的散点图','共享响应与扰动特异响应的分层图']},
+ resist:{make:['hit','strata','ctrl','recon'],need:['系统发生树','簇结构图','HR 表型照片']},
+ sleep:{make:['hit','strata','ctrl'],need:['五分期混淆矩阵','分阶段一致率的误差棒图']}
+};
+function msPlan(p){return MS_PLAN[(typeof modeOf==='function'?modeOf(p).k:'protein')]||MS_PLAN.protein}
+
+/* ── 生成一件 ────────────────────────────────────────────────
+   生成就是冻住：内容、依据、指纹都在这一刻定下来。 */
+function msText(piece){
+ const b=piece.body;if(!b)return '';
+ const w=b.head.map((h,i)=>Math.max(String(h).length,
+   ...b.rows.map(r=>String(r[i]==null?'':r[i]).length)));
+ const line=cells=>cells.map((c,i)=>String(c==null?'':c).padEnd(w[i])).join('  ').trimEnd();
+ return [piece.name,'',line(b.head),w.map(n=>'-'.repeat(n)).join('  '),
+   ...b.rows.map(line),'',b.note||''].join('\n');
+}
+function msCsv(piece){
+ const b=piece.body;if(!b)return '';
+ return [b.head].concat(b.rows).map(csvRow).join('\n')+'\n';
+}
+function msMake(pid,kind){
+ const p=DB.projects.find(x=>x.id===pid);if(!p)return null;
+ const def=MS_KINDS[kind];if(!def)return null;
+ let body;try{body=def.make(p)}catch(e){body={why:'算的时候出错了：'+(e&&e.message||'未知')}}
+ if(body.why){toast(body.why);return null}
+ const L=MS(pid);
+ const prev=L.filter(x=>x.kind===kind);
+ const rec={
+  id:'MS-'+String(L.length+1).padStart(3,'0'),
+  kind,name:def.n+'　'+p.name+'　R'+(p.rounds[p.rounds.length-1]||{}).i,
+  ver:prev.length+1, at:nowStamp(), by:'我',
+  basis:msBasis(p), body,
+  hash:fp32(JSON.stringify(body))
+ };
+ /* 重算不覆盖旧的：当时按什么定的决策，要能翻回去看 */
+ prev.forEach(x=>{if(!x.supBy)x.supBy=rec.id});
+ L.unshift(rec);
+ return rec;
+}
+function msDl(id,fmt){
+ const rec=MS(S.pid).find(x=>x.id===id);if(!rec)return;
+ const base=rec.id+'_'+rec.kind+'_v'+rec.ver;
+ if(fmt==='csv')dl(base+'.csv',msCsv(rec),'text/csv').then(r=>toast(r==='saved'?base+'.csv 已保存':r==='declined'?'已取消':'下载失败'));
+ else dl(base+'.txt',msText(rec),'text/plain').then(r=>toast(r==='saved'?base+'.txt 已保存':r==='declined'?'已取消':'下载失败'));
+}
+
+/* ── 成稿页签 ────────────────────────────────────────────────
+   左边侧栏那一列，和知识库、工具、实验同级。 */
+function pjMsTab(p){
+ const L=MS(p.id), plan=msPlan(p);
+ const plus='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"'
+  +' stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
+ const stale=L.filter(x=>!x.supBy&&msStale(x,p).length).length;
+ const head='<div class="pjx-side-h"><span class="lbl">成稿</span><span class="grow"></span>'
+  +'<span class="t-xs mut2 num">'+L.length+'</span>'
+  +'<button class="pjx-add" type="button" data-ms-new aria-label="生成一件成稿" title="生成一件成稿">'+plus+'</button></div>';
+ const card=x=>{
+  const ch=x.supBy?[]:msStale(x,p);
+  return '<div class="ms-card'+(x.supBy?' is-old':ch.length?' is-stale':'')+'">'
+   +'<div class="ms-card-h"><span class="ms-card-n">'+esc((MS_KINDS[x.kind]||{}).n||x.kind)
+   +'<em>v'+x.ver+'</em></span>'
+   +'<span class="t-xs mut2 num">'+esc(x.id)+'</span></div>'
+   +'<div class="ms-card-m"><span class="t-xs mut2">'+esc(x.at)+'　'
+   +(x.body&&x.body.rows?x.body.rows.length+' 行':'—')+'</span></div>'
+   +(x.supBy
+     ? '<p class="ms-sup">已被 '+esc(x.supBy)+' 取代，留着是为了回看当时按什么定的</p>'
+     : ch.length
+       ? '<p class="ms-stale">依据已经变了：'+esc(ch.join('；'))+'。这一件说的不是今天的事了。'
+         +'<button class="ms-redo" type="button" data-ms-redo="'+esc(x.kind)+'">重算一版</button></p>'
+       : '<p class="ms-ok">依据没变，这一件还作数</p>')
+   +'<div class="ms-card-f">'
+   +'<button class="ms-act" type="button" data-ms-view="'+esc(x.id)+'">看内容</button>'
+   +'<button class="ms-act" type="button" data-ms-dl="'+esc(x.id)+'">下载 txt</button>'
+   +'<button class="ms-act" type="button" data-ms-csv="'+esc(x.id)+'">下载 csv</button>'
+   +'</div></div>';
+ };
+ return head+'<div class="pjx-side-b">'
+  +(stale?'<p class="ms-top-warn"><b class="num">'+stale+'</b> 件的依据已经变了</p>':'')
+  +(L.length?L.map(card).join('')
+    :'<p class="ms-empty">还没有成稿件。<br>成稿件是按现在的数算出来、并且在这一刻冻住的那一份：'
+     +'之后数据再变它也不变，但它会自己说「依据变了」。</p>')
+  +'<span class="lbl" style="padding:var(--s4) 0 0">这个方向还需要'
+  +'<span class="t-xs mut2 num" style="margin-left:6px">'+plan.need.length+'</span></span>'
+  +'<ul class="mdmiss">'+plan.need.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+  +'<p class="ms-note">这几件现在画不出来：产品里没有绘图和结构渲染。</p>'
+  +'</div>';
+}
+
+/* ── 交互 ────────────────────────────────────────────────── */
+function msPickDialog(){
+ const p=(typeof PRJ==='function')?PRJ():null;if(!p)return;
+ const plan=msPlan(p);
+ const body='<p class="rs-help" style="margin-bottom:14px">生成的那一刻内容就冻住了，'
+  +'之后数据再变它也不变——但它会自己说「依据变了」。</p>'
+  +'<div class="ms-pick">'+plan.make.map((k,i)=>{
+   const d=MS_KINDS[k];
+   return '<label class="ms-pick-i"><input type="radio" name="mskind" value="'+k+'"'+(i===0?' checked':'')+'>'
+    +'<span class="ms-pick-b"><span class="ms-pick-n">'+esc(d.n)+'</span>'
+    +'<span class="ms-pick-s">'+esc(d.what)+'</span></span></label>';
+  }).join('')+'</div>';
+ modal('生成成稿件',body,'生成',()=>{
+  const k=((document.querySelector('input[name=mskind]:checked')||{}).value)||plan.make[0];
+  const rec=msMake(p.id,k);
+  if(!rec)return false;
+  S.pjtab='ms';render();toast('已生成 '+rec.id+'，内容和依据都冻在这一刻了');
+ });
+}
+function msViewDialog(id){
+ const rec=MS(S.pid).find(x=>x.id===id);if(!rec)return;
+ modal(rec.name,'<pre class="ms-pre">'+esc(msText(rec))+'</pre>','关闭',()=>true);
+}
+document.addEventListener('click',function(e){
+ const t=e.target.closest&&e.target.closest('[data-ms-new],[data-ms-view],[data-ms-dl],[data-ms-csv],[data-ms-redo]');
+ if(!t)return;e.preventDefault();
+ if(t.hasAttribute('data-ms-new'))return msPickDialog();
+ if(t.dataset.msView)return msViewDialog(t.dataset.msView);
+ if(t.dataset.msDl)return msDl(t.dataset.msDl,'txt');
+ if(t.dataset.msCsv)return msDl(t.dataset.msCsv,'csv');
+ if(t.dataset.msRedo){
+  const p=PRJ();const rec=msMake(p.id,t.dataset.msRedo);
+  if(rec){render();toast('已重算成 '+rec.id+'，旧的那版留着')}
+ }
 });
 
 /* 收口层里 CSS 做不了的两件事——它们都取决于内容，不取决于选择器。

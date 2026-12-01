@@ -10075,7 +10075,7 @@ function pjExpTab(p){
 }
 V.project=()=>{
   if(S.pjtab==null)S.pjtab=LS.get('pjtab','kb');
-  const p=PRJ(), tab=['kb','tool','exp','st','conv'].includes(S.pjtab)?S.pjtab:'kb';
+  const p=PRJ(), tab=['kb','tool','exp','st','conv','ms'].includes(S.pjtab)?S.pjtab:'kb';
   if(LS.get('pjtab','kb')!==tab)LS.set('pjtab',tab);  /* 不管从哪儿切过来的，刷新都回到同一个页签 */
   const L=convOf(pjSid(p.id));
   const F=FILES(p.id).filter(e=>e.kind!=='kb'), up=(p.kb||[]), DC=DOCS(p.id);/* 知识库条目已在 up 里列了，FILES 里那份不再重复列一遍 */
@@ -10111,12 +10111,13 @@ V.project=()=>{
         aria-orientation="vertical" aria-label="拖动调整知识库宽度"
         title="拖动调整宽度，双击还原"></button>
       <div class="pjx-tabs">
-        ${[['kb','知识库'],['tool','工具'],['exp','实验'],['st','定时'],['conv','对话']].map(([k,n])=>{
+        ${[['kb','知识库'],['tool','工具'],['exp','实验'],['st','定时'],['conv','对话'],['ms','成稿']].map(([k,n])=>{
         /* 定时：第二版把定时任务放回课题里；有计划时页签后带个数
            对话：原先挂在右栏底部，和「下一步」挤在一起。它是这个课题的一类内容，
            不是下一步要做的事，所以移到页签里，右栏只留「下一步」。 */
         const c=k==='st'&&typeof stForProject==='function'?stForProject(p.id).length
-          :k==='conv'&&typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id).length:0;
+          :k==='conv'&&typeof SESSIONS!=='undefined'?SESSIONS.filter(x=>x.pid===p.id).length
+          :k==='ms'&&typeof MS==='function'?MS(p.id).length:0;
         return `<button class="pjx-tab${tab===k?' is-on':''}" type="button" data-pjtab="${k}"
           aria-current="${tab===k?'page':'false'}">${n}${c?`<span class="pjx-tab-c num">${c}</span>`:''}</button>`}).join('')}
       </div>
@@ -10159,7 +10160,7 @@ V.project=()=>{
             <strong class="t-md" style="color:var(--ink)">还没有资料</strong>
             <span class="t-sm mut">点右上角的 ＋ 添加资料</span></div>`}
         <button class="stp-all" type="button" data-ce-mat-pid="${esc(p.id)}">在资料空间打开</button>
-      </div>`:tab==='exp'||tab==='st'||tab==='conv'?'':`
+      </div>`:tab==='exp'||tab==='st'||tab==='conv'||tab==='ms'?'':`
       <div class="pjx-side-h"><span class="lbl">${esc(modeOf(p).n)}用得上</span><span class="grow"></span>
         <span class="t-xs mut2 num">${modeTools(p).filter(t=>ENABLED().indexOf(t.n)>=0).length + modeSrcs(p).filter(d=>dsSrcOn(d.ab)).length}</span>
         <!-- 这一页只能开关已经接进来的。要添新的得去市场，所以开一个新标签页，
@@ -10206,6 +10207,7 @@ V.project=()=>{
       ${tab==='exp'?pjExpTab(p):''}
       ${tab==='st'&&typeof pjSchedTab==='function'?pjSchedTab(p):''}
       ${tab==='conv'&&typeof pjConvTab==='function'?pjConvTab(p):''}
+      ${tab==='ms'&&typeof pjMsTab==='function'?pjMsTab(p):''}
     </aside>
 
     <section class="pjx-chat">
@@ -21245,6 +21247,7 @@ const rsBindShared=rsBind;rsBind=function(root){rsBindShared(root);root.querySel
 /* @include contextual-entries.js */
 /* @include workbench-todo.js */
 /* @include project-spec.js */
+/* @include manuscript.js */
 /* @include visual-polish.js */
 
 keepLoad();

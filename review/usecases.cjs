@@ -84,9 +84,39 @@ const buckets=[...new Set(exc.map(x=>x.桶))];
 ok(buckets.length>=2,'异常不是一个标签，分出了多个桶：'+buckets.join('、'));
 ok(!buckets.includes('真的不达标'),'「测出来没过」没有混进异常——它是正常结果');
 
-console.log('\n— 收尾 · 这一轮能写进文章吗 —');
-const hasDraft=await ev(()=>{const t=document.body.innerText;return /成稿|稿件|图表库|结论归档/.test(t)});
-if(!hasDraft)gap('没有「成稿」的承接','用例里的「把 R5 的结果整理成一张图」——图出来之后挂在哪、数据变了怎么办，产品里没有位置');
+console.log('\n— 收尾 · 这一轮能写进文章吗（2026-12-01 期五）—');
+/* 用例里的原话是「把 R5 的结果整理成一张图」。
+   真正要回答的是后半截：图出来之后挂在哪、底下的数变了怎么办。 */
+await p.evaluate(()=>{S.pid='p1';S.pjtab='ms';go('project')});
+await p.waitForTimeout(700);
+ok(await ev(()=>!!document.querySelector('[data-ms-new]')),'课题下有「成稿」这个位置');
+const msRec=await ev(()=>{const r=msMake('p1','strata');render();
+  return r&&{id:r.id,ver:r.ver,行:r.body.rows.length,列:r.body.head.length,hash:!!r.hash}});
+ok(msRec&&msRec.行>0,'生成的成稿件有真内容：'+(msRec?msRec.行+' 行 '+msRec.列+' 列':'没生成出来'));
+ok(msRec&&msRec.hash,'内容在生成那一刻冻住并留了指纹');
+await p.waitForTimeout(400);
+ok(/依据没变/.test(await text('#view .pjx-side-b')),'刚生成的那一件说「依据没变」');
+/* 把底下的数改掉——改判会同时动「测过的」和「复核改判」两项 */
+await p.evaluate(()=>{const c=DB.cands.find(x=>x.pid==='p1'&&x.disposition==='failed');
+  if(c)rejudge(c.id,'measured','用例测试：参考孔换过之后重新拟合');render()});
+await p.waitForTimeout(600);
+const staleTxt=await text('#view .pjx-side-b');
+ok(/依据已经变了/.test(staleTxt),'数据一变，那一件自己说依据变了');
+ok(/测过的从\s*\d+\s*条变成\s*\d+\s*条/.test(staleTxt),'说清变的是什么，不只说「过期了」：'
+   +((staleTxt.match(/依据已经变了：[^。]{0,48}/)||['—'])[0]));
+/* 重算不许盖掉旧的：三个月后要能回看当时按什么定的 */
+await p.evaluate(()=>{const b=document.querySelector('[data-ms-redo]');b&&b.click()});
+await p.waitForTimeout(700);
+const vers=await ev(()=>MS('p1').map(x=>({id:x.id,ver:x.ver,sup:x.supBy||''})));
+ok(vers.length===2&&vers[0].ver===2,'重算出了 v2：'+vers.map(v=>v.id+' v'+v.ver).join('、'));
+ok(vers.some(v=>v.sup),'旧的那一版留着并标明被谁取代');
+ok(/还作数/.test(await text('#view .pjx-side-b')),'重算之后新的那件又作数了');
+/* 产品画不出来的，照实列，不假装能出 */
+const msNeed=await ev(()=>[...document.querySelectorAll('.pjx-side-b .mdmiss li')].map(x=>x.innerText.trim()));
+ok(msNeed.length>0,'这个方向还需要但产品画不出来的，列出来了：'+msNeed.join('、'));
+/* 换一个没有数据的方向：不许出空表冒充结果 */
+const empty=await ev(()=>{try{return MS_KINDS.strata.make(DB.projects.find(x=>x.id==='p4')).why||''}catch(e){return 'throw'}});
+ok(/还没有|分不了层/.test(empty),'没有数据的方向照实说算不出来，不出空表：'+empty);
 
 console.log('\n════ UC-2 暗病毒｜许研究员｜ViraAtlas ════');
 console.log('（原型里没有这条线的数据，查的是结构性有无）');
@@ -125,6 +155,13 @@ ok(rcnRows>0,'逐批对账：'+rcnRows+' 批');
 ok(await ev(()=>!!document.querySelector('[data-rcn]')),'有「复核」入口');
 const todo2=await ev(()=>[...document.querySelectorAll('.pjn-act')].map(b=>b.innerText.replace(/\s+/g,' ')));
 ok(todo2.some(x=>/对账/.test(x)),'对账也出现在「待你处理」里，不用自己翻到实验页签');
+/* 这张卡要真能点。「下一步」面板是 render 之后才塞进去的，
+   index.html 里 q('[data-pjtab]') 在 render 当时扫 #view 绑的事件够不着它——
+   2026-11-30 到 12-01 之间这张卡一直是个点不动的按钮。 */
+await p.evaluate(()=>{S.pjtab='kb';render()});await p.waitForTimeout(500);
+await p.evaluate(()=>{const b=document.querySelector('.pjn-act[data-pjtab="exp"]');b&&b.click()});
+await p.waitForTimeout(500);
+ok(await ev(()=>S.pjtab==='exp'),'点「对账」那张卡真的会跳到实验页签');
 /* 改判必须填原因——这个动作会改变页头的达标数 */
 await p.evaluate(()=>{const b=document.querySelector('[data-rcn]');b&&b.click()});
 await p.waitForTimeout(500);

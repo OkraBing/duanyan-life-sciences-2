@@ -146,6 +146,19 @@
         why:'送检 '+rc.worst.sent+' 条，挂上号 '+rc.worst.matched+' 条',
         hook:' data-pjtab="exp"'});
   }
+  /* 成稿。两种情况要摆到这儿：
+     已经有成稿件但依据变了——那张表说的不是今天的事了，比没有表更危险；
+     已经测出达标的候选却一件都还没整理——这一轮的结果还没落到纸上。 */
+  if(typeof MS==='function'&&p){
+    const L=MS(p.id), live=L.filter(x=>!x.supBy);
+    const bad=live.filter(x=>typeof msStale==='function'&&msStale(x,p).length);
+    if(bad.length)out.push({t:'重算 '+bad.length+' 件成稿',
+      why:esc(msStale(bad[0],p)[0])+'，'+(bad.length>1?'等 '+bad.length+' 件':'这一件')+'说的不是今天的事了',
+      hook:' data-pjtab="ms"'});
+    else if(!L.length&&sp.hit)out.push({t:'把 R'+f.r+' 的结果整理成表',
+      why:N(sp.hit)+' / '+N(sp.total)+' 已经达标，这一轮还没有成稿件',
+      hook:' data-ms-new',soft:true});
+  }
   const rank=f.asks.filter(a=>a.k==='rank')[0];
   if(rank)out.push({t:'用 '+esc(f.best&&(f.best.name||f.best.id)||'评分器')+' 重新排序候选',
     why:'候选未按预测值排序',
@@ -195,6 +208,11 @@
 
   chat.innerHTML=panel(p,f,sp,convN);
 
+  /* 页签跳转要在这儿自己绑一遍。index.html 的 q('[data-pjtab]') 是在 render 时
+     扫 #view 绑的，而这个面板是 render 之后才塞进去的——
+     于是「对账 B-xxxx」和「重算 N 件成稿」这两张卡点下去没反应。 */
+  chat.querySelectorAll('[data-pjtab]').forEach(b=>b.onclick=()=>{
+   S.pjtab=b.dataset.pjtab;if(typeof LS!=='undefined')LS.set('pjtab',S.pjtab);render()});
   chat.querySelectorAll('[data-pjbatch]').forEach(b=>b.onclick=()=>{
    S.jobPick=null;S.pjBatch=b.dataset.pjbatch;render()});
   /* 输入框没了，askthis 不能再往本页的 textarea 里填，直接去对话页 */
