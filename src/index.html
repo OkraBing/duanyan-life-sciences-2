@@ -3041,6 +3041,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include visual-v2.css */
 /* @include visual-converge.css */
 /* @include project-spec.css */
+/* @include candidates.css */
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -9024,16 +9025,18 @@ CARD.flist=c=>`<div class="kard-h"><strong class="t-md">${esc(c.title)}</strong>
 
 CARD.vtab=c=>`<div class="kard-h"><strong class="t-md">${esc(c.title)}</strong>
     ${c.pred?`<span class="t-xs mut2">按 ${esc(c.pred)} 的预测值排序</span>`:''}
-    <span class="grow"></span><span class="t-xs mut2 num">前 ${c.rows.length} / ${c.total} 条</span></div>
+    <span class="grow"></span><span class="t-xs mut2 num">前 ${c.rows.length} / ${c.total} ${
+      esc((typeof candKind==='function'?candKind():{unit:'条'}).unit)}</span>
+    <button class="kard-more" type="button" data-nav="cands">看全部</button></div>
   <div class="kard-b col" style="gap:var(--s3)"><div class="tbl-wrap is-prev"><table>
     <caption class="vh">候选</caption>
-    <thead><tr><th scope="col">编号</th><th scope="col">突变</th>
+    <thead><tr><th scope="col">编号</th><th scope="col">${esc((typeof candKind==='function'?candKind():{mk:'突变'}).mk)}</th>
       ${c.pred?`<th scope="col">模型预测 ${esc(c.predT||'')}</th>`:''}
       ${projFields().map(k=>`<th scope="col">${esc((FIELD[k]||{}).n||k)}${
         c.pred&&(FIELD[k]||{}).n===c.predT?'（实测）':''}</th>`).join('')}
       <th scope="col">闸门</th></tr></thead>
     <tbody>${c.rows.map(x=>`<tr><td class="t-sm num">${esc(x.id)}</td>
-      <td class="t-sm num">${esc(mutsOf(x).join(' '))}</td>
+      <td class="t-sm num">${esc(typeof candMark==='function'?candMark(x):mutsOf(x).join(' '))}</td>
       ${c.pred?`<td class="t-sm num">${x._pred==null?'—':x._pred.toFixed(2)}</td>`:''}
       ${projFields().map(k=>`<td class="t-sm num">${esc(fmtv(x,k))}</td>`).join('')}
       <td class="t-sm">${isHit(x)?'<span class="chip c-ok">过</span>':'<span class="chip c-mut">—</span>'}</td>
@@ -14059,7 +14062,7 @@ const ROUTE_MOVED={
   viewer:'chat',         // 结构查看 → 对话里的三维卡
   pw:'project',          // 项目工作台 → 项目页
   round:'project',       // 轮次页 → 项目页
-  results:'project',     // 结果页 → 项目页
+  results:'cands',      // 结果页 → 候选页（2026-12-01 候选终于有自己的页了）
   task:'project',        // 任务详情 → 任务现在是对话里的一次运行，产物落在项目里
   tasks:'projects',
   inbox:'chat',
@@ -17145,7 +17148,7 @@ function backPush(from){
 /* 返回键上写的是「回到哪」，不是路由名。
    NAVNAME 只盖得住导航栏里有入口的那些页面，别的要在这里补上，
    否则按钮会变成「← pw」这种只有写代码的人看得懂的东西。 */
-const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'全部任务',
+const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'全部任务',cands:'候选',
   task:'任务详情',results:'结果',round:'本轮',hypo:'假设',loop:'下一轮',
   wetlab:'送检跟踪',wet:'实验验证',viewer:'结构',config:'任务配置',
   intake:'新建任务',chats:'全部对话',files:'文件管理',shelf:'科研工具',
@@ -17158,7 +17161,7 @@ const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'�
 const BACK_PARENT={project:'projects',pw:'projects',hypo:'project',round:'project',
   /* 模型制备不在侧栏了：直接开 #mdl 也要能回到它的归属「科研工具」 */
   mdl:'shelf',
-  loop:'project',results:'project',wetlab:'project',
+  loop:'project',results:'project',wetlab:'project',cands:'project',
   task:'tasks',tasks:'chat',intake:'tasks',config:'tasks',
   viewer:'models',tool:'shelf',dataset:'data',
   inbox:'chat',account:'chat',admin:'account',chats:'chat'};
@@ -21248,6 +21251,7 @@ const rsBindShared=rsBind;rsBind=function(root){rsBindShared(root);root.querySel
 /* @include workbench-todo.js */
 /* @include project-spec.js */
 /* @include manuscript.js */
+/* @include candidates.js */
 /* @include visual-polish.js */
 
 keepLoad();

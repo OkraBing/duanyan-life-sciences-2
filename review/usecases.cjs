@@ -60,8 +60,32 @@ const pickLine=todo.find(t=>/挑选/.test(t))||'';
 ok(/\d+\s*条已测/.test(pickLine)&&/\d+\s*条未达标/.test(pickLine),
    '挑候选这条带了口径：'+pickLine.slice(0,46));
 /* 用例里的原话是「优先挑 KD 已经达标的」——三个条件：轮次、条数、排序依据 */
-const canRank=await ev(()=>!!document.querySelector('[data-sortk],[data-sort],.fbar-sel'));
-if(!canRank)gap('挑候选表达不了「优先挑 KD 已达标的」','这句话里有三个条件：轮次、条数、排序依据。现在的入口只能表达条数');
+/* 「优先挑 KD 已达标的」里有四个条件：轮次、条数、排序依据、筛选条件。
+   2026-12-01 之前这句话只能往对话框里塞，四个里只表达得了条数。 */
+await go('cands');
+const bar=await ev(()=>({
+  轮次:!!document.querySelector('[data-cdf="round"]'),
+  条数:!!document.querySelector('#cdn'),
+  排序:document.querySelectorAll('.cd-sort').length,
+  条件:!!document.querySelector('[data-cdf="spec"]'),
+  挑:!!document.querySelector('[data-cdpick]')}));
+ok(bar.轮次&&bar.条数&&bar.排序>0&&bar.条件&&bar.挑,
+   '挑候选四个条件都能表达：轮次、条数、'+bar.排序+' 个可排序列、达标筛选');
+/* 真跑一遍那句话：R3 里按 KD 从小到大，只看已达标的，挑 2 条 */
+const picked=await ev(()=>{
+  S.sel.clear();
+  CD.round=3;CD.spec='hit';CD.sort={k:'kd',dir:'asc'};CD.page=1;render();
+  const n=document.querySelector('#cdn');if(n)n.value='2';
+  document.querySelector('[data-cdpick]').click();
+  return {选中:[...S.sel],说法:document.querySelector('.cd-sum').innerText.replace(/\s+/g,' ')};
+});
+ok(picked.选中.length>0&&picked.选中.length<=2,
+   '「R3 里按 KD 排、只看已达标的、挑 2 条」真挑出来了：'+picked.选中.join('、'));
+ok(await ev(()=>{const p1=DB.projects.find(x=>x.id==='p1');
+   return [...S.sel].every(id=>{const c=DB.cands.find(y=>y.id===id);
+     return c&&c.firstRound===3&&isHit(c,p1)})}),
+   '挑出来的每一条都真的落在这组条件里（R3 且已达标）');
+await ev(()=>{S.sel.clear();CD.round='all';CD.spec='all';CD.sort={k:'id',dir:'asc'};render()});
 
 console.log('\n— 第三件事 · 判断打分器能不能信 —');
 await go('mdl');
@@ -131,8 +155,26 @@ const ck=await ev(()=>{
 ok(ck.有表&&ck.暗病毒==='vOTU'&&ck.蛋白==='变体',
    '候选类型可配置：暗病毒的候选是「'+ck.暗病毒+'」、睡眠是「'+ck.睡眠+'」、蛋白是「'+ck.蛋白+'」');
 ok(/^vOTU-\d+$/.test(ck.编号||''),'编号规则跟着候选类型走，不再一律 V-：'+ck.编号);
-const bigList=await ev(()=>{try{return (DB.cands||[]).length}catch(e){return 0}});
-if(bigList<1000)gap('列表是按几十条设计的','这条线是 63,938 个 vOTU，差四个数量级。当前最大候选数：'+bigList);
+/* 原先查的是「DB.cands 有多少条」——那查的是示例数据的规模，不是列表撑不撑得住。
+   该查的是：灌进这条线真实的 63,938 个 vOTU，这一页还走不走得动。 */
+const big=await ev(()=>{
+  for(let i=1;i<=63938;i++)DB.cands.push({pid:'p4',id:'vOTU-'+String(i).padStart(5,'0'),
+    taxon:'T'+(i%4),firstRound:1,disposition:i%3===0?'measured':'untested',
+    m:i%3===0?{ct:20+(i%18)}:{},novel:+(0.3+(i%70)/100).toFixed(2),rdrp:+(0.5+(i%50)/100).toFixed(2)});
+  S.pid='p4';go('cands');
+  const t0=performance.now();render();const ms=Math.round(performance.now()-t0);
+  return {总数:CANDS('p4').length, 行数:document.querySelectorAll('.cd-tbl tbody tr').length,
+    DOM:document.querySelectorAll('#view *').length, 渲染:ms,
+    页数:(document.querySelector('.cd-pager')||{innerText:''}).innerText.replace(/\s+/g,' '),
+    列:[...document.querySelectorAll('.cd-sort')].map(e=>e.innerText.trim().replace(/[↑↓]/g,'').trim())};
+});
+ok(big.总数===63938,'灌进 63,938 个 vOTU');
+ok(big.行数<=50,'只渲染当前这一页，不把几万行塞进 DOM：'+big.行数+' 行、'+big.DOM+' 个节点');
+ok(big.渲染<1500,'这个量级下重渲还走得动：'+big.渲染+'ms');
+ok(/1279/.test(big.页数),'分页按真实条数算：'+big.页数.slice(0,40));
+ok(big.列.includes('分类归属')&&!big.列.includes('突变'),
+   '列跟着候选类型走，不是写死的「突变」：'+big.列.join('、'));
+await ev(()=>{DB.cands=DB.cands.filter(c=>c.pid!=='p4');S.pid='p1';go('project')});
 console.log('\n— 对照（2026-11-30 补上的）—');
 await go('project');
 const blTxt=await text('#view .pjsp');

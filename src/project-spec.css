@@ -380,3 +380,13 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 /* 看内容：等宽摆开，不换行，横向滚 */
 .ms-pre{margin:0;max-height:52vh;overflow:auto;font-size:.75rem;line-height:1.7;
   font-variant-numeric:tabular-nums;white-space:pre;color:var(--ink-2)}
+
+/* 候选数做成入口：它是研究员最常点开的那张表 */
+.pjn-cands{border:0;background:none;padding:0;font:inherit;color:var(--dry-ink);
+  cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.pjn-cands:hover{color:var(--ink)}
+.pjn-cands:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+/* 窄屏和触屏下够得着：它是个要点的入口，不是一行字 */
+@media(pointer:coarse),(max-width:640px){
+  .pjn-cands{min-height:2.5rem;display:inline-flex;align-items:center}
+}

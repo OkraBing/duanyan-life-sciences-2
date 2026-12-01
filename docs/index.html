@@ -5612,6 +5612,61 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 .ms-pre{margin:0;max-height:52vh;overflow:auto;font-size:.75rem;line-height:1.7;
   font-variant-numeric:tabular-nums;white-space:pre;color:var(--ink-2)}
 
+/* 候选数做成入口：它是研究员最常点开的那张表 */
+.pjn-cands{border:0;background:none;padding:0;font:inherit;color:var(--dry-ink);
+  cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.pjn-cands:hover{color:var(--ink)}
+.pjn-cands:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+/* 窄屏和触屏下够得着：它是个要点的入口，不是一行字 */
+@media(pointer:coarse),(max-width:640px){
+  .pjn-cands{min-height:2.5rem;display:inline-flex;align-items:center}
+}
+
+/* 候选页（2026-12-01）。沿用全站的纸面与控件，不另起一套。 */
+.page.cd{display:flex;flex-direction:column;gap:var(--s4);min-height:0}
+.cd-head h1{margin:0}
+
+.cd-sum{margin:0;font-size:.8125rem;color:var(--ink-3)}
+.cd-sum b{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+
+.cd-bar{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.cd-pickn{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--ink-3)}
+.cd-pickn .input{width:4.5rem;text-align:right}
+
+/* 选了之后才出现的那一条。它是个操作区，所以用描边不用色块。 */
+.cd-selbar{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;
+  padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--surface);font-size:.8125rem;color:var(--ink-2)}
+.cd-selbar b{font-variant-numeric:tabular-nums}
+
+.cd-tbl{min-height:0}
+.cd-tbl table{width:100%}
+.cd-ck{width:2.25rem}
+.cd-ck label{display:flex;align-items:center;height:1.6em;margin:0}
+.cd-ck input{margin:0}
+.cd-tbl tr.is-sel>td{background:var(--surface-2)}
+/* 表头按钮：整格可点，排序方向用箭头说，不靠颜色 */
+.cd-sort{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;
+  display:flex;align-items:center;gap:3px;white-space:nowrap;line-height:inherit}
+.cd-sort:hover{color:var(--ink)}
+.cd-sort.is-on{color:var(--ink);font-weight:600}
+.cd-sort i{font-style:normal;font-size:.6875rem;color:var(--ink-4)}
+.cd-sort:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+
+.cd-pager{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.cd-pager b{font-variant-numeric:tabular-nums}
+.cd-empty{padding:var(--s6)}
+
+@media(max-width:860px){
+  .cd-bar .fbar-sel{flex:1 1 9rem;min-width:0}
+  .cd-pager{justify-content:space-between}
+}
+/* 对话里那张候选卡的「看全部」：它只摆前 10 条，全部在候选页 */
+.kard-more{border:0;background:none;padding:0 0 0 var(--s3);font:inherit;
+  font-size:.75rem;color:var(--dry-ink);cursor:pointer}
+.kard-more:hover{color:var(--ink);text-decoration:underline}
+.kard-more:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -11785,16 +11840,18 @@ CARD.flist=c=>`<div class="kard-h"><strong class="t-md">${esc(c.title)}</strong>
 
 CARD.vtab=c=>`<div class="kard-h"><strong class="t-md">${esc(c.title)}</strong>
     ${c.pred?`<span class="t-xs mut2">按 ${esc(c.pred)} 的预测值排序</span>`:''}
-    <span class="grow"></span><span class="t-xs mut2 num">前 ${c.rows.length} / ${c.total} 条</span></div>
+    <span class="grow"></span><span class="t-xs mut2 num">前 ${c.rows.length} / ${c.total} ${
+      esc((typeof candKind==='function'?candKind():{unit:'条'}).unit)}</span>
+    <button class="kard-more" type="button" data-nav="cands">看全部</button></div>
   <div class="kard-b col" style="gap:var(--s3)"><div class="tbl-wrap is-prev"><table>
     <caption class="vh">候选</caption>
-    <thead><tr><th scope="col">编号</th><th scope="col">突变</th>
+    <thead><tr><th scope="col">编号</th><th scope="col">${esc((typeof candKind==='function'?candKind():{mk:'突变'}).mk)}</th>
       ${c.pred?`<th scope="col">模型预测 ${esc(c.predT||'')}</th>`:''}
       ${projFields().map(k=>`<th scope="col">${esc((FIELD[k]||{}).n||k)}${
         c.pred&&(FIELD[k]||{}).n===c.predT?'（实测）':''}</th>`).join('')}
       <th scope="col">闸门</th></tr></thead>
     <tbody>${c.rows.map(x=>`<tr><td class="t-sm num">${esc(x.id)}</td>
-      <td class="t-sm num">${esc(mutsOf(x).join(' '))}</td>
+      <td class="t-sm num">${esc(typeof candMark==='function'?candMark(x):mutsOf(x).join(' '))}</td>
       ${c.pred?`<td class="t-sm num">${x._pred==null?'—':x._pred.toFixed(2)}</td>`:''}
       ${projFields().map(k=>`<td class="t-sm num">${esc(fmtv(x,k))}</td>`).join('')}
       <td class="t-sm">${isHit(x)?'<span class="chip c-ok">过</span>':'<span class="chip c-mut">—</span>'}</td>
@@ -16820,7 +16877,7 @@ const ROUTE_MOVED={
   viewer:'chat',         // 结构查看 → 对话里的三维卡
   pw:'project',          // 项目工作台 → 项目页
   round:'project',       // 轮次页 → 项目页
-  results:'project',     // 结果页 → 项目页
+  results:'cands',      // 结果页 → 候选页（2026-12-01 候选终于有自己的页了）
   task:'project',        // 任务详情 → 任务现在是对话里的一次运行，产物落在项目里
   tasks:'projects',
   inbox:'chat',
@@ -19906,7 +19963,7 @@ function backPush(from){
 /* 返回键上写的是「回到哪」，不是路由名。
    NAVNAME 只盖得住导航栏里有入口的那些页面，别的要在这里补上，
    否则按钮会变成「← pw」这种只有写代码的人看得懂的东西。 */
-const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'全部任务',
+const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'全部任务',cands:'候选',
   task:'任务详情',results:'结果',round:'本轮',hypo:'假设',loop:'下一轮',
   wetlab:'送检跟踪',wet:'实验验证',viewer:'结构',config:'任务配置',
   intake:'新建任务',chats:'全部对话',files:'文件管理',shelf:'科研工具',
@@ -19919,7 +19976,7 @@ const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'�
 const BACK_PARENT={project:'projects',pw:'projects',hypo:'project',round:'project',
   /* 模型制备不在侧栏了：直接开 #mdl 也要能回到它的归属「科研工具」 */
   mdl:'shelf',
-  loop:'project',results:'project',wetlab:'project',
+  loop:'project',results:'project',wetlab:'project',cands:'project',
   task:'tasks',tasks:'chat',intake:'tasks',config:'tasks',
   viewer:'models',tool:'shelf',dataset:'data',
   inbox:'chat',account:'chat',admin:'account',chats:'chat'};
@@ -27464,7 +27521,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
   if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 '+unit+vact+(fname?'：'+fname:''),
     why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
       +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
-    hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
+    hook:' data-nav="cands"',soft:true});
   /* 对账：回传和送检对不上号的那些，既不算达标也不算不达标，
      把命中率的分母搞错了。有缺口就摆到「待你处理」里，不等人自己翻到实验页签。 */
   if(typeof reconGap==='function'){
@@ -27501,7 +27558,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
  function panel(p,f,sp,convN){
   const gaps=sp.rows.filter(r=>r.state!=='done').sort((a,b)=>ORD[a.state]-ORD[b.state]);
   const met=sp.rows.filter(r=>r.state==='done');
-  const prog=['R'+f.r,N(f.cands)+' '+(typeof candNU==='function'?candNU(p):'条候选')]
+  /* 候选数做成入口：它是研究员最常要点开的那张表 */
+  const nu=(typeof candNU==='function')?candNU(p):'条候选';
+  const prog=['R'+f.r,'<button class="pjn-cands" type="button" data-nav="cands">'
+    +N(f.cands)+' '+esc(nu)+'</button>']
     .concat(f.running.length?[N(f.running.length)+' 个批次在跑']:[])
     .concat(f.waitMe.length?[N(f.waitMe.length)+' 个等你处理']:[]).join(' · ');
   const gapRow=r=>'<div class="pjn-gap is-'+r.state+'"><span class="pjn-gap-r">'+esc(r.text)
@@ -27542,6 +27602,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
      于是「对账 B-xxxx」和「重算 N 件成稿」这两张卡点下去没反应。 */
   chat.querySelectorAll('[data-pjtab]').forEach(b=>b.onclick=()=>{
    S.pjtab=b.dataset.pjtab;if(typeof LS!=='undefined')LS.set('pjtab',S.pjtab);render()});
+  /* 跳页同理：q('[data-nav]') 也是 render 当时绑的，够不着这个面板 */
+  chat.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+   if(typeof go==='function')go(b.dataset.nav)});
   chat.querySelectorAll('[data-pjbatch]').forEach(b=>b.onclick=()=>{
    S.jobPick=null;S.pjBatch=b.dataset.pjbatch;render()});
   /* 输入框没了，askthis 不能再往本页的 textarea 里填，直接去对话页 */
@@ -27909,6 +27972,300 @@ document.addEventListener('click',function(e){
   if(rec){render();toast('已重算成 '+rec.id+'，旧的那版留着')}
  }
 });
+
+/* 候选页（2026-12-01）
+
+   在这之前，候选在整个产品里只出现在一个地方：对话里的一张卡，
+   写死 slice(0,10)，卡头写着「前 10 / N 条」。没有翻页、没有筛选、
+   没有排序、没有勾选。研究员最常打交道的那张表，是一条聊天记录里的只读截断。
+
+   这一页同时关掉用例里的两条缺口：
+
+   1「挑候选表达不了优先挑 KD 已达标的」
+     那句话里有四个条件：轮次、条数、排序依据、筛选条件。
+     原先的入口（往对话框里塞一句话）只表达得了条数。
+     这一页四个都在工具栏上，「按当前排序挑 N 条」把它们合起来用。
+
+   2「列表是按几十条设计的」
+     暗病毒那条线是 63,938 个 vOTU，差四个数量级。
+     所以只渲染当前这一页，筛选和排序在数组上做，不往 DOM 里塞几万行。
+
+   列、量词、编号、认它的那一栏全部跟着候选类型走（期三那张表），
+   不再写死「突变」。 */
+
+const CD_PAGE=50;
+/* 页面自己的筛选状态。S.flt 那一套是写死蛋白字段的（cys / dev / iptm），
+   换个方向就全不对，所以这里单起一份，按规格书的字段走。 */
+const CD={round:'all',disp:'all',spec:'all',q:'',sort:{k:'id',dir:'asc'},page:1};
+
+function cdFields(p){return (typeof projFields==='function')?projFields(p):[]}
+
+/* 排序取值。编号按自然顺序，字段按 mv 取——没测过的排在最后，
+   不当成 0：0 是一个值，没测过不是。 */
+function cdVal(c,k,p){
+ if(k==='id')return String(c.id||'');
+ if(k==='mark')return (typeof candMark==='function')?candMark(c,p):'';
+ if(k==='round')return c.firstRound==null?-1:c.firstRound;
+ if(k==='disp')return ((typeof DISPOSITION!=='undefined'&&DISPOSITION[c.disposition])||{}).n||'';
+ if(k==='hit')return (typeof isHit==='function'&&isHit(c,p))?1:0;
+ return (typeof mv==='function')?mv(c,k):null;
+}
+function cdSort(list,p){
+ const {k,dir}=CD.sort, s=dir==='asc'?1:-1;
+ return list.slice().sort((a,b)=>{
+  const x=cdVal(a,k,p),y=cdVal(b,k,p);
+  /* 没有值的一律沉底，不管升序降序——它不是「最小」，它是「没有」 */
+  if(x==null&&y==null)return 0;
+  if(x==null)return 1;
+  if(y==null)return -1;
+  if(typeof x==='number'&&typeof y==='number')return (x-y)*s;
+  return String(x).localeCompare(String(y),'zh')*s;
+ });
+}
+function cdFilter(p){
+ const all=(typeof CANDS==='function')?CANDS(p.id):[];
+ const q=CD.q.trim().toLowerCase();
+ return all.filter(c=>{
+  if(CD.round!=='all'&&String(c.firstRound)!==String(CD.round))return false;
+  if(CD.disp!=='all'&&c.disposition!==CD.disp)return false;
+  if(CD.spec==='hit'&&!(typeof isHit==='function'&&isHit(c,p)))return false;
+  if(CD.spec==='miss'){
+   /* 「未达标」只在测过的里面说。没测过的既不算达标也不算未达标——
+      把它们混进来，分母就错了，和对账那一处是同一个道理。 */
+   if(c.disposition!=='measured')return false;
+   if(typeof isHit==='function'&&isHit(c,p))return false;
+  }
+  if(CD.spec==='untested'&&c.disposition==='measured')return false;
+  if(q){
+   const mark=(typeof candMark==='function')?candMark(c,p):'';
+   if((String(c.id)+' '+mark).toLowerCase().indexOf(q)<0)return false;
+  }
+  return true;
+ });
+}
+/* 筛完排好的那一份，记一下。翻页、勾选、全选都会重渲，
+   但筛选和排序并没变——六万条上每次重排一遍，翻一页要小半秒。
+   口径里带上候选条数和改判次数：数据变了就重算，不会拿旧的糊弄。 */
+let cdMemo={sig:'',L:null};
+function cdSig(p){
+ const n=(typeof CANDS==='function')?CANDS(p.id).length:0;
+ const rj=(typeof REJUDGE!=='undefined')?REJUDGE.length:0;
+ return [p.id,n,rj,CD.round,CD.disp,CD.spec,CD.q,CD.sort.k,CD.sort.dir].join('|');
+}
+function cdList(p){
+ const sig=cdSig(p);
+ if(cdMemo.sig===sig&&cdMemo.L)return cdMemo.L;
+ const L=cdSort(cdFilter(p),p);
+ cdMemo={sig,L};
+ return L;
+}
+/* 这一页要显示的那几十条。几万条的时候，只有这几十条进 DOM。 */
+function cdPage(p){
+ const L=cdList(p);
+ const pages=Math.max(1,Math.ceil(L.length/CD_PAGE));
+ if(CD.page>pages)CD.page=pages;
+ if(CD.page<1)CD.page=1;
+ const from=(CD.page-1)*CD_PAGE;
+ return {L,pages,from,rows:L.slice(from,from+CD_PAGE)};
+}
+
+/* ── 页面 ──────────────────────────────────────────────────── */
+V.cands=()=>{
+ const p=PRJ();
+ if(!p)return '<div class="page"><p class="mut">先选一个课题。</p></div>';
+ const K=(typeof candKind==='function')?candKind(p):{n:'候选',unit:'条',mk:'标识'};
+ const MD=(typeof modeOf==='function')?modeOf(p):null;
+ const fs=cdFields(p);
+ const {L,pages,from,rows}=cdPage(p);
+ const all=(typeof CANDS==='function')?CANDS(p.id):[];
+ const sel=[...(S.sel||[])].filter(id=>all.some(c=>c.id===id));
+ const th=(k,n,extra)=>'<th scope="col"'+(extra||'')+'><button class="cd-sort'
+   +(CD.sort.k===k?' is-on':'')+'" type="button" data-cdsort="'+esc(k)+'"'
+   +' aria-label="按'+esc(n)+'排序">'+esc(n)
+   +(CD.sort.k===k?'<i aria-hidden="true">'+(CD.sort.dir==='asc'?'↑':'↓')+'</i>':'')+'</button></th>';
+ const rounds=[...new Set(all.map(c=>c.firstRound).filter(x=>x!=null))].sort((a,b)=>a-b);
+ const disps=[...new Set(all.map(c=>c.disposition).filter(Boolean))];
+ const opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+esc(n)+'</option>';
+ return `<div class="page cd">
+  <div class="pg-hd">
+    <button class="lnk pg-back" type="button" data-go="project">← ${esc(p.name)}</button>
+    <div class="row wrap cd-head" style="gap:var(--s4);align-items:flex-end">
+      <div class="col grow" style="gap:4px;min-width:0">
+        <h1>${esc(K.n)}</h1>
+        <p class="cd-sum">共 <b class="num">${all.length}</b> ${esc(K.unit)}${
+          L.length!==all.length?'，当前筛选出 <b class="num">'+L.length+'</b> '+esc(K.unit):''}</p>
+      </div>
+      <button class="btn" type="button" data-cdexport>导出当前筛选</button>
+    </div>
+  </div>
+
+  <!-- 工具栏上这四项合起来，才说得出「从 R5 挑 24 条、按 KD 排、优先挑已达标的」。
+       原先的入口只表达得了条数。 -->
+  <div class="cd-bar">
+    <span class="ctl ctl-sel fbar-sel"><label class="sr" for="cdr">按轮次筛选</label>
+      <select id="cdr" data-cdf="round">${opt('all','全部轮次',CD.round)}${
+        rounds.map(r=>opt(r,'R'+r+'（'+all.filter(c=>c.firstRound===r).length+'）',CD.round)).join('')}
+      </select><span class="car" aria-hidden="true"></span></span>
+    <span class="ctl ctl-sel fbar-sel"><label class="sr" for="cdd">按处置筛选</label>
+      <select id="cdd" data-cdf="disp">${opt('all','全部处置',CD.disp)}${
+        disps.map(d=>opt(d,((typeof DISPOSITION!=='undefined'&&DISPOSITION[d])||{}).n||d,CD.disp)).join('')}
+      </select><span class="car" aria-hidden="true"></span></span>
+    <span class="ctl ctl-sel fbar-sel"><label class="sr" for="cds">按规格书筛选</label>
+      <select id="cds" data-cdf="spec">${opt('all','不限达标',CD.spec)}${opt('hit','已达标',CD.spec)}${
+        opt('miss','测过但未达标',CD.spec)}${opt('untested','还没测',CD.spec)}
+      </select><span class="car" aria-hidden="true"></span></span>
+    <label class="fbar-q"><span class="sr">搜索编号或${esc(K.mk)}</span>
+      <input id="cdq" value="${esc(CD.q)}" placeholder="搜编号或${esc(K.mk)}"></label>
+    <span class="grow"></span>
+    <!-- 挑 N 条：按当前这一组筛选和排序，从头取 N 条。
+         四个条件在这一下合起来用，不用再往对话框里写一句话。 -->
+    <label class="cd-pickn"><span>挑</span>
+      <input id="cdn" class="input num" type="number" min="1" max="999" value="24">
+      <span>${esc(K.unit)}</span></label>
+    <button class="btn" type="button" data-cdpick>按当前排序挑</button>
+  </div>
+
+  ${sel.length?`<div class="cd-selbar">
+    <span>已选 <b class="num">${sel.length}</b> ${esc(K.unit)}</span>
+    <span class="grow"></span>
+    ${MD&&MD.verify?`<button class="btn btn-pri" type="button" data-cdverify>${esc(MD.verify.act||'送验证')}</button>`:''}
+    <button class="btn" type="button" data-cdclear>清空选择</button>
+  </div>`:''}
+
+  ${L.length?`<div class="tbl-wrap cd-tbl"><table>
+    <caption class="vh">${esc(K.n)}列表</caption>
+    <thead><tr>
+      <th scope="col" class="cd-ck"><label><span class="sr">选中本页全部</span>
+        <input type="checkbox" id="cdall" ${rows.every(c=>S.sel.has(c.id))?'checked':''}></label></th>
+      ${th('id','编号')}
+      ${th('mark',K.mk)}
+      ${th('round','轮次')}
+      ${fs.map(k=>th(k,(FIELD[k]||{}).n||k)).join('')}
+      ${th('disp','处置')}
+      ${th('hit','达标')}
+    </tr></thead>
+    <tbody>${rows.map(c=>`<tr${S.sel.has(c.id)?' class="is-sel"':''}>
+      <td class="cd-ck"><label><span class="sr">选中 ${esc(c.id)}</span>
+        <input type="checkbox" data-cdpickone="${esc(c.id)}" ${S.sel.has(c.id)?'checked':''}></label></td>
+      <td class="num">${esc(c.id)}</td>
+      <td class="num">${esc((typeof candMark==='function')?candMark(c,p):'—')}</td>
+      <td class="num">${c.firstRound==null?'—':'R'+c.firstRound}</td>
+      ${fs.map(k=>{const v=(typeof fmtv==='function')?fmtv(c,k):null;
+        return '<td class="num">'+(v==null?'—':esc(v))+'</td>'}).join('')}
+      <td>${esc(((typeof DISPOSITION!=='undefined'&&DISPOSITION[c.disposition])||{}).n||c.disposition||'—')}</td>
+      <td>${c.disposition!=='measured'?'<span class="t-sm mut2">还没测</span>'
+        :(typeof isHit==='function'&&isHit(c,p))?'<span class="chip c-ok">达标</span>'
+        :'<span class="t-sm mut2">未达标</span>'}</td>
+    </tr>`).join('')}</tbody></table></div>
+  <div class="cd-pager">
+    <span class="t-sm mut2">第 <b class="num">${from+1}</b>–<b class="num">${Math.min(from+CD_PAGE,L.length)}</b>
+      条，共 <b class="num">${L.length}</b> ${esc(K.unit)}</span>
+    <span class="grow"></span>
+    <button class="btn btn-gh" type="button" data-cdpage="1" ${CD.page===1?'disabled title="已经是第一页"':''}>首页</button>
+    <button class="btn btn-gh" type="button" data-cdpage="${CD.page-1}" ${CD.page===1?'disabled title="已经是第一页"':''}>上一页</button>
+    <span class="t-sm num">${CD.page} / ${pages}</span>
+    <button class="btn btn-gh" type="button" data-cdpage="${CD.page+1}" ${CD.page===pages?'disabled title="已经是最后一页"':''}>下一页</button>
+    <button class="btn btn-gh" type="button" data-cdpage="${pages}" ${CD.page===pages?'disabled title="已经是最后一页"':''}>末页</button>
+  </div>`
+  :`<div class="empty cd-empty"><div class="col" style="gap:6px">
+     <strong class="t-md" style="color:var(--ink)">${all.length?'这组条件下没有'+esc(K.n):'这个课题还没有'+esc(K.n)}</strong>
+     <span class="t-sm">${all.length?'放宽一个条件再看：当前筛的是 '+esc(cdSaid(p)):'候选要先生成出来，才会出现在这儿。'}</span>
+     ${all.length?'<button class="btn" type="button" data-cdreset style="align-self:flex-start">清空筛选</button>':''}
+   </div></div>`}
+ </div>`;
+};
+/* 把当前筛选用人话说一遍，空结果时要讲清楚是哪几个条件筛空的 */
+function cdSaid(p){
+ const out=[];
+ if(CD.round!=='all')out.push('R'+CD.round);
+ if(CD.disp!=='all')out.push(((typeof DISPOSITION!=='undefined'&&DISPOSITION[CD.disp])||{}).n||CD.disp);
+ if(CD.spec==='hit')out.push('已达标');
+ if(CD.spec==='miss')out.push('测过但未达标');
+ if(CD.spec==='untested')out.push('还没测');
+ if(CD.q)out.push('搜「'+CD.q+'」');
+ return out.length?out.join(' + '):'没有筛选条件';
+}
+
+/* ── 交互 ──────────────────────────────────────────────────── */
+function cdBind(root){
+ if(S.route!=='cands')return;
+ const q=(s,f)=>root.querySelectorAll(s).forEach(f);
+ q('[data-cdsort]',b=>b.onclick=()=>{
+  const k=b.dataset.cdsort;
+  CD.sort=CD.sort.k===k?{k,dir:CD.sort.dir==='asc'?'desc':'asc'}:{k,dir:k==='id'?'asc':'desc'};
+  CD.page=1;render();});
+ q('[data-cdf]',s=>s.onchange=()=>{CD[s.dataset.cdf]=s.value;CD.page=1;render()});
+ q('[data-cdpage]',b=>b.onclick=()=>{CD.page=+b.dataset.cdpage;render()});
+ q('[data-cdpickone]',cb=>cb.onchange=()=>{
+  cb.checked?S.sel.add(cb.dataset.cdpickone):S.sel.delete(cb.dataset.cdpickone);
+  LS.set('sel',[...S.sel]);render()});
+ const all=root.querySelector('#cdall');
+ if(all)all.onchange=()=>{
+  const p=PRJ();const {rows}=cdPage(p);
+  rows.forEach(c=>all.checked?S.sel.add(c.id):S.sel.delete(c.id));
+  LS.set('sel',[...S.sel]);render()};
+ const qi=root.querySelector('#cdq');
+ if(qi)qi.oninput=()=>{const pos=qi.selectionStart;CD.q=qi.value;CD.page=1;render();
+  const n=document.getElementById('cdq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}};
+ q('[data-cdreset]',b=>b.onclick=()=>{
+  CD.round='all';CD.disp='all';CD.spec='all';CD.q='';CD.page=1;render();toast('已清空筛选')});
+ q('[data-cdclear]',b=>b.onclick=()=>{S.sel.clear();LS.set('sel',[]);render();toast('已清空选择')});
+ q('[data-cdpick]',b=>b.onclick=()=>{
+  const p=PRJ();const n=Math.max(1,+(root.querySelector('#cdn')||{}).value||24);
+  const {L}=cdPage(p);
+  if(!L.length){toast('这组条件下一条都没有，挑不出来');return}
+  const take=L.slice(0,n);
+  take.forEach(c=>S.sel.add(c.id));LS.set('sel',[...S.sel]);
+  const K=candKind(p);
+  render();
+  /* 说清楚挑的是哪一组：条件和排序都要讲，否则过两天没人记得这 24 条是怎么来的 */
+  toast('按「'+cdSaid(p)+'」，'+cdSortSaid(p)+'，挑出 '+take.length+' '+K.unit
+    +(take.length<n?'（只有这么多）':''));
+ });
+ q('[data-cdverify]',b=>b.onclick=()=>{
+  const p=PRJ(),MD=modeOf(p),K=candKind(p);
+  const n=[...S.sel].filter(id=>CANDS(p.id).some(c=>c.id===id)).length;
+  if(!n){toast('还没有选中任何'+K.n);return}
+  if(MD.verify&&MD.verify.to==='lab'){
+   modal(MD.verify.n,'<p class="rs-help">把选中的 '+n+' '+K.unit+K.n+'送去'+esc(MD.verify.n)
+     +'。<br>'+esc(MD.verify.how)+'</p>',
+     '去发起实验',()=>{S.pid=p.id;go('labnew')});
+  }else{
+   modal(MD.verify?MD.verify.n:'送验证',
+     '<p class="rs-help">选中了 '+n+' '+K.unit+K.n+'。<br>'+esc(MD.verify?MD.verify.how:'')
+     +'</p><p class="rs-help" style="color:var(--ink-4)">这条通道还没接进产品：'
+     +'现在的实验表单只认蛋白样品编号与表征环节。选中的这些先留着，接通之后可以直接送。</p>',
+     '知道了',()=>true);
+  }});
+ q('[data-cdexport]',b=>b.onclick=()=>{
+  const p=PRJ();const {L}=cdPage(p);
+  if(!L.length){toast('这组条件下没有可导出的');return}
+  const name=p.id+'_'+candKind(p).pre.toLowerCase()+'_'+L.length+'.csv';
+  dl(name,artVariantsCsv(p.id,L),'text/csv').then(r=>toast(
+    r==='saved'?name+' 已保存（'+cdSaid(p)+'）':r==='declined'?'已取消':'导出失败'));
+ });
+}
+function cdSortSaid(p){
+ const k=CD.sort.k;
+ const n=k==='id'?'编号':k==='mark'?candKind(p).mk:k==='round'?'轮次'
+   :k==='disp'?'处置':k==='hit'?'达标':((typeof FIELD!=='undefined'&&FIELD[k])||{}).n||k;
+ return '按'+n+(CD.sort.dir==='asc'?'从小到大':'从大到小');
+}
+
+/* 挂到全局 bind 上。和别的模块一个写法：先让原来的跑完，再绑自己的。 */
+const cdOriginalBind=wbBind;
+wbBind=function(root){cdOriginalBind(root);try{cdBind(root)}catch(e){}};
+/* 换一个课题时，筛选和翻页要回到起点。
+   上一个课题筛到第 7 页，换过去还停在第 7 页，看到的是一片空白。 */
+let cdLastPid=null;
+const cdOriginalRender=render;
+render=function(){
+ if(S.route==='cands'&&S.pid!==cdLastPid){
+  cdLastPid=S.pid;CD.round='all';CD.disp='all';CD.spec='all';CD.q='';CD.page=1;
+  CD.sort={k:'id',dir:'asc'};
+ }
+ return cdOriginalRender.apply(this,arguments);
+};
 
 /* 收口层里 CSS 做不了的两件事——它们都取决于内容，不取决于选择器。
    跟 visual-converge.css 是一对，排在所有渲染之后跑。 */

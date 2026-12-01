@@ -36,6 +36,7 @@ const PAGES=[
  {r:'chats',      name:'全部对话'},
  {r:'projects',   name:'课题项目'},
  {r:'project',    name:'课题详情'},
+ {r:'cands',      name:'候选'},
  {r:'materials',  name:'资料空间'},
  {r:'shared',     name:'与你共享'},
  {r:'sharednew',  name:'新建共享课题'},

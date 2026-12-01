@@ -135,7 +135,7 @@
   if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 '+unit+vact+(fname?'：'+fname:''),
     why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
       +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
-    hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
+    hook:' data-nav="cands"',soft:true});
   /* 对账：回传和送检对不上号的那些，既不算达标也不算不达标，
      把命中率的分母搞错了。有缺口就摆到「待你处理」里，不等人自己翻到实验页签。 */
   if(typeof reconGap==='function'){
@@ -172,7 +172,10 @@
  function panel(p,f,sp,convN){
   const gaps=sp.rows.filter(r=>r.state!=='done').sort((a,b)=>ORD[a.state]-ORD[b.state]);
   const met=sp.rows.filter(r=>r.state==='done');
-  const prog=['R'+f.r,N(f.cands)+' '+(typeof candNU==='function'?candNU(p):'条候选')]
+  /* 候选数做成入口：它是研究员最常要点开的那张表 */
+  const nu=(typeof candNU==='function')?candNU(p):'条候选';
+  const prog=['R'+f.r,'<button class="pjn-cands" type="button" data-nav="cands">'
+    +N(f.cands)+' '+esc(nu)+'</button>']
     .concat(f.running.length?[N(f.running.length)+' 个批次在跑']:[])
     .concat(f.waitMe.length?[N(f.waitMe.length)+' 个等你处理']:[]).join(' · ');
   const gapRow=r=>'<div class="pjn-gap is-'+r.state+'"><span class="pjn-gap-r">'+esc(r.text)
@@ -213,6 +216,9 @@
      于是「对账 B-xxxx」和「重算 N 件成稿」这两张卡点下去没反应。 */
   chat.querySelectorAll('[data-pjtab]').forEach(b=>b.onclick=()=>{
    S.pjtab=b.dataset.pjtab;if(typeof LS!=='undefined')LS.set('pjtab',S.pjtab);render()});
+  /* 跳页同理：q('[data-nav]') 也是 render 当时绑的，够不着这个面板 */
+  chat.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+   if(typeof go==='function')go(b.dataset.nav)});
   chat.querySelectorAll('[data-pjbatch]').forEach(b=>b.onclick=()=>{
    S.jobPick=null;S.pjBatch=b.dataset.pjbatch;render()});
   /* 输入框没了，askthis 不能再往本页的 textarea 里填，直接去对话页 */
