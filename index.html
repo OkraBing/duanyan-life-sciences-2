@@ -2715,8 +2715,9 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 .lv-exp[role="button"]:hover{border-color:var(--ink-4)}
 .lv-exp.is-exception[role="button"]:hover{border-color:var(--ink-4)}
 .rs-form-layout.rs-form-layout-single{grid-template-columns:minmax(0,1fr)}
-.pjx-share[data-rs-manage-project]{background:var(--dry-soft);border-color:var(--dry-dim);color:var(--dry-ink)}
-.pjx-share[data-rs-manage-project]:hover:not(:disabled){background:color-mix(in srgb,var(--dry-soft) 78%,var(--dry) 22%);border-color:var(--dry)}
+/* 管理共享原先自带一层墨蓝底。它没露面的时候没人看得出来，接回来之后
+   课题详情页上就出现了两种次按钮。次按钮全站只有一个样子，
+   「已经共享了」由按钮文字（管理共享 / 分享）和标题旁的徽标说，不靠底色。 */
 
 .rs-project-card[role="button"]{cursor:pointer;transition:border-color .15s,background-color .15s}
 .rs-project-card[role="button"]:hover{border-color:var(--dry-dim);background:var(--surface-2)}
@@ -4885,8 +4886,13 @@ body[data-route="mdl"] #view .pg-hd,body[data-route="dsets"] #view .pg-hd{paddin
 #view .ms-cell,#view .ms-row-actions button,#view .ms-link{font-size:12px!important}
 
 /* ========== 6. 徽标与标签 ==========
-   原来有 11/12/13/14px 四种字号。统一 11px、药丸形。 */
-#view .pill,#view .chip,#view .tag,#view .rs-tag,#view .lv-tag,#view .shared-tag,
+   原来有 11/12/13/14px 四种字号。统一 11px、药丸形。
+
+   .pill 不在这一列里。它不是徽标，是筛选控件：32px 高、可点、有按下态，
+   和同一条工具栏里的下拉框并排站。被这条规则扫进来之后，它从自己声明的
+   13px 掉到 11px，于是实验管理的工具栏上下拉框 13px、筛选药丸 11px，
+   同一排控件两个字号。徽标是读的，药丸是点的，不该共用一条字号规则。 */
+#view .chip,#view .tag,#view .rs-tag,#view .lv-tag,#view .shared-tag,
 #view .rh-badge,#view .request-status{font-size:11px!important}
 #view .shared-req-badge{border-radius:999px!important}
 
@@ -4910,12 +4916,26 @@ dialog{border-radius:12px}
    带框的输入、自绘下拉是同一类控件，应该同高、同圆角、同字号。
    原来下拉有 28 和 32 两种高度、6 和 8 两种圆角、12/13/14 三种字号。 */
 #view .input:not(textarea),#view .ctl-dd{font-size:13px!important;border-radius:8px!important}
+/* 药丸也是控件，字号跟着控件走（不是徽标的 11px）。
+   写成 !important 是因为 .ms-shell button{font-size:inherit} 比 .pill 更具体，
+   不压住的话资料空间里的筛选药丸会吃到页面的 14px。 */
+#view .pill{font-size:13px!important}
 #view .ctl-dd{min-height:32px!important;height:32px!important}
 #view textarea.input{font-size:13px!important;border-radius:8px!important}
 /* 窄屏和触屏下一起放大到 40px，手指点得到。 */
 @media(max-width:860px),(pointer:coarse){
  #view .input:not(textarea),#view .ctl-dd{min-height:40px!important;height:auto!important}
  #view .ctl-dd{height:40px!important}
+}
+/* 药丸和它们是同一类控件——实验管理的工具栏里就是下拉框和筛选药丸并排站。
+   原先它没进上面那条规则：窄屏下下拉框长到 40，药丸还是 32，
+   一排控件两个高度，而且 32 在手机上偏小。
+   触屏那一档单独写在后面：.pill 自己有 44px，比 40 更好按，不能被覆盖掉。 */
+@media(max-width:860px){
+ #view .pill{min-height:40px!important;height:40px!important}
+}
+@media(pointer:coarse){
+ #view .pill{min-height:44px!important;height:44px!important}
 }
 
 /* ========== 9. 返回入口 ==========
@@ -5488,7 +5508,7 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
    做准备好了的和没准备好的区别：准备好的是实色描边，没准备好的后面挂一句
    「能力待补」——用字说，不用颜色说，免得有人把它读成报错。 */
 .mdchip{display:inline-flex;align-items:center;gap:6px;font-size:.6875rem;
-  padding:2px 8px;border-radius:var(--r1);background:var(--surface-2);
+  padding:2px 8px;border-radius:999px;background:var(--surface-2);
   border:1px solid var(--line-2);color:var(--ink-3);white-space:nowrap}
 .mdchip.is-ready{color:var(--ink-2);border-color:var(--line)}
 .mdchip em{font-style:normal;font-size:.6875rem;color:var(--ink-4);
@@ -12770,7 +12790,10 @@ V.project=()=>{
         >${esc(goalText(p))}</span>
     </div>
     <div class="pjx-actions">
-    ${rsProjectShared(p.id)?'':rsProjectShareAction(p)}
+    ${rsProjectCopyAction(p)}
+    <!-- 共享之后这里是「管理共享」：它是共享课题工作区（资产／申请／版本）唯一的入口。
+         标题旁的「共享课题」徽标打开的是协作者名单，不是工作区。 -->
+    ${rsProjectShareAction(p)}
     ${outBar(1)}
     <button class="btn btn-pri pjx-new" type="button" data-act="pjnew"
       title="科研对话">
@@ -22398,6 +22421,11 @@ document.querySelectorAll('#side [data-go]').forEach(b=>b.onclick=()=>go(b.datas
    所以三个项目的数字各不相同，差的项目就是差。 */
 (function seedModels(){
   const was=S.pid;
+  /* 上次存下来的时间。少了这一句，下面那条「复用首次时间」的规则就只写在注释里：
+     seed_model_times_v1 一直在写，从来没有人读。后果是开页重算一遍，
+     同一个模型的 at 跟着当下这一刻走，而已读回执的版本号是 at 等字段的指纹
+     （workbench-attention.js:26）——于是看过的结果过一分钟再打开又变回未读。 */
+  const savedTimes=LS.get('seed_model_times_v1',{})||{};
   const nextTimes={};/* 结果指纹仍然存一份，便于下次判断这次重建和上次是不是同一个结果 */
   DB.projects.forEach((p,pi)=>{
     S.pid=p.id;
@@ -22419,8 +22447,13 @@ document.querySelectorAll('#side [data-go]').forEach(b=>b.onclick=()=>go(b.datas
       const timeKey=p.id+':'+tgt+':'+seed;
       const version=fp32(JSON.stringify({ds:d?{id:d.id,fp:d.fp}:null,result:r}));
       /* 时间按「离现在多久」算，不取当下这一分钟：九个模型写着同一时刻一眼就是假的，
-         和数据集、实验的先后关系也对不上。savedTimes 仍然留着，用来看结果变没变。 */
-      const at=seedStamp(seedBase(pi)-3240-i*60);
+         和数据集、实验的先后关系也对不上。
+         但同样的输入算出同样的结果时，要沿用第一次记下的那个时间——
+         重建不是一次新训练。结果真变了，指纹就对不上，这时才给新时间，
+         那条结果也就该重新冒出来等人看。 */
+      const prev=savedTimes[timeKey];
+      const at=(prev&&prev.version===version&&typeof prev.at==='string')
+        ? prev.at : seedStamp(seedBase(pi)-3240-i*60);
       nextTimes[timeKey]={version,at};
       addModel(p.id,Object.assign({at,target:tgt,ds:(d?d.id:null),
         /* 种子和数据来源要跟着模型走。少了它们，这个模型就复现不了，

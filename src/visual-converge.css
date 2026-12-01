@@ -70,8 +70,13 @@
 #view .ms-cell,#view .ms-row-actions button,#view .ms-link{font-size:12px!important}
 
 /* ========== 6. 徽标与标签 ==========
-   原来有 11/12/13/14px 四种字号。统一 11px、药丸形。 */
-#view .pill,#view .chip,#view .tag,#view .rs-tag,#view .lv-tag,#view .shared-tag,
+   原来有 11/12/13/14px 四种字号。统一 11px、药丸形。
+
+   .pill 不在这一列里。它不是徽标，是筛选控件：32px 高、可点、有按下态，
+   和同一条工具栏里的下拉框并排站。被这条规则扫进来之后，它从自己声明的
+   13px 掉到 11px，于是实验管理的工具栏上下拉框 13px、筛选药丸 11px，
+   同一排控件两个字号。徽标是读的，药丸是点的，不该共用一条字号规则。 */
+#view .chip,#view .tag,#view .rs-tag,#view .lv-tag,#view .shared-tag,
 #view .rh-badge,#view .request-status{font-size:11px!important}
 #view .shared-req-badge{border-radius:999px!important}
 
@@ -95,12 +100,26 @@ dialog{border-radius:12px}
    带框的输入、自绘下拉是同一类控件，应该同高、同圆角、同字号。
    原来下拉有 28 和 32 两种高度、6 和 8 两种圆角、12/13/14 三种字号。 */
 #view .input:not(textarea),#view .ctl-dd{font-size:13px!important;border-radius:8px!important}
+/* 药丸也是控件，字号跟着控件走（不是徽标的 11px）。
+   写成 !important 是因为 .ms-shell button{font-size:inherit} 比 .pill 更具体，
+   不压住的话资料空间里的筛选药丸会吃到页面的 14px。 */
+#view .pill{font-size:13px!important}
 #view .ctl-dd{min-height:32px!important;height:32px!important}
 #view textarea.input{font-size:13px!important;border-radius:8px!important}
 /* 窄屏和触屏下一起放大到 40px，手指点得到。 */
 @media(max-width:860px),(pointer:coarse){
  #view .input:not(textarea),#view .ctl-dd{min-height:40px!important;height:auto!important}
  #view .ctl-dd{height:40px!important}
+}
+/* 药丸和它们是同一类控件——实验管理的工具栏里就是下拉框和筛选药丸并排站。
+   原先它没进上面那条规则：窄屏下下拉框长到 40，药丸还是 32，
+   一排控件两个高度，而且 32 在手机上偏小。
+   触屏那一档单独写在后面：.pill 自己有 44px，比 40 更好按，不能被覆盖掉。 */
+@media(max-width:860px){
+ #view .pill{min-height:40px!important;height:40px!important}
+}
+@media(pointer:coarse){
+ #view .pill{min-height:44px!important;height:44px!important}
 }
 
 /* ========== 9. 返回入口 ==========

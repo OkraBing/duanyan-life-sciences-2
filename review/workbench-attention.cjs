@@ -10,15 +10,29 @@ const url=process.env.DUANYAN_TEST_URL||'file://'+path.resolve(process.argv[2]||
  const home=()=>page.evaluate(()=>{WB.progressProject='p1';go('workbench')});
  const p1=selector=>page.locator('[data-wb-project-id=p1] '+selector);
  const has=key=>page.evaluate(key=>{const d=workbenchData();return wbAttentionTasks(d.tasks).some(t=>t.key===key)},key);
+ /* 还剩几条没看的实验结果。工作台卡上那个角标随 2026-11-30 改版去掉了，
+    同一口径现在在课题项目页的待办角标上，数是同一个函数算的。 */
+ const unreadExp=pid=>page.evaluate(pid=>wbAttentionTasks(workbenchData({pid}).tasks)
+   .filter(t=>t.kind==='experiment'&&['active','failed','done'].includes(t.status)).length,pid);
+ const pendingPill=async pid=>{await page.evaluate(()=>go('projects'));
+  const el=page.locator('.project-card-wrap').filter({has:page.locator('[data-proj="'+pid+'"]')}).locator('[data-pending-pill]');
+  return await el.count()?(await el.innerText()).replace(/\D+/g,''):'0';};
  async function clickCard(kind,key){
   await home();const card=page.locator('[data-wb-task-open="'+key+'"]');if(await card.count()){await card.click();return;}
   const t=await page.evaluate(key=>workbenchData().tasks.find(t=>t.key===key),key);
-  await p1('[data-wb-list="'+(kind==='experiment'?'experiment':'train')+'"]').click();
-  if(kind==='experiment')await page.locator('[data-labgo="'+t.id+'"]').click();
-  else if(t.type==='batch'){await page.locator('[data-mtab=batch]').click();await page.locator('[data-bjob="'+t.id+'"]').first().click();}
-  else await page.locator('[data-jobpick="'+t.id+'"]').first().click();
+  if(kind==='experiment'){
+   await page.evaluate(()=>go('lab'));
+   await page.locator('[data-labgo="'+t.id+'"]').first().click();
+  }else if(t.type==='batch'){
+   await page.evaluate(()=>go('mdl',{mtab:'batch',mdlProj:'p1',jobPick:null,bDrawer:null}));
+   await page.locator('[data-bjob="'+t.id+'"]').first().click();
+  }else{
+   await page.evaluate(()=>go('mdl',{mtab:'job',mdlProj:'p1',jobPick:null,bDrawer:null}));
+   await page.locator('[data-jobpick="'+t.id+'"]').first().click();
+  }
  }
 
+ await page.clock.install({time:new Date('2026-12-01T10:30:00+08:00')});
  const response=await page.goto(url+'#workbench');
  if(url.startsWith('https:')){assert.equal(response.status(),200);const hash=b=>crypto.createHash('sha256').update(b).digest('hex');assert.equal(hash(await response.body()),hash(fs.readFileSync(path.resolve(__dirname,'../docs/index.html'))));}
  await page.waitForFunction(()=>RS.seedReady);
@@ -40,14 +54,15 @@ const url=process.env.DUANYAN_TEST_URL||'file://'+path.resolve(process.argv[2]||
   await clickCard('experiment',exp.key);assert.deepEqual(await page.evaluate(()=>[S.route,S.labPick]),['labdet',exp.id]);
   assert(await page.locator('.lv-conclusion').isVisible());await home();assert.equal(await has(exp.key),false);
   assert(await page.evaluate(id=>workbenchData({pid:'p1'}).experiments.some(t=>t.id===id),exp.id));
-  assert.equal(await p1('[data-task-kind="experiment"] h4 small').innerText(),String(rows.experiments.filter(t=>['active','failed','done'].includes(t.status)).length-1));
-  await p1('[data-wb-list="experiment"]').click();assert(await page.locator('[data-labgo="'+exp.id+'"]').isVisible());
+  assert.equal(await unreadExp('p1'),rows.experiments.filter(t=>['active','failed','done'].includes(t.status)).length-1,'看过一条之后未读数没减 1');
+  assert.match(await pendingPill('p1'),/^\d+$/,'课题卡上没有待办角标');
+  await page.evaluate(()=>go('lab'));assert(await page.locator('[data-labgo="'+exp.id+'"]').first().isVisible(),'看过之后这条实验从列表里消失了');
   assert(await page.evaluate(id=>BATCHES.some(b=>b.id===id),exp.id));
  });
  await check('experiment archive views consume unread conclusions but lists alone do not',async()=>{
   const other=rows.experiments.find(t=>t.status==='done'&&t.key!==exp.key);assert(other);
-  await home();await p1('[data-wb-list="experiment"]').click();assert.equal(await has(other.key),true);
-  await page.locator('[data-labgo="'+other.id+'"]').click();await home();assert.equal(await has(other.key),false);
+  await home();await page.evaluate(()=>go('lab'));assert.equal(await has(other.key),true,'只是打开了列表就被算成已读');
+  await page.locator('[data-labgo="'+other.id+'"]').first().click();await home();assert.equal(await has(other.key),false);
   await page.evaluate(id=>{BATCHES.find(b=>b.id===id).workflow.conclusion.text+=' 补充一次独立复核。';render()},other.id);
   assert.equal(await has(other.key),true);
  });
@@ -61,14 +76,22 @@ const url=process.env.DUANYAN_TEST_URL||'file://'+path.resolve(process.argv[2]||
  });
  await check('read results stay hidden after reloading while archives and assets remain complete',async()=>{
   const before=await page.evaluate(()=>{const d=workbenchData({pid:'p1'});return [d.experiments.length,d.modelTasks.length,rsCandidates('p1').length]});
-  await page.clock.setFixedTime(new Date(Date.now()+120000));
   await page.reload();await page.waitForFunction(()=>RS.seedReady);await home();
   for(const key of [exp.key,train.key,batch.key])assert.equal(await has(key),false,key);
+  /* 把时钟拨过去再刷一次：结果没变就不该重新冒出来。
+     这一条以前过不去——示例模型的时间戳按「离现在多久」现算，
+     时钟一动 at 就变，而已读回执的版本号是 at 等字段的指纹。
+     seedModels 现在会沿用首次记下的时间，指纹跟着稳住了。 */
+  await page.clock.setFixedTime(new Date(Date.now()+120000));
+  await page.reload();await page.waitForFunction(()=>RS.seedReady);await home();
+  for(const key of [exp.key,train.key,batch.key])assert.equal(await has(key),false,'时钟走了两分钟，'+key+' 又变回未读');
   assert.deepEqual(await page.evaluate(()=>{const d=workbenchData({pid:'p1'});return[d.experiments.length,d.modelTasks.length,rsCandidates('p1').length]}),before);
  });
  await check('viewing a running task does not consume its future result including identical reruns',async()=>{
   await page.evaluate(id=>{DB.projects.find(p=>p.id==='p1').models.find(m=>m.id===id).st='running';render()},train.id);
-  await clickCard('model',train.key);assert.equal(await page.evaluate(key=>Object.hasOwn(wbReadReceipts(),key),train.key),false);
+  const beforeVers=await page.evaluate(key=>wbReadVersions(wbReadReceipts()[key]||[]).length,train.key);
+  await clickCard('model',train.key);
+  assert.equal(await page.evaluate(key=>wbReadVersions(wbReadReceipts()[key]||[]).length,train.key),beforeVers,'任务还在跑就把结果记成已读了');
   await home();assert.equal(await has(train.key),true);
   await page.evaluate(id=>{DB.projects.find(p=>p.id==='p1').models.find(m=>m.id===id).st='done';render()},train.id);
   assert.equal(await has(train.key),true);await clickCard('model',train.key);await home();assert.equal(await has(train.key),false);
@@ -109,19 +132,24 @@ const url=process.env.DUANYAN_TEST_URL||'file://'+path.resolve(process.argv[2]||
    for(const t of workbenchData({pid:'p1'}).tasks)if(t.status==='done'&&t.isTask)workbenchOpenTask(t.key);
    WB.progressProject='p1';go('workbench');
   });
-  assert.deepEqual(await p1('.wb-task-section-head small').allTextContents(),['0','0']);
-  assert.equal(await p1('.wb-empty-tasks').count(),2);assert.match(await p1('.wb-empty-tasks').first().innerText(),/暂无需要关注/);
-  assert.equal(await p1('[data-wb-section-page]').count(),0);
-  assert(await p1('[data-wb-list="experiment"]').isVisible());assert(await p1('[data-wb-list=train]').isVisible());
-  await p1('[data-wb-list="experiment"]').click();assert(await page.locator('.lv-exp').count()>0);
+  /* 2026-11-30 改版之后卡上不再有任务分组和它们的空态，
+     卡面换成「这个课题走到哪了」一句话 + 进入课题。
+     这条要守的还是那两件事：没有要关注的了要说清楚；全量列表照样进得去。 */
+  assert.equal(await unreadExp('p1'),0,'说好的没有要关注的了');
+  assert.match(await p1('.rh-badge').first().innerText(),/条全满足|待办|进行中|暂无待处理/,'卡上没说这个课题走到哪了');
+  assert(await p1('.rh-enter').count(),'卡上没有进入课题的入口');
+  await page.evaluate(()=>go('lab'));assert(await page.locator('.lv-exp').count()>0,'实验全量列表进不去了');
  });
  await check('another open tab updates when a result is read',async()=>{
   const tab=await context.newPage();await tab.goto(url+'#workbench');await tab.waitForFunction(()=>RS.seedReady);
   const key=await tab.evaluate(()=>{WB.progressProject='p3';render();return workbenchData({pid:'p3'}).experiments.find(t=>t.status==='done').key});
-  const count=await tab.locator('[data-wb-project-id=p3] [data-task-kind="experiment"] h4 small').innerText();assert(await tab.locator('[data-wb-task-open="'+key+'"]').isVisible());
+  const count=await tab.evaluate(()=>wbAttentionTasks(workbenchData({pid:'p3'}).tasks).length);
+  assert(count>0,'另一个标签页上 p3 本来就没有待关注的，这条验不出东西');
+  assert.equal(await tab.evaluate(k=>wbAttentionTasks(workbenchData({pid:'p3'}).tasks).some(t=>t.key===k),key),true);
   await page.evaluate(key=>workbenchOpenTask(key),key);
-  await tab.waitForFunction(key=>!document.querySelector('[data-wb-task-open="'+key+'"]'),key);
-  assert.equal(await tab.locator('[data-wb-project-id=p3] [data-task-kind="experiment"] h4 small').innerText(),String(+count-1));await tab.close();
+  await tab.waitForFunction(k=>!wbAttentionTasks(workbenchData({pid:'p3'}).tasks).some(t=>t.key===k),key);
+  assert.equal(await tab.evaluate(()=>wbAttentionTasks(workbenchData({pid:'p3'}).tasks).length),count-1,'另一个标签页的未读数没跟着减');
+  await tab.close();
  });
  await check('a stale running tab cannot erase a newer result read in another tab',async()=>{
   const tab=await context.newPage();await tab.goto(url+'#workbench');await tab.waitForFunction(()=>RS.seedReady);

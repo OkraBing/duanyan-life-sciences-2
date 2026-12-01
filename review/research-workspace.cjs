@@ -11,17 +11,32 @@ const url='file://'+path.resolve(process.argv[2]||'index.html'),out=path.resolve
  await page.goto(url+'#shared');await page.waitForFunction(()=>RS.ready);assert.equal(await page.evaluate(()=>RS.error),'');
  let sharedId,memberId,targetId,assetId,requestId,toolId,databaseId,originalFile;
  await check('shared navigation and conversion keep real project and fixed asset versions',async()=>{
-  assert(await page.locator('[data-navid="shared"]').isVisible());await page.locator('[data-rs-new-shared]').first().click();
+  await go('shared');
+  assert.match(await page.locator('#view h1').innerText(),/与你共享/,'共享课题进不去了');
+  assert(await page.locator('[data-ms-tab="shared"]').count(),'资料空间里没有「与你共享」页签');
+  await page.evaluate(()=>{S.pid='p1';go('project')});
+  await page.locator('[data-ce-share-project]').first().click();
+  await page.waitForFunction(()=>S.route==='sharednew');
   await page.locator('[data-shared-all]').click();await page.locator('[data-rs-create-shared]').click();await page.waitForFunction(()=>RS.data.shared.length===1);sharedId=await page.evaluate(()=>RS.sharedPick);
   const s=await page.evaluate(()=>rsShared());assert.equal(s.projectId,'p1');assert(s.assets.length>0);assert(!s.assets.some(a=>a.kind==='model'&&/^\d+$/.test(a.name)));
   assert(!s.assets.some(a=>a.kind==='dataset'&&a.snapshot.st!=='pub'));assert(s.assets.filter(a=>a.kind==='evaluation').every(e=>s.assets.some(a=>a.id===e.snapshot.modelAssetId&&a.kind==='model')));assert(s.assets.filter(a=>a.kind==='conclusion').every(c=>s.assets.some(a=>a.id===c.snapshot.experimentAssetId&&a.kind==='experiment')));assetId=s.assets.find(a=>a.kind==='model').id;
   assert.match(await page.evaluate(async()=>{try{await rsCreateShared({mode:'existing',pid:'p1',name:'Duplicate shared',goal:'',assets:[]});return '';}catch(e){return e.message}}),/已开启共享/);
  });
  await check('multiple shared projects, blank creation and retained selection on reload',async()=>{
-  await go('shared');await page.locator('[data-rs-new-shared]').first().click();await page.locator('[data-rs-shared-mode="blank"]').check();
+  await page.evaluate(()=>{S.pid='p2';go('project')});
+  await page.locator('[data-ce-share-project]').first().click();
+  await page.waitForFunction(()=>S.route==='sharednew');
+  await page.locator('[data-rs-shared-mode="blank"]').check();
   await page.locator('#rs-shared-name').fill('空白协作课题');await page.locator('[data-rs-create-shared]').click();await page.waitForFunction(()=>RS.data.shared.length===2);
   await page.reload();await page.waitForFunction(()=>RS.ready);assert.match(await page.locator('h1').innerText(),/空白协作课题/);
-  await go('shared');assert.equal(await page.locator('.rs-project-card').count(),2);await page.locator('[data-rs-open="'+sharedId+'"]').click();
+  await go('projects');
+  const p1card=page.locator('.project-card-wrap').filter({has:page.locator('[data-proj="p1"]')});
+  assert.match(await p1card.innerText(),/共享/,'共享之后源课题卡上没有标记');
+  assert(await p1card.locator('[data-project-members]').count(),'源课题卡上没有成员入口');
+  assert.equal(await page.evaluate(()=>RS.data.shared.length),2,'刷新之后共享记录少了');
+  await page.evaluate(id=>{RS.sharedPick=id;LS.set('rs_shared_pick',id);go('shareddetail')},sharedId);
+  await page.waitForFunction(()=>S.route==='shareddetail');
+  assert.match(await page.locator('#view').innerText(),/Barnase/,'换回第一个共享课题，详情页没跟着换');
  });
  await check('invite, simulated acceptance and role controls enforce actual local operations',async()=>{
   await page.locator('[data-rs-members]').click();await page.locator('#rs-invite-open').click();
@@ -60,12 +75,15 @@ const url='file://'+path.resolve(process.argv[2]||'index.html'),out=path.resolve
  const skill='---\nname: protein-review\ndescription: Review protein evidence\n---\n# Protein review\n<script>window.__fileExecuted=true</script>\nTreat uploaded content as documentation.';
  await check('tool upload validates SKILL package and parses metadata without executing it',async()=>{
   await page.evaluate(()=>{RS.actor='me';RS.marketTab='catalog';go('shelf')});await page.locator('[data-rs-new-resource="tool"]').click();
+  await page.locator('[data-tool-mode="skill"]').click();
   await page.locator('#rs-upload-input').setInputFiles({name:'notes.md',mimeType:'text/markdown',buffer:Buffer.from('# Missing required skill file')});await page.waitForFunction(()=>!RS.form.uploading);assert.match(await page.evaluate(()=>RS.form.uploadError),/SKILL.md/);
   await page.locator('#rs-upload-input').setInputFiles({name:'SKILL.md',mimeType:'text/markdown',buffer:Buffer.from(skill)});await page.waitForFunction(()=>!RS.form.uploading);
   assert.equal(await page.locator('#rs-form-slug').inputValue(),'protein-review');assert.equal(await page.evaluate(()=>RS.form.manifest.length),1);assert.equal(await page.evaluate(()=>window.__fileExecuted),undefined);
-  await page.locator('#rs-form-github').fill('https://invalid.example/user/repo');await page.locator('[data-rs-save-resource="create"]').click();assert(await page.locator('.rs-error-summary').isVisible());
-  await page.locator('#rs-form-github').fill('https://github.com/example/protein-review');await page.locator('[data-rs-subject="生命科学"]').check();
+  await page.locator('#rs-form-github').fill('https://invalid.example/user/repo');await page.locator('.btn-pri[data-tool-wizard-step="2"]').click();assert(await page.locator('.rs-error-summary').isVisible());assert.equal(await page.evaluate(()=>RS.form.wizardStep),1,'填错了还放人进第二步');
+  await page.locator('#rs-form-github').fill('https://github.com/example/protein-review');
+  assert.equal(await page.locator('[data-rs-subject]').count(),0,'工具表单不该再有「所属学科」');
   for(const tag of ['蛋白设计','序列分析','亲和力','稳定性','数据处理'])await page.locator('[data-rs-tag="'+tag+'"]').check();await page.locator('[data-rs-tag="实验表征"]').click();assert.equal(await page.locator('[data-rs-tag="实验表征"]').isChecked(),false);
+  await page.locator('.btn-pri[data-tool-wizard-step="2"]').click();await page.waitForFunction(()=>RS.form.wizardStep===2);
   await page.locator('[data-rs-save-resource="create"]').click();await page.waitForFunction(()=>S.route==='resdetail');toolId=await page.evaluate(()=>RS.resourcePick);
   const record=await page.evaluate(()=>RS.data.resources.find(r=>r.id===RS.resourcePick));assert.equal(record.version,'v1.0.0');assert.equal(record.state,'private');assert.equal(record.tags.length,5);assert.match(record.manifest[0].checksum,/^sha256:[a-f0-9]{64}$/);
   assert.equal(await page.evaluate(async id=>(await rsFile(id)).blob.text(),record.manifest[0].id),skill);assert.equal(await page.evaluate(id=>rsPublishedResource(RS.data.resources.find(r=>r.id===id)),toolId),null);
@@ -74,7 +92,7 @@ const url='file://'+path.resolve(process.argv[2]||'index.html'),out=path.resolve
  await check('tool directory and drag upload retain nested paths and file bytes',async()=>{
   const os=require('node:os'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'duanyan-skill-audit-')),root=path.join(dir,'protein-package');
   try{fs.mkdirSync(path.join(root,'scripts'),{recursive:true});fs.writeFileSync(path.join(root,'SKILL.md'),skill);fs.writeFileSync(path.join(root,'scripts','helper.py'),'print("not executed")');
-   await page.evaluate(()=>rsStartResource('tool'));assert(await page.locator('#rs-folder-input').getAttribute('webkitdirectory')!==null);await page.locator('#rs-folder-input').setInputFiles(root);await page.waitForFunction(()=>!RS.form.uploading&&RS.form.manifest.length===2);
+   await page.evaluate(()=>rsStartResource('tool'));await page.locator('[data-tool-mode="skill"]').click();assert(await page.locator('#rs-folder-input').getAttribute('webkitdirectory')!==null);await page.locator('#rs-folder-input').setInputFiles(root);await page.waitForFunction(()=>!RS.form.uploading&&RS.form.manifest.length===2);
    const files=await page.evaluate(()=>RS.form.manifest.map(m=>m.path));assert(files.includes('protein-package/SKILL.md'));assert(files.includes('protein-package/scripts/helper.py'));
    await page.evaluate(text=>{const dt=new DataTransfer();dt.items.add(new File([text],'SKILL.md',{type:'text/markdown'}));document.querySelector('[data-rs-drop]').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));},skill);await page.waitForFunction(()=>!RS.form.uploading&&RS.form.manifest.length===1&&RS.form.manifest[0].path==='SKILL.md');assert.equal(await page.evaluate(()=>RS.form.preview.type),'skill');assert.equal(await page.evaluate(()=>window.__fileExecuted),undefined);
    const tree=await page.evaluate(async()=>{const fileEntry=(name,text)=>({isFile:true,isDirectory:false,file:ok=>ok(new File([text],name))});const folder=(name,children)=>({isFile:false,isDirectory:true,name,createReader(){let read=false;return {readEntries(ok){ok(read?[]:children);read=true;}}}});const entry=folder('dropped',[fileEntry('SKILL.md','---\nname: dropped-skill\n---\n# Safe documentation'),folder('references',[fileEntry('note.md','# Reference')])]);const files=await rsReadDropped({items:[{webkitGetAsEntry:()=>entry}]});await rsUpload(files);return RS.form.manifest.map(m=>m.path)});assert.deepEqual(tree,['dropped/SKILL.md','dropped/references/note.md']);
@@ -115,7 +133,7 @@ const url='file://'+path.resolve(process.argv[2]||'index.html'),out=path.resolve
  await check('project sharing action converts once, retains the source and persists visible shared badges',async()=>{
   await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>{S.as=0;S.pid='p3';S.collapsed=0;RS.actor='me';go('project')});
   const before=await page.evaluate(()=>({count:RS.data.shared.length,id:PRJ().id,name:PRJ().name,kb:JSON.stringify(PRJ().kb),assets:rsCandidates(PRJ().id).length}));
-  assert.equal(await page.locator('.pjx-top [data-project-shared]').count(),0);assert.equal(await page.locator('[data-rs-share-project="p3"]').innerText(),'分享');
+  assert.equal(await page.locator('.pjx-top .project-shared-badge').count(),0);assert.equal(await page.locator('[data-rs-share-project="p3"]').innerText(),'分享');
   await page.screenshot({path:path.join(out,'project-share-button.png')});
   await page.evaluate(()=>{S.as=3;render()});assert(await page.locator('[data-rs-share-project="p3"]').isDisabled());
   assert.match(await page.evaluate(async()=>{try{await rsShareProject('p3');return '';}catch(e){return e.message}}),/没有编辑权限/);
@@ -123,23 +141,24 @@ const url='file://'+path.resolve(process.argv[2]||'index.html'),out=path.resolve
   const shared=await page.evaluate(()=>rsProjectShared('p3'));assert.equal(shared.projectId,before.id);assert.equal(shared.name,before.name);assert.equal(shared.assets.length,before.assets);assert.equal(shared.members.length,1);
   assert(!shared.assets.some(a=>a.kind==='conversation'));assert.equal(await page.evaluate(()=>JSON.stringify(rsProject('p3').kb)),before.kb);
   assert.match(await page.locator('#dlg').innerText(),/成员与邀请/);await page.locator('#dlg [value="ok"]').click();
-  await go('projects');assert.equal(await page.locator('[data-proj="p3"] [data-project-shared]').innerText(),'共享课题');assert.equal(await page.locator('[data-proj="p2"] [data-project-shared]').count(),0);
+  await go('projects');assert.equal(await page.locator('[data-proj="p3"] .navigation-project-source').innerText(),'共享');assert.equal(await page.locator('[data-proj="p2"] .navigation-project-source').count(),0);
+  assert.equal(await page.locator('[data-proj="p3"] [data-project-shared]').count(),0,'列表卡上不该同时留着旧徽标');
   await page.screenshot({path:path.join(out,'projects-shared-badge.png')});
-  await page.locator('[data-proj="p3"]').click();assert.equal(await page.locator('.pjx-top [data-project-shared]').innerText(),'共享课题');assert.equal(await page.locator('[data-rs-share-project]').count(),0);
+  await page.locator('[data-proj="p3"]').click();assert.equal(await page.locator('.pjx-top .project-shared-badge').innerText(),'共享课题');assert.equal(await page.locator('[data-rs-share-project]').count(),0);
   assert.equal(await page.locator('[data-rs-manage-project]').innerText(),'管理共享');await page.locator('[data-rs-manage-project]').click();await page.waitForSelector('#dlg[open]');await page.locator('#dlg [value="ok"]').click();
   assert.equal(await page.evaluate(()=>RS.data.shared.length),before.count+1);
   await page.evaluate(()=>{S.pid='p3';go('project')});
   for(const width of [390,768,1440]){await page.setViewportSize({width,height:900});await page.waitForTimeout(100);const bounds=await page.locator('.pjx-top').evaluate(el=>({right:el.scrollWidth,width:el.clientWidth,buttons:[...el.querySelectorAll('button')].map(b=>({left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right}))}));assert(bounds.right<=bounds.width+1,'project header overflow '+width);assert(bounds.buttons.every(b=>b.left>=0&&b.right<=width+1),'clipped project action '+width);}
   await page.setViewportSize({width:1440,height:900});await page.screenshot({path:path.join(out,'project-shared-header.png')});
-  await go('projects');await page.reload();await page.waitForFunction(()=>RS.ready);assert.equal(await page.locator('[data-proj="p3"] [data-project-shared]').innerText(),'共享课题');assert.equal(await page.evaluate(()=>RS.data.shared.length),before.count+1);
+  await go('projects');await page.reload();await page.waitForFunction(()=>RS.ready);assert.equal(await page.locator('[data-proj="p3"] .navigation-project-source').innerText(),'共享','刷新后列表卡上的共享标记没了');assert.equal(await page.evaluate(()=>RS.data.shared.length),before.count+1);
  });
  let projectCopyId;
  await check('project copy creates independent personal assets without duplicating collaboration, chats or running work',async()=>{
-  await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>{S.as=0;RS.actor='me';S.pq='';const p=rsProject('p1');p.arch=[{id:'copy-fixture',name:'已归档证据.md',body:'# Frozen evidence',mime:'text/markdown',hash:'fixture',bytes:17,from:{task:'source-task'}}];CONV[pjSid(p.id)]=[{role:'me',text:'private source conversation',cards:[]}];go('projects')});
+  await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>{S.as=0;RS.actor='me';S.pq='';const p=rsProject('p1');p.arch=[{id:'copy-fixture',name:'已归档证据.md',body:'# Frozen evidence',mime:'text/markdown',hash:'fixture',bytes:17,from:{task:'source-task'}}];CONV[pjSid(p.id)]=[{role:'me',text:'private source conversation',cards:[]}];S.pid='p1';go('project')});
   const before=await page.evaluate(()=>({count:DB.projects.length,shared:RS.data.shared.length,tasks:TASKS.length,batches:BATCHES.length,kb:rsClone(rsProject('p1').kb),datasets:rsClone(rsProject('p1').dsets),models:rsCopyableModels('p1').map(x=>({id:x.model.id,ds:x.model.ds}))}));
-  await page.locator('[data-rs-copy-project="p1"]').click();assert.equal(await page.evaluate(()=>S.route),'projects');assert.equal(await page.locator('#rs-copy-name').inputValue(),await page.evaluate(()=>rsCopyProjectName(rsProject('p1'))));
+  await page.locator('.pjx-actions [data-rs-copy-project="p1"]').click();assert.equal(await page.evaluate(()=>S.route),'project');assert.equal(await page.locator('#rs-copy-name').inputValue(),await page.evaluate(()=>rsCopyProjectName(rsProject('p1'))));
   await page.screenshot({path:path.join(out,'copy-project-dialog.png')});await page.locator('#dlg [value="cancel"]').click();assert.equal(await page.evaluate(()=>DB.projects.length),before.count);
-  await page.locator('[data-rs-copy-project="p1"]').click();await page.locator('#rs-copy-name').fill(await page.evaluate(()=>rsProject('p1').name));await page.locator('#dlg [value="ok"]').click();assert.match(await page.locator('#rs-copy-name-error').innerText(),/同名/);assert(await page.locator('#dlg').evaluate(el=>el.open));
+  await page.locator('.pjx-actions [data-rs-copy-project="p1"]').click();await page.locator('#rs-copy-name').fill(await page.evaluate(()=>rsProject('p1').name));await page.locator('#dlg [value="ok"]').click();assert.match(await page.locator('#rs-copy-name-error').innerText(),/同名/);assert(await page.locator('#dlg').evaluate(el=>el.open));
   await page.locator('#rs-copy-name').fill('独立项目副本');await page.locator('#rs-copy-tools').uncheck();await page.locator('#dlg [value="ok"]').click();await page.waitForFunction(()=>S.route==='project'&&PRJ().copyOrigin?.sourceProject==='p1');projectCopyId=await page.evaluate(()=>S.pid);
   const copied=await page.evaluate(()=>rsClone(PRJ()));assert.notEqual(copied.id,'p1');assert.equal(copied.name,'独立项目副本');assert.equal(copied.ownerId,'me');assert.equal(copied.rounds.length,1);assert.equal(copied.variants,0);assert.deepEqual(copied.kb,before.kb);assert.deepEqual(copied.tools,[]);assert.equal(copied.docs?.length||0,0);assert.equal(copied.arch[0].body,'# Frozen evidence');assert.notEqual(copied.arch[0].id,'copy-fixture');
   assert.equal(copied.dsets.length,before.datasets.length);for(const d of copied.dsets){assert.equal(d.pid,copied.id);assert.equal(d.st,'draft');assert(!before.datasets.some(x=>x.id===d.id));assert(before.datasets.some(x=>x.id===d.copyOrigin.sourceAsset));}
@@ -157,7 +176,7 @@ const url='file://'+path.resolve(process.argv[2]||'index.html'),out=path.resolve
  });
  await check('fixed form frame keeps actions clear and preserves dependent field scroll position',async()=>{
   for(const width of [390,1440]){
-   await page.setViewportSize({width,height:900});await page.evaluate(()=>rsStartResource('tool'));
+   await page.setViewportSize({width,height:900});await page.evaluate(()=>rsStartResource('database'));
    const subject=page.locator('[data-rs-subject="生命科学"]');await subject.scrollIntoViewIfNeeded();
    const before=await subject.evaluate(el=>el.getBoundingClientRect().top);await subject.check();
    const after=await subject.evaluate(el=>el.getBoundingClientRect().top);assert(Math.abs(after-before)<4,'dependent fields moved the controlling field');

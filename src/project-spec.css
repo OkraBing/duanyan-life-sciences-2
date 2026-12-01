@@ -277,7 +277,7 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
    做准备好了的和没准备好的区别：准备好的是实色描边，没准备好的后面挂一句
    「能力待补」——用字说，不用颜色说，免得有人把它读成报错。 */
 .mdchip{display:inline-flex;align-items:center;gap:6px;font-size:.6875rem;
-  padding:2px 8px;border-radius:var(--r1);background:var(--surface-2);
+  padding:2px 8px;border-radius:999px;background:var(--surface-2);
   border:1px solid var(--line-2);color:var(--ink-3);white-space:nowrap}
 .mdchip.is-ready{color:var(--ink-2);border-color:var(--line)}
 .mdchip em{font-style:normal;font-size:.6875rem;color:var(--ink-4);

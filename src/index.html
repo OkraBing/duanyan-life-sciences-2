@@ -2715,8 +2715,9 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 .lv-exp[role="button"]:hover{border-color:var(--ink-4)}
 .lv-exp.is-exception[role="button"]:hover{border-color:var(--ink-4)}
 .rs-form-layout.rs-form-layout-single{grid-template-columns:minmax(0,1fr)}
-.pjx-share[data-rs-manage-project]{background:var(--dry-soft);border-color:var(--dry-dim);color:var(--dry-ink)}
-.pjx-share[data-rs-manage-project]:hover:not(:disabled){background:color-mix(in srgb,var(--dry-soft) 78%,var(--dry) 22%);border-color:var(--dry)}
+/* 管理共享原先自带一层墨蓝底。它没露面的时候没人看得出来，接回来之后
+   课题详情页上就出现了两种次按钮。次按钮全站只有一个样子，
+   「已经共享了」由按钮文字（管理共享 / 分享）和标题旁的徽标说，不靠底色。 */
 
 .rs-project-card[role="button"]{cursor:pointer;transition:border-color .15s,background-color .15s}
 .rs-project-card[role="button"]:hover{border-color:var(--dry-dim);background:var(--surface-2)}
@@ -10091,7 +10092,10 @@ V.project=()=>{
         >${esc(goalText(p))}</span>
     </div>
     <div class="pjx-actions">
-    ${rsProjectShared(p.id)?'':rsProjectShareAction(p)}
+    ${rsProjectCopyAction(p)}
+    <!-- 共享之后这里是「管理共享」：它是共享课题工作区（资产／申请／版本）唯一的入口。
+         标题旁的「共享课题」徽标打开的是协作者名单，不是工作区。 -->
+    ${rsProjectShareAction(p)}
     ${outBar(1)}
     <button class="btn btn-pri pjx-new" type="button" data-act="pjnew"
       title="科研对话">
@@ -19719,6 +19723,11 @@ document.querySelectorAll('#side [data-go]').forEach(b=>b.onclick=()=>go(b.datas
    所以三个项目的数字各不相同，差的项目就是差。 */
 (function seedModels(){
   const was=S.pid;
+  /* 上次存下来的时间。少了这一句，下面那条「复用首次时间」的规则就只写在注释里：
+     seed_model_times_v1 一直在写，从来没有人读。后果是开页重算一遍，
+     同一个模型的 at 跟着当下这一刻走，而已读回执的版本号是 at 等字段的指纹
+     （workbench-attention.js:26）——于是看过的结果过一分钟再打开又变回未读。 */
+  const savedTimes=LS.get('seed_model_times_v1',{})||{};
   const nextTimes={};/* 结果指纹仍然存一份，便于下次判断这次重建和上次是不是同一个结果 */
   DB.projects.forEach((p,pi)=>{
     S.pid=p.id;
@@ -19740,8 +19749,13 @@ document.querySelectorAll('#side [data-go]').forEach(b=>b.onclick=()=>go(b.datas
       const timeKey=p.id+':'+tgt+':'+seed;
       const version=fp32(JSON.stringify({ds:d?{id:d.id,fp:d.fp}:null,result:r}));
       /* 时间按「离现在多久」算，不取当下这一分钟：九个模型写着同一时刻一眼就是假的，
-         和数据集、实验的先后关系也对不上。savedTimes 仍然留着，用来看结果变没变。 */
-      const at=seedStamp(seedBase(pi)-3240-i*60);
+         和数据集、实验的先后关系也对不上。
+         但同样的输入算出同样的结果时，要沿用第一次记下的那个时间——
+         重建不是一次新训练。结果真变了，指纹就对不上，这时才给新时间，
+         那条结果也就该重新冒出来等人看。 */
+      const prev=savedTimes[timeKey];
+      const at=(prev&&prev.version===version&&typeof prev.at==='string')
+        ? prev.at : seedStamp(seedBase(pi)-3240-i*60);
       nextTimes[timeKey]={version,at};
       addModel(p.id,Object.assign({at,target:tgt,ds:(d?d.id:null),
         /* 种子和数据来源要跟着模型走。少了它们，这个模型就复现不了，

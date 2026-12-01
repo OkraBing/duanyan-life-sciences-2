@@ -40,7 +40,10 @@ async function run(){
   await scenario('invalid saved read metadata recovers without hiding actual unread tasks',async({open})=>{
    const p=await open('current');await p.evaluate(()=>{LS.set('wb_result_reads_v1','invalid');localStorage.removeItem('dy_wb_result_reads_v2');go('workbench')});
    assert(await p.evaluate(()=>wbAttentionTasks(workbenchData().tasks).some(t=>t.status==='done')));
-   assert.equal(await p.locator('.wb-panel').count(),3);assert.deepEqual(errors,[]);
+   for(const sel of ['.rh-activities-wrap','.rh-projects','.rh-discoveries-wrap'])
+    assert.equal(await p.locator(sel).count(),1,'已读记录坏掉之后工作台少画了 '+sel);
+   assert(await p.locator('.rh-project').count()>0,'工作台一张课题卡都没画出来');
+   assert.deepEqual(errors,[]);
   });
   await scenario('reconstructed bootstrap results retain their identity across minutes days and tabs',async({open})=>{
    const p=await open('current','2026-11-21T10:00:00+08:00');
