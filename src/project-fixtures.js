@@ -9,6 +9,12 @@ function seedStamp(minutesAgo){
 /* 每个课题错开 2 小时，课题之间不会撞在同一分钟上 */
 function seedBase(index){return 4320+index*120;}
 const PROJECT_FIXTURE_SCHEMA=1;
+/* 哪些课题能铺这套示例数据：只有蛋白质设计方向。
+   课题没写 mode 的按蛋白算（现存课题都是），所以老数据的行为一点不变。 */
+function fixtureSeedable(p){
+ const k=(p&&p.mode)||'protein';
+ return k==='protein';
+}
 function fixtureProfile(p){
  const enzyme=(p.fields||[]).includes('kcat')||/核酸酶/.test(p.name);
  const affinity=!enzyme&&(p.fields||[]).length===1&&(p.fields||[]).includes('kd');
@@ -83,7 +89,13 @@ async function seedProjectFixtures(){
  if(LS.get('examples_disabled',false))return;
  if(RS.data.projectFixtures?.schema===PROJECT_FIXTURE_SCHEMA){restoreProjectFixtures(RS.data.projectFixtures);await upgradeProjectExceptionExamples();return;}
  const fixtures={schema:PROJECT_FIXTURE_SCHEMA,projects:[],at:nowStamp()};
- DB.projects.filter(p=>(p.ownerId||'me')==='me').forEach((p,index)=>{
+ /* 只给蛋白这条线铺示例数据。
+    这一整套 fixture 是蛋白的：数据集的列是 variant/sequence/dTm_℃/kd_pM，
+    候选是从 p1/p2/p3 抄过来的 24 条变体，实验走的是蛋白实验平台，
+    打分器的 target 是 dTm_℃。把它铺到暗病毒或睡眠那条线上，
+    屏幕上就会出现 24 条挂着 vOTU 名头的 barnase 变体，和一串它们根本没有的 ΔTm。
+    那四个方向在这个产品里确实还没有数据，就让界面照实说没有。 */
+ DB.projects.filter(p=>(p.ownerId||'me')==='me'&&fixtureSeedable(p)).forEach((p,index)=>{
   const profile=fixtureProfile(p),referenceSequence=PRJ_WT[p.id]||PRJ_WT[profile.parent]||PRJ_WT.p1;PRJ_WT[p.id]=referenceSequence;
   const dataset=fixtureDataset(p,index,profile),models=fixtureTraining(p,index,dataset,profile);
   const candidates=CANDS(p.id).length?[]:CANDS(profile.parent).slice(0,24).map((c,i)=>{const row=dataset.rows[i],pos=[...referenceSequence].findIndex((aa,j)=>aa!==row.sequence[j]),m={dTm:+row['dTm_℃']};if(profile.label==='kcat'){m.kcat=+row['kcat_s⁻¹'];m.km=+row['km_μM'];}else m.kd=+row.kd_pM;return Object.assign(rsClone(c),{id:row.variant,pid:p.id,seq:row.sequence,mut:referenceSequence[pos]+(pos+1)+row.sequence[pos],newPos:pos+1,newFrom:referenceSequence[pos],newTo:row.sequence[pos],iptm:+row.iptm,rmsd:+row.rmsd,m,batch:null,firstRound:p.rounds.slice(-1)[0]?.i||1});});

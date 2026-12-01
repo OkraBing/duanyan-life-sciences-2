@@ -5483,6 +5483,52 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
   #view .rcn-go{min-height:2.5rem;padding-block:0}
 }
 
+/* ── 研究方向（2026-12-01，期四）──────────────────────────────
+   方向只是一个归属标签，不是状态，所以不染状态色、不加色条。
+   做准备好了的和没准备好的区别：准备好的是实色描边，没准备好的后面挂一句
+   「能力待补」——用字说，不用颜色说，免得有人把它读成报错。 */
+.mdchip{display:inline-flex;align-items:center;gap:6px;font-size:.6875rem;
+  padding:2px 8px;border-radius:var(--r1);background:var(--surface-2);
+  border:1px solid var(--line-2);color:var(--ink-3);white-space:nowrap}
+.mdchip.is-ready{color:var(--ink-2);border-color:var(--line)}
+.mdchip em{font-style:normal;font-size:.6875rem;color:var(--ink-4);
+  padding-left:6px;border-left:1px solid var(--line)}
+/* 页头：方向摆在规格书上面一行，不和那几条规格挤在一排 */
+.pjsp>.mdchip{align-self:flex-start;margin-bottom:6px}
+
+/* 这个方向还缺什么。它不是报错，是现状，所以用正文色不用红色。 */
+.mdmiss{margin:var(--s2) 0 0;padding:0 0 0 var(--s4);list-style:none}
+.mdmiss li{position:relative;font-size:.75rem;line-height:1.6;color:var(--ink-3);
+  padding:3px 0}
+.mdmiss li::before{content:"";position:absolute;left:calc(-1 * var(--s3));top:.75em;
+  width:5px;height:1px;background:var(--line);}
+
+/* ── 新建课题里选方向 ─────────────────────────────────────────
+   五个方向各差得很远，一行一个，每行三句：名字、它在做什么、候选与验证通道。
+   下拉框塞不下这三句，而少了这三句没人选得对。 */
+.mdpick{display:flex;flex-direction:column;gap:6px}
+.mdpick-i{display:block;cursor:pointer}
+.mdpick-i input{position:absolute;opacity:0;width:0;height:0}
+.mdpick-b{display:flex;flex-direction:column;gap:2px;
+  padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--surface)}
+.mdpick-i:hover .mdpick-b{border-color:var(--ink-4)}
+.mdpick-i input:checked + .mdpick-b{border-color:var(--dry);box-shadow:inset 0 0 0 1px var(--dry)}
+.mdpick-i input:focus-visible + .mdpick-b{outline:2px solid var(--focus);outline-offset:2px}
+.mdpick-n{font-size:.8125rem;font-weight:600;color:var(--ink)}
+.mdpick-n em{font-style:normal;font-weight:400;font-size:.6875rem;color:var(--ink-4);
+  margin-left:8px}
+.mdpick-s{font-size:.75rem;color:var(--ink-3);line-height:1.55}
+.mdpick-m{font-size:.6875rem;color:var(--ink-4);font-variant-numeric:tabular-nums}
+/* 能力待补的那几个不置灰——它们是可以选的，只是后面的路要自己铺 */
+.mdpick-i.is-soft .mdpick-b{background:var(--paper)}
+
+/* 送验证通道的说明。没接进来的那几条不用红色——它不是故障，是还没做。 */
+.mdvf{margin:0 0 var(--s3);font-size:.75rem;line-height:1.65;color:var(--ink-3)}
+.mdvf em{display:block;font-style:normal;margin-top:4px;color:var(--ink-4)}
+.mdvf.is-soft{padding:var(--s3);background:var(--surface-2);
+  border-radius:var(--r1);border:1px solid var(--line-2)}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -5572,7 +5618,7 @@ function agoClock(minutesAgo){const t=agoStamp(minutesAgo);return /^(今天|昨�
 const DB={
   dls:[],                       // 本会话下载过的文件，由 dl() 统一记
   projects:[
-    {id:'p1',dom:'protein',name:'Barnase–Barstar 结合界面',target:'Barstar',fields:['dTm','kd'],
+    {id:'p1',mode:'protein',dom:'protein',name:'Barnase–Barstar 结合界面',target:'Barstar',fields:['dTm','kd'],
      msa:{mode:'batch',queued:2,done:34,eta:'约 40 分钟'},   // 只有 p1 这一轮在跑 MSA
 
      /* 结构化目标：主目标 + 约束。项目页显示的目标文字由它推导，不再手写。 */
@@ -5608,7 +5654,7 @@ const DB={
          它还没有批次，所以上下文只有计划、状态由 deriveRound 推成 active。 */
       {i:5,state:'active',v:0,r:0,mb:'v3',ma:'v3',note:'多路径生成，等待取舍与送检',
        ctrl:8,failed:0,plan:{host:'大肠杆菌 E. coli',assay:['SPR','DSF'],reps:'n = 3',buffer:'PBS pH 7.4',temp:'25℃'}}]},
-    {id:'p2',dom:'protein',name:'Barstar 亲和力改造',target:'Barnase',fields:['kd'],
+    {id:'p2',mode:'protein',dom:'protein',name:'Barstar 亲和力改造',target:'Barnase',fields:['kd'],
      /* 这个体系的野生型 KD 在 0.01 pM 量级，立项指标写成 10 pM 的话实测候选几乎全部达标，
         指标就不筛任何东西了。按实测分布（0.1–330 pM）定到 0.5 pM。 */
      tcp:{primary:{k:'kd',cmp:'<=',v:0.5},
@@ -5625,7 +5671,7 @@ const DB={
        ctrl:4,failed:2,plan:{host:'大肠杆菌 E. coli',assay:['BLI'],reps:'n = 2',buffer:'PBS pH 7.4',temp:'25℃'}},
       {i:2,state:'assay',v:48,r:0,mb:'v1',ma:'v1',note:'等待测定结果',
        ctrl:4,failed:0,plan:{host:'大肠杆菌 E. coli',assay:['SPR'],reps:'n = 3',buffer:'HBS-EP+',temp:'25℃'}}]},
-    {id:'p3',dom:'protein',name:'葡萄球菌核酸酶',target:'SNase',fields:['kcat','km'],
+    {id:'p3',mode:'protein',dom:'protein',name:'葡萄球菌核酸酶',target:'SNase',fields:['kcat','km'],
      /* 酶活项目：主目标是催化效率，不是 Tm。字段登记表落地之后，
         这里终于能写真实的字段，而不是拿 ΔTm 占位。 */
      tcp:{primary:{k:'kcat',cmp:'>=',v:6},
@@ -5638,7 +5684,67 @@ const DB={
      arch:[],
      state:'closed',model:'v6',variants:576,returned:561,ink:3100,owner:'我',updated:'10-28',
      rounds:[{i:6,state:'done',v:96,r:94,mb:'v5',ma:'v6',note:'达到立项指标，项目收敛',
-       ctrl:8,failed:2,plan:{host:'大肠杆菌 E. coli',assay:['酶活测定'],reps:'n = 3',buffer:'Tris pH 8.0',temp:'37℃'}}]}
+       ctrl:8,failed:2,plan:{host:'大肠杆菌 E. coli',assay:['酶活测定'],reps:'n = 3',buffer:'Tris pH 8.0',temp:'37℃'}}]},
+    /* ── 另外四个方向各一个课题（2026-12-01）────────────────────────
+       这四条线在本产品里**没有候选数据**，候选 seed 只覆盖 p1–p3。
+       所以它们的规格书每一条都会显示「还没有数据」，命中率算不出来。
+       这是实话：模式这一层已经在了（规格书模板、候选类型、验证通道、对照来源
+       都按方向变），能力还没有（工具页签上写着缺哪几类）。
+       不给它们编测定值——编出来的 Ct 值和一致率会被当成真数据读。 */
+    {id:'p4',mode:'darkvirome',dom:'nucleic',name:'水稻根际宏转录组暗病毒',target:'RdRp',
+     fields:['ct','novel','rdrp'],
+     /* 对照是这条线的主角：召回率要超过最强基线。59.4% 来自需求方给的 NexoMiner 材料，
+        出处写在 src 里，界面上要露出来。 */
+     tcp:{baseline:{kind:'fixed',n:'最强基线召回率',v:0.594,src:'NexoMiner 材料'},
+       primary:{k:'ct',cmp:'<=',v:32},
+       constraints:[{k:'novel',cmp:'>=',v:0.50,n:'种级以上新颖'},
+                    {k:'rdrp',cmp:'>=',v:0.70,n:'RdRp 比对站得住'}]},
+     desc:'从水稻根际宏转录组里挖 RNA 病毒。严格 motif 规则会漏掉发散的 RdRp，'
+         +'所以要靠结构比对补回来。「新」必须分层说：种级新不等于科级新。',
+     kb:[],tools:[],arch:[],
+     state:'active',model:'—',variants:0,returned:0,ink:0,owner:'许研究员',updated:'刚刚',
+     rounds:[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还在立题：先定「新」的标准和要超过谁',
+       ctrl:0,failed:0,plan:{host:'',assay:[],reps:'n = 3',buffer:'',temp:''}}]},
+    {id:'p5',mode:'vcell',dom:'nucleic',name:'K562 基因扰动响应预测',target:'K562',
+     fields:['pear','deovl','unc'],
+     /* 这条线的产品价值几乎全在「和基线并排」上：文献里简单平均基线能打赢基础模型。
+        所以基线必须先在产品里跑出来，没跑出来就照实说，不填一个数。 */
+     tcp:{baseline:{kind:'fixed',n:'mean / linear baseline',need:'要先在本产品里跑出基线'},
+       primary:{k:'pear',cmp:'>=',v:0.60},
+       constraints:[{k:'deovl',cmp:'>=',v:0.40,n:'差异基因重叠达标'},
+                    {k:'unc',cmp:'<=',v:0.30,n:'不确定度可接受'}]},
+     desc:'预测未见过的单基因扰动在 K562 上的表达响应。留出集按扰动划、不按细胞划，'
+         +'否则同一个扰动的细胞会同时落在训练和留出两边。',
+     kb:[],tools:[],arch:[],
+     state:'active',model:'—',variants:0,returned:0,ink:0,owner:'我',updated:'刚刚',
+     rounds:[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还在取数：先锁细胞系与批次，再划留出',
+       ctrl:0,failed:0,plan:{host:'',assay:[],reps:'n = 3',buffer:'',temp:''}}]},
+    {id:'p6',mode:'resist',dom:'nucleic',name:'油菜抗根肿病 NLR 簇',target:'Plasmodiophora brassicae',
+     fields:['hr','expr','nbl'],
+     tcp:{baseline:{kind:'fixed',n:'现有注释数',need:'要录注释版本与条数'},
+       primary:{k:'hr',cmp:'>=',v:2},
+       constraints:[{k:'expr',cmp:'>=',v:0.50,n:'表达对照过关'},
+                    {k:'nbl',cmp:'>=',v:0.80,n:'NB-LRR 结构域完整'}]},
+     desc:'从种质里找能识别根肿病效应子的 NLR。没出 HR 的那些要靠表达对照区分：'
+         +'是真不识别，还是根本没表达。低背景宿主要先筛一个不自发响应的。',
+     kb:[],tools:[],arch:[],
+     state:'active',model:'—',variants:0,returned:0,ink:0,owner:'李研究员',updated:'刚刚',
+     rounds:[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还在立题：要比现有注释多找到多少',
+       ctrl:0,failed:0,plan:{host:'',assay:[],reps:'n = 3',buffer:'',temp:''}}]},
+    {id:'p7',mode:'sleep',dom:'nucleic',name:'多中心 PSG 五分期一致性',target:'五分期',
+     fields:['agree','kappa','mconf'],
+     /* 82.6% / κ 0.76 来自 AASM 评分者间信度项目。
+        这条线的「达标」就是达到人的水平，所以对照不是可选项。 */
+     tcp:{baseline:{kind:'fixed',n:'人类评分者间一致率',v:0.826,src:'AASM 评分者间信度项目'},
+       primary:{k:'agree',cmp:'>=',v:0.826},
+       constraints:[{k:'kappa',cmp:'>=',v:0.76,n:'κ 达到评分者间水平'},
+                    {k:'mconf',cmp:'>=',v:0.60,n:'模型置信度够挑复核段'}]},
+     desc:'多中心 PSG 的逐 epoch 五分期。总一致率会骗人——必须分阶段报，'
+         +'N1 和 N3 的一致率本来就比 REM、N2 低一大截。跨设备的标注不可直接比。',
+     kb:[],tools:[],arch:[],
+     state:'active',model:'—',variants:0,returned:0,ink:0,owner:'我',updated:'刚刚',
+     rounds:[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还在取数：多中心队列与设备型号先登记',
+       ctrl:0,failed:0,plan:{host:'',assay:[],reps:'n = 3',buffer:'',temp:''}}]}
   ],
   cands:[],
   acts:[
@@ -6404,6 +6510,200 @@ function routeMatrix(pid){
 
    现在只有蛋白这一包是全的。其余两包只登记了形状、没有内容——
    界面上如实写明缺什么，不假装每个领域都一样成熟。 */
+/* 研究方向与候选类型。放在这儿而不是文件末尾：
+   seedDsets() 在加载时就会调 artVariantsCsv → candKind 去拼导出表的列名，
+   注册表要是排在它后面，const 的 TDZ 会在启动时直接抛。 */
+/* 研究方向（模式）与候选类型。2026-12-01 ── 期三 + 期四
+
+   为什么要这一层：五个方向（抗病基因簇 / 暗病毒 / 虚拟细胞 / 蛋白质设计 / 睡眠状态）
+   的流程是同构的——立题、取数、生成候选、排序挑选、送验证、回传对账、成稿——
+   但变的有四件事：规格书模板、候选类型、验证通道、对照来源。
+   所以模式不是五套产品，是这四件事的一张表。
+
+   模式挂在课题上，不挂全局：一个人同时跟两个方向的课题是常态，
+   全局开关会让他每切一次课题就要再切一次模式。
+   侧栏也不按模式改——流程相同，换导航只会让人重新找路。
+
+   三条红线：
+   1. 这个产品还没有的能力，写明没有（miss），不编一个工具名填上去。
+   2. 对照值都带出处。没出处的数不写进对照。
+   3. 别的方向没有候选数据，就让界面照实说「还没有数据」，不拿蛋白那条线的数去顶。 */
+
+/* ── 候选类型（期三）────────────────────────────────────────────
+   候选过去写死成「分子变体」：ID 是 V-001，认它靠 mut/muts，详情页画的是突变。
+   但暗病毒那条线的候选是 vOTU，虚拟细胞是扰动条件，睡眠是一段记录——
+   它们都不是分子。这张表定三件事：叫什么、ID 怎么编、除了 ID 还靠什么认出它。 */
+const CANDKIND={
+ variant:{n:'变体',    unit:'条', pre:'V',    mk:'突变',
+   /* 谱系会把突变集合并成 muts，单点的时候 mut 和 muts 一样 */
+   of:c=>((c.muts&&c.muts.length?c.muts.join('/'):c.mut)||'—')},
+ cluster:{n:'基因簇',   unit:'个', pre:'BGC', mk:'座位',     of:c=>c.locus||'—'},
+ votu:   {n:'vOTU',    unit:'个', pre:'vOTU', mk:'分类归属', of:c=>c.taxon||'—'},
+ perturb:{n:'扰动条件', unit:'个', pre:'PTB', mk:'扰动',     of:c=>c.pert||'—'},
+ segment:{n:'记录段',  unit:'段', pre:'SEG', mk:'受试者-夜', of:c=>c.subj||'—'}
+};
+
+/* ── 五个方向（期四）────────────────────────────────────────────
+   fields   规格书模板用哪些字段（都在 FIELD 里登记过，带单位和方向）
+   bl       对照来源：这个方向的「达标」跟谁比，以及那个数的出处
+   verify   送验证连到哪
+   tools    这个方向用得上的工具名；null = 全站工具都算（只有蛋白是 null）
+   miss     这个产品为这个方向还缺的能力。它会直接摆在工具页签上。 */
+const MODES=[
+ {k:'protein',n:'蛋白质设计',cand:'variant',ready:1,
+  what:'在已知骨架上改残基，或从头设计结合蛋白',
+  fields:['dTm','kd','dev','cys'],
+  bl:'跟上一轮比，或跟一个录入的绝对阈值比',
+  verify:{n:'湿实验送检',act:'送测',to:'lab',how:'生成委托单 → 服务商合成与表征 → 回传测定值'},
+  tools:null, src:null, miss:[]},
+
+ {k:'darkvirome',n:'暗病毒',cand:'votu',ready:0,
+  what:'从宏转录组里挖新病毒，并说清楚新到什么程度',
+  fields:['ct','novel','rdrp'],
+  bl:'跟最强基线的召回率比（NexoMiner 材料：59.4%）',
+  verify:{n:'RT-PCR / qPCR 确认',act:'送 RT-PCR 确认',to:null,
+    how:'挑代表性基因组设计引物 → RT-PCR / qPCR → 回传 Ct 值；阴性的要复核改判'},
+  tools:['文献检索','案例库','证据链检索'],
+  /* 注册表里按模态对得上的数据源。暗病毒要的是宏转录组文库，
+     注册表里一个都没有——写空数组，不拿一个蛋白库来凑。 */
+  src:[],
+  miss:['宏转录组组装与分箱','RdRp 识别（序列筛 + 结构比对补发散序列）',
+        '90% aa identity 聚类定种级，以及按 ICTV 参考比新颖度',
+        '几万条量级的候选列表（现在的列表是按几十条设计的）']},
+
+ {k:'vcell',n:'虚拟细胞',cand:'perturb',ready:0,
+  what:'预测某个扰动下细胞会怎么变，并证明模型比简单基线强',
+  fields:['pear','deovl','unc'],
+  bl:'跟 mean / linear baseline 比（文献里简单基线常能打赢基础模型）',
+  verify:{n:'扰动实验',act:'送扰动实验',to:null,
+    how:'挑一批扰动做 Perturb-seq → 实测表达谱 → 和预测、和基线三方并排'},
+  tools:['文献检索','案例库','证据链检索'],
+  src:['CZ-CELLXGENE'],   // 模态「细胞 · 基因」，正是这个方向要的图谱
+  miss:['单细胞图谱取数与细胞系／批次锁定','按扰动划留出集（按细胞划会泄漏）',
+        'mean / linear 基线本身要能在产品里跑出来，否则没有可比的对照',
+        '「共享响应」与「扰动特异响应」的分层']},
+
+ {k:'resist',n:'抗病基因簇',cand:'cluster',ready:0,
+  what:'从种质里找出能识别某个效应子的抗病基因，最后要能转进作物',
+  fields:['hr','expr','nbl'],
+  bl:'跟现有注释比：要多找到多少（油菜 RenSeq 把 345 推到 715）',
+  verify:{n:'瞬时共表达看 HR',act:'送共表达看 HR',to:null,
+    how:'克隆候选 → 在低背景宿主里与效应子共表达 → 记 HR 分级；同时读表达对照'},
+  tools:['文献检索','案例库','证据链检索'],
+  src:['MAIZE-AMES'],     // 模态「基因」，作物多样性面板，和这个方向同类
+  miss:['基因组区间与共线性分析','NLR 位点预测，以及预测结果的人工策展',
+        '群体关联（GWAS / 连锁）','表型记载与分级的回传格式',
+        '异常桶要换一套：这个方向最常见的异常是转化效率不够，不是测定不合格']},
+
+ {k:'sleep',n:'睡眠状态',cand:'segment',ready:0,
+  what:'自动分期或事件检测，并证明达到人类水平',
+  fields:['agree','kappa','mconf'],
+  bl:'跟人类评分者间一致性比（AASM 评分者间信度：一致率 82.6%、κ 0.76）',
+  verify:{n:'多名评分者独立评分',act:'送人工评分',to:null,
+    how:'挑分歧最大的段落 → 多名评分者各自评 → 回传分阶段一致率与 κ'},
+  tools:['文献检索','案例库','证据链检索'],
+  src:[],                 // 生理信号的库注册表里一个都没有
+  miss:['多中心 PSG 与可穿戴取数，以及跨设备不可比的标注',
+        '逐 epoch 分期与五分期混淆矩阵',
+        '人工评分队列（现在的「送验证」只连得上湿实验服务商）',
+        '分阶段报：总一致率会掩盖 N1 63.0% 和 N3 67.4%']}
+];
+
+const MODE_DEF=MODES[0];
+function modeByKey(k){return MODES.find(m=>m.k===k)||MODE_DEF}
+/* 课题没写 mode 的，按蛋白算：现存的三个课题都是蛋白质设计，
+   而且只有这一包的数据是全的。不写默认值会让老课题整页空掉。 */
+function modeOf(pr){
+ const p=(typeof pr==='string')
+   ?(typeof DB!=='undefined'&&DB.projects.find(x=>x.id===pr))
+   :(pr||(typeof PRJ==='function'?PRJ():null));
+ return modeByKey(p&&p.mode);
+}
+function candKind(pr){const m=modeOf(pr);return CANDKIND[m.cand]||CANDKIND.variant}
+/* 一条候选除了编号还靠什么认出来。对账弹窗、导出、详情都用它，
+   免得每处各写一遍 c.mut||c.muts.join() —— 那样换了方向就全是「—」。 */
+function candMark(c,pr){const k=candKind(pr);try{return k.of(c)||'—'}catch(e){return '—'}}
+/* 量词。「312 条候选」在 vOTU 那条线上要说「312 个 vOTU」。 */
+function candUnit(pr){return candKind(pr).unit}
+/* 新候选的编号。前缀跟着候选类型走，不再一律 V-。 */
+function candIdNext(pid){
+ const pre=candKind(pid).pre;
+ const mine=(typeof DB!=='undefined'?DB.cands:[]).filter(c=>c.pid===pid);
+ const re=new RegExp('^'+pre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-(\\d+)$');
+ let max=0;for(const c of mine){const m=re.exec(String(c.id||''));
+  if(m)max=Math.max(max,parseInt(m[1],10))}
+ return pre+'-'+String(max+1).padStart(3,'0');
+}
+
+/* ── 工具按方向过滤 ────────────────────────────────────────────
+   判据不是猜的，是按工具自己声明的东西分的：
+   cap 为空的三个（文献检索、案例库、证据链检索）不认研究对象，任何方向都用得上；
+   其余 11 个工具和 14 个模型，输入输出写的全是序列 / 结构 / 突变 / 变体清单——
+   它们是蛋白这一条线的。所以别的方向在这个产品里确实只有那三个通用工具。
+   这不是过滤得太狠，这就是现状；缺的那些摆在 miss 里，比摆一堆点不动的工具诚实。 */
+function modeToolOK(t,pr){
+ const m=modeOf(pr);
+ if(!m.tools)return true;
+ return m.tools.indexOf(t&&t.n)>=0;
+}
+function modeTools(pr){
+ if(typeof ALL_TOOLS!=='function')return [];
+ return ALL_TOOLS().filter((t,i,a)=>a.findIndex(x=>x.n===t.n)===i)
+   .filter(t=>modeToolOK(t,pr));
+}
+
+/* ── 对照来源 ──────────────────────────────────────────────────
+   每个方向的对照清单。第一条是这个方向的默认。
+   出处写在 src 里，界面上要露出来——一个来历不明的基线比没有基线更糟。 */
+const MODE_BASELINES={
+ protein:[{kind:'round',n:'上一轮'},
+          {kind:'fixed',n:'绝对阈值',need:'要录一个值'}],
+ darkvirome:[{kind:'fixed',n:'最强基线召回率',v:0.594,src:'NexoMiner 材料'}],
+ vcell:[{kind:'fixed',n:'mean / linear baseline',need:'要先在本产品里跑出基线'}],
+ resist:[{kind:'fixed',n:'现有注释数',need:'要录注释版本与条数'}],
+ sleep:[{kind:'fixed',n:'人类评分者间一致率',v:0.826,src:'AASM 评分者间信度项目'}]
+};
+
+/* 新建课题时按方向生成规格书骨架。
+   只填字段和对照来源，阈值留空——阈值是研究员立题时定的，产品不替他定。 */
+function modeSpecTemplate(mk){
+ const m=modeByKey(mk), fs=(m.fields||[]).filter(k=>typeof FIELD!=='undefined'&&FIELD[k]);
+ if(!fs.length)return null;
+ const bl=(MODE_BASELINES[m.k]||[])[0]||null;
+ const cmpOf=k=>((FIELD[k]||{}).better==='low')?'<=':'>=';
+ return {baseline:bl?Object.assign({},bl):null,
+   primary:{k:fs[0],cmp:cmpOf(fs[0]),v:null},
+   constraints:fs.slice(1).map(k=>({k,cmp:cmpOf(k),v:null,n:FIELD[k].n}))};
+}
+
+/* ── 方向胶囊 ──────────────────────────────────────────────────
+   课题页头和课题卡上都要露出方向名。没准备好的方向标出来，
+   免得有人以为切过去就能跑完整条流程。 */
+function modeChip(pr){
+ const m=modeOf(pr);
+ return '<span class="mdchip'+(m.ready?' is-ready':'')+'" title="'+esc(m.what)+'">'
+  +esc(m.n)+(m.ready?'':'<em>能力待补</em>')+'</span>';
+}
+
+/* 这个方向在数据源注册表里对得上的那几个。
+   判据是注册表自己声明的模态（UniProt 写的是「蛋白质」，CZ-CELLXGENE 写的是「细胞 · 基因」），
+   不是另编一套归类。对不上就返回空，界面照实说没有。 */
+function modeSrcOK(d,pr){
+ const m=modeOf(pr);
+ if(!m.src)return true;
+ return m.src.indexOf(d&&d.ab)>=0;
+}
+function modeSrcs(pr){
+ if(typeof DATASRC==='undefined')return [];
+ return DATASRC.filter(d=>modeSrcOK(d,pr));
+}
+/* 候选的量词加名字。中文和拉丁字母之间要空一格：「0 个 vOTU」，
+   但「0 条变体」里不能多出那一格。 */
+function candNU(pr){const k=candKind(pr);return k.unit+zhGap(k.n)+k.n}
+/* 中文后面接拉丁字母或数字要空一格：「候选是 vOTU」「0 个 vOTU」，
+   但「候选是变体」里不能多出那一格。 */
+function zhGap(t){return /^[A-Za-z0-9]/.test(String(t||''))?' ':''}
+
 const DOMAINS=[
  {k:'protein',n:'蛋白',ready:1,unit:'残基',mol:['protein'],loop:'curated',
   caps:{library:'序列检索',models:'结构预测',design:'蛋白质设计',wet:'实验验证'},
@@ -12256,7 +12556,9 @@ function grid(){
       <span class="pcard-t">
         <strong>${esc(p.name)}</strong>
         <span class="pcard-st">${st}</span></span>
-      <span class="pcard-labels"><span class="tag">${esc(domOf(p).n)}</span>${rsProjectShared(p.id)?rsProjectSharedBadge():''}</span>
+      <!-- 标签从分子类型换成研究方向：三个蛋白课题挂三个一样的「蛋白」标签，
+           对认课题毫无帮助；方向才是研究员区分它们的那一维。 -->
+      <span class="pcard-labels">${typeof modeChip==='function'?modeChip(p):'<span class="tag">'+esc(domOf(p).n)+'</span>'}${rsProjectShared(p.id)?rsProjectSharedBadge():''}</span>
       <span class="pcard-g">${esc(p.desc||goalText(p))}</span>
       <span class="pcard-f">
         <span class="t-sm mut2">${res.length?res.map(x=>'<b class="num">'+x[0]+'</b> '+x[1]).join(' · '):'还没有资源'}</span>
@@ -12428,13 +12730,20 @@ function pjExpTab(p){
      真实验是主线，打分器是辅助。NexoMiner 那份材料里也是这个关系：
      模型选出靶点，湿实验定胜负。 */
   const rc=(typeof reconGap==='function')?reconGap(p.id):null;
+  /* 「送验证」连到哪，由方向定：蛋白是湿实验送检，暗病毒是 RT-PCR 确认，
+     睡眠是人工评分队列。通道还没接进来的，照实说没接——
+     让人点进一个只认蛋白样品的实验表单，比不给入口更浪费时间。 */
+  const MD=(typeof modeOf==='function')?modeOf(p):null;
+  const VF=MD&&MD.verify, wired=!!(VF&&VF.to);
   return `<div class="pjx-side-b pjx-exps">
     ${rc?reconCard(rc):''}
-    <div class="pjx-sec"><span class="lbl">实验任务</span>
+    <div class="pjx-sec"><span class="lbl">${VF?esc(VF.n):'实验任务'}</span>
       <span class="t-xs mut2 num">${B.length}</span><span class="grow"></span>
-      ${add('labnew','发起新实验','data-act="labnew"')}</div>
+      ${wired?add('labnew','发起新实验','data-act="labnew"'):''}</div>
+    ${VF?`<p class="mdvf${wired?'':' is-soft'}">${esc(VF.how)}${
+      wired?'':'<em>这条通道还没接进产品：现在的实验表单只认蛋白样品编号与表征环节。</em>'}</p>`:''}
     ${L2.length?L2.map(bcard).join('')
-      :`<span class="t-sm mut pjx-none">还没有实验任务</span>`}
+      :`<span class="t-sm mut pjx-none">${wired?'还没有实验任务':'还没有回传记录'}</span>`}
     <div class="pjx-sec"><span class="lbl">模型训练</span>
       <span class="t-xs mut2 num">${M.length}</span><span class="grow"></span>
       ${add('trainnew','新建训练任务','data-nav="trainnew"')}</div>
@@ -12526,8 +12835,8 @@ V.project=()=>{
             <span class="t-sm mut">点右上角的 ＋ 添加资料</span></div>`}
         <button class="stp-all" type="button" data-ce-mat-pid="${esc(p.id)}">在资料空间打开</button>
       </div>`:tab==='exp'||tab==='st'||tab==='conv'?'':`
-      <div class="pjx-side-h"><span class="lbl">已启用</span><span class="grow"></span>
-        <span class="t-xs mut2 num">${ENABLED().length + dsSrcEnabled().length}</span>
+      <div class="pjx-side-h"><span class="lbl">${esc(modeOf(p).n)}用得上</span><span class="grow"></span>
+        <span class="t-xs mut2 num">${modeTools(p).filter(t=>ENABLED().indexOf(t.n)>=0).length + modeSrcs(p).filter(d=>dsSrcOn(d.ab)).length}</span>
         <!-- 这一页只能开关已经接进来的。要添新的得去市场，所以开一个新标签页，
              免得把人从项目里带走。 -->
         <a class="pjx-add" href="#shelf" target="_blank" rel="noopener"
@@ -12537,24 +12846,37 @@ V.project=()=>{
             ><path d="M12 6v12M6 12h12"/></svg></a></div>
       <div class="pjx-side-b">
         <span class="lbl" style="padding:var(--s2) 0 0">工具</span>
-        ${ALL_TOOLS().filter(t=>ENABLED().indexOf(t.n)>=0)
-          .filter((t,i,a)=>a.findIndex(x=>x.n===t.n)===i).map(t=>`
+        <!-- 只摆这个方向用得上的。判据是工具自己声明的输入输出：
+             认序列、结构、突变、变体清单的那些属于蛋白这一条线；
+             文献检索、案例库、证据链检索不认研究对象，哪个方向都用得上。
+             别的方向在这个产品里确实只有那三个——缺的那几类写在下面，
+             摆一排点不动的蛋白工具比写明缺什么更误导人。 -->
+        ${modeTools(p).filter(t=>ENABLED().indexOf(t.n)>=0).map(t=>`
         <div class="pjx-f" role="button" tabindex="0" data-tooldet="${esc(t.n)}">
           <span class="col grow" style="gap:1px;min-width:0">
             <span class="pjx-f-n">${esc(t.n)}</span>
             <span class="t-xs mut2">${esc((t.s||'').slice(0,40))}</span></span>
           <button class="sw" type="button" data-enable="${esc(t.n)}" role="switch"
             aria-checked="true" aria-label="停用 ${esc(t.n)}"><i></i></button></div>`).join('')
-        ||'<span class="t-sm mut" style="padding:var(--s3) 0">一个工具都没启用。</span>'}
+        ||'<span class="t-sm mut" style="padding:var(--s3) 0">这个方向还没有能用的工具。</span>'}
+        ${modeOf(p).miss.length?`<span class="lbl" style="padding:var(--s4) 0 0">这个方向还缺<span class="t-xs mut2 num" style="margin-left:6px">${modeOf(p).miss.length}</span></span>
+        <ul class="mdmiss">${modeOf(p).miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
         <span class="lbl" style="padding:var(--s4) 0 0">数据源</span>
-        ${dsSrcEnabled().map(d=>`
+        <!-- 数据源和工具同一个道理：接进来的两个（UniProt、RCSB PDB）都是蛋白库。
+             按注册表自己声明的模态过滤，对不上就不摆——
+             在暗病毒课题里摆一个蛋白序列库，只会让人以为它能用。 -->
+        ${modeSrcs(p).filter(d=>dsSrcOn(d.ab)).map(d=>`
         <div class="pjx-f" role="button" tabindex="0" data-srcdet="${esc(d.ab)}">
           <span class="col grow" style="gap:1px;min-width:0">
             <span class="pjx-f-n">${esc(d.n)}</span>
             <span class="t-xs mut2 num">${esc(d.api)}</span></span>
           <button class="sw" type="button" data-dsen="${esc(d.ab)}" role="switch"
             aria-checked="true" aria-label="停用 ${esc(d.n)}"><i></i></button></div>`).join('')
-        ||'<span class="t-sm mut" style="padding:var(--s3) 0">一个数据源都没启用。</span>'}
+        ||`<span class="t-sm mut" style="padding:var(--s3) 0">${
+          modeOf(p).src?'这个方向还没有接进来的数据源。'+(
+            modeOf(p).src.length?'注册表里有 '+modeOf(p).src.length+' 个模态对得上，都还没接。'
+              :'注册表里也没有模态对得上的。')
+          :'一个数据源都没启用。'}</span>`}
       </div>`}
       ${tab==='exp'?pjExpTab(p):''}
       ${tab==='st'&&typeof pjSchedTab==='function'?pjSchedTab(p):''}
@@ -13916,9 +14238,12 @@ function csvCells(line,sep){
   out.push(cur);return out;
 }
 function artVariantsCsv(pid,list){
-  const F=projFields(pid), head=['variant','muts','round','batch','disposition','iptm','rmsd']
+  /* 列名跟着候选类型走：vOTU 那条线的第二列是分类归属，不是 muts。
+     导出的表要能直接给同行看，列名写错比少一列更麻烦。 */
+  const K=(typeof candKind==='function')?candKind(pid):{pre:'V',mk:'muts'};
+  const F=projFields(pid), head=[K.pre.toLowerCase(),K.mk,'round','batch','disposition','iptm','rmsd']
     .concat(F.map(k=>k+(FIELD[k]&&FIELD[k].unit?'_'+FIELD[k].unit.trim():'')));
-  const rows=list.map(c=>[c.id,(c.muts||[c.mut]).join('/'),c.firstRound||'',c.batch||'',
+  const rows=list.map(c=>[c.id,(typeof candMark==='function'?candMark(c,pid):(c.muts||[c.mut]).join('/')),c.firstRound||'',c.batch||'',
     c.disposition||'',typeof c.iptm==='number'?c.iptm:'',typeof c.rmsd==='number'?c.rmsd:'']
     .concat(F.map(k=>{const v=mv(c,k);return v==null?'':v})));
   return [head].concat(rows).map(csvRow).join('\n')+'\n';
@@ -15033,7 +15358,28 @@ const FIELD={
   iptm:  {n:'ipTM',unit:'',    better:'high',dec:3,kind:'calc'},
   rmsd:  {n:'自洽 RMSD',unit:' Å',better:'low',dec:2,kind:'calc'},
   dev:   {n:'可开发性',unit:'', better:'high',dec:2,kind:'calc'},
-  cys:   {n:'游离半胱氨酸',unit:'',better:'low',dec:0,kind:'flag'}};
+  cys:   {n:'游离半胱氨酸',unit:'',better:'low',dec:0,kind:'flag'},
+  /* —— 别的四个方向的字段（2026-12-01）——
+     每条都写明是实测还是算出来的：规格书要分清「测过没有」和「达标没有」，
+     混在一起达成率会虚高。阈值不写在这儿，由研究员立题时定。 */
+  // 暗病毒：候选是 vOTU。确认靠 RT-PCR / qPCR，新颖度和 RdRp 置信度是算出来的
+  ct:    {n:'qPCR Ct 值',unit:'',better:'low', dec:1,kind:'assay',from:['RT-PCR','qPCR']},
+  novel: {n:'分类学新颖度',unit:'',better:'high',dec:2,kind:'calc'},
+  rdrp:  {n:'RdRp 比对置信度',unit:'',better:'high',dec:2,kind:'calc'},
+  // 虚拟细胞：候选是扰动条件。相关与重叠要做了扰动实验才有，不确定度是模型给的
+  pear:  {n:'预测-实测相关',unit:'',better:'high',dec:2,kind:'assay',from:['扰动实验']},
+  deovl: {n:'差异基因重叠',unit:'',better:'high',dec:2,kind:'assay',from:['扰动实验']},
+  unc:   {n:'预测不确定度',unit:'',better:'low', dec:2,kind:'calc'},
+  /* 抗病基因簇：HR 分级是看出来的（0–4 级）。
+     表达对照必须同时测——没有它就分不清「不识别」和「没表达」，
+     这是这个方向回传对账时最常踩的那个坑。 */
+  hr:    {n:'HR 分级',unit:' 级',better:'high',dec:0,kind:'assay',from:['瞬时共表达']},
+  expr:  {n:'表达对照',unit:'',better:'high',dec:2,kind:'assay',from:['报告基因']},
+  nbl:   {n:'NB-LRR 完整度',unit:'',better:'high',dec:2,kind:'calc'},
+  // 睡眠状态：候选是记录段。一致率和 κ 要多名评分者评过才有
+  agree: {n:'分期一致率',unit:'',better:'high',dec:3,kind:'assay',from:['人工评分']},
+  kappa: {n:'评分者间 κ',unit:'',better:'high',dec:2,kind:'assay',from:['人工评分']},
+  mconf: {n:'模型置信度',unit:'',better:'high',dec:2,kind:'calc'}};
 /* 读一个字段的值。测定字段从 c.m 里取——没测过就是 null，不是 0。 */
 function mv(c,k){const f=FIELD[k];if(!f||!c)return null;
   if(k==='cys')return c.cys?1:0;
@@ -15170,11 +15516,19 @@ function baselineEval(list,pr){
       ok:cur.rate>ref.rate};
   }
   const h=hitStats(list,pr);
-  if(h.byMeasured==null)return {b,rounds,why:'还没有测过的候选，算不出命中率'};
+  /* 对照还没录到值（「要先在本产品里跑出基线」这类）：说清缺的是那个值，
+     不要只说「没有设对照」——对照已经选好了，缺的是数。 */
+  if(b.v==null)return {b,rounds,
+    why:'对照选的是「'+(b.n||'对照')+'」，'+(b.need||'还没有录入对照值')};
+  /* 有对照值但本课题还没数据：照实说，同时把跟谁比说出来。
+     只说「算不出命中率」的话，看的人不知道这个课题到底有没有设对照。 */
+  if(h.byMeasured==null)return {b,rounds,
+    why:'还没有测过的候选，算不出和「'+(b.n||'对照')+' '+pct(b.v)+'」差多少'};
   return {b,rounds,kind:'fixed',
-    curName:'本课题',refName:b.n||'对照',
+    curName:'本课题',refName:(b.n||'对照')+' '+pct(b.v),
     cur:h.byMeasured,ref:b.v,delta:h.byMeasured-b.v,
-    note:h.hits+' / '+h.measured+' 条测过　对照值是录入的',
+    /* 对照值的出处必须跟着走。一个来历不明的基线比没有基线更糟。 */
+    note:h.hits+' / '+h.measured+' 条测过　对照值出自'+(b.src||'人工录入'),
     ok:h.byMeasured>b.v};
 }
 /* 差多少「个点」——比例之间的差要说个点，说百分比会被读成相对变化 */
@@ -21109,11 +21463,24 @@ function act(a,el){
   if(a==='kbclose'){S.kbPick=null;render();return}
   if(a==='kbadd'){const el=document.getElementById('kbfile');if(el)el.click();return}
   if(a==='newproj'){
+    /* 方向要在这儿问：它决定规格书模板、候选类型、验证通道和对照来源四件事，
+       建完之后再改，前面填的目标和候选编号都要重来。
+       没准备好的方向照实标出来，别让人以为选了就能跑完整条流程。 */
     modal('新建课题',`<div class="col" style="gap:var(--s4)">
       <div class="field"><div class="row"><label class="label grow" for="pn">课题名称
             <span style="color:var(--err)">*</span></label>
           <span class="t-sm mut2 num" data-count="pn"></span></div>
         <input id="pn" class="input" maxlength="50" placeholder="例：Barnase–Barstar 结合界面 热稳定性改造"></div>
+      <div class="field"><label class="label">研究方向</label>
+        <div class="mdpick">${MODES.map((m,i)=>`
+          <label class="mdpick-i${m.ready?'':' is-soft'}">
+            <input type="radio" name="pmode" value="${esc(m.k)}"${i===0?' checked':''}>
+            <span class="mdpick-b">
+              <span class="mdpick-n">${esc(m.n)}${m.ready?'':'<em>能力待补</em>'}</span>
+              <span class="mdpick-s">${esc(m.what)}</span>
+              <span class="mdpick-m">候选是${zhGap(CANDKIND[m.cand].n)}${esc(CANDKIND[m.cand].n)}　${esc(m.verify.n)}</span>
+            </span></label>`).join('')}</div>
+        <p class="hint">方向决定规格书的字段、候选编号规则、送验证连到哪，以及跟谁比。建完不能改。</p></div>
       <div class="field"><div class="row"><label class="label grow" for="pd">课题描述</label>
           <span class="t-sm mut2 num" data-count="pd"></span></div>
         <textarea id="pd" class="input" maxlength="200" style="min-height:4.75rem"
@@ -21122,19 +21489,23 @@ function act(a,el){
       const n=(document.getElementById('pn').value||'').trim();
       if(!n){toast('课题名称必填');return false}
       if(DB.projects.some(x=>x.name===n)){toast('已经有同名项目');return false}
-      /* 研究对象和研究类型不在这儿问：现在只有蛋白这一包是全的，
+      const mk=((document.querySelector('input[name=pmode]:checked')||{}).value)||'protein';
+      const MD=modeByKey(mk);
+      /* 研究对象和研究类型不在这儿问：方向已经定了字段，
          类型先按通用建，进了课题再随目标细化。 */
       const T=PTYPES[0], D=DOMAINS[0];
       const id='p'+(DB.projects.length+1);
-      DB.projects.push({id:id,name:n,target:T.n,ptype:T.k,dom:D.k,
-        fields:T.f.slice(),tcp:null,
+      /* 规格书按方向的模板预填字段和对照来源，阈值留空——
+         阈值是研究员立题时定的，产品不替他定一个。 */
+      DB.projects.push({id:id,name:n,target:T.n,ptype:T.k,dom:D.k,mode:mk,
+        fields:(MD.fields||T.f).slice(),tcp:modeSpecTemplate(mk),
         desc:(document.getElementById('pd').value||'').trim(),
         state:'active',model:'—',variants:0,returned:0,ink:0,owner:'我',updated:'刚刚',
         kb:[],tools:[],
         rounds:[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还没有开始',ctrl:0,failed:0,
           plan:{host:'',assay:[],reps:'n = 3',buffer:'',temp:''}}]});
       S.pid=id;S.round=1;
-      go('pw');toast(`已创建「${n}」`);
+      go('pw');toast(`已创建「${n}」·${MD.n}。规格书的阈值还要你填`);
     });return}
   if(a==='askfile'){
     /* 第二版：附件不只是「从电脑上传」。资料空间里已有的文件、要拿去训练的表格，都从这里进 */
@@ -21507,20 +21878,28 @@ function act(a,el){
     dl(`plate_${plateOf().fmt}_r${S.round}_n${repsNow()}.csv`,platesCsv(),'text/csv')
       .then(x=>toast(x==='saved'?`板位表已导出，${rows*cols} 个孔全部有归属`:x==='declined'?'已取消':'导出失败'));
     return}
-  if(a==='addfail'){modal('录入失败样本',
+  if(a==='addfail'){
+    /* 编号规则不能写死成 V-：这个课题的候选可能是 vOTU、基因簇或记录段。
+       前缀、字段名、占位都从候选类型拿。 */
+    const CK=(typeof candKind==='function')?candKind():{n:'变体',pre:'V'};
+    modal('录入失败样本',
     `<div class="col" style="gap:var(--s4)">
-      <div class="field"><label class="label" for="fv">变体编号</label>
-        <input id="fv" class="input num" placeholder="V-081"></div>
+      <div class="field"><label class="label" for="fv">${esc(CK.n)}编号</label>
+        <input id="fv" class="input num" placeholder="${esc(CK.pre)}-081"></div>
       <div class="field"><label class="label" for="fk">失败类型</label>
         <select id="fk" class="input">${FAIL_KINDS.map(k=>`<option value="${k}">${FAIL_REASON[k]}</option>`).join('')}</select></div>
       <div class="field"><label class="label" for="fn">观察到什么</label>
         <input id="fn" class="input" placeholder="如：柱上降解，未定量"></div>
       <p class="hint">录入后该变体标记为「测定失败」，作为负样本进入训练集。「未测」的变体不参与重训。</p>
     </div>`,'录入',()=>{
-      const id=((document.getElementById('fv')||{}).value||'').trim().toUpperCase();
+      /* 不能一律 toUpperCase：vOTU 这个前缀本身是混写的，
+         转成 VOTU-001 就和 candIdNext 生成的编号对不上了。只把序号那段规范化。 */
+      const raw=((document.getElementById('fv')||{}).value||'').trim();
+      const id=raw.replace(new RegExp('^'+CK.pre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=-)','i'),CK.pre);
       const kind=(document.getElementById('fk')||{}).value||FAIL_KINDS[0];
       const note=((document.getElementById('fn')||{}).value||'').trim();
-      if(!/^V-\d{1,4}$/.test(id)){toast('变体编号要像 V-081 这样，不能留空');return false}
+      const idRe=new RegExp('^'+CK.pre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-\\d{1,4}$','i');
+      if(!idRe.test(id)){toast(CK.n+'编号要像 '+CK.pre+'-081 这样，不能留空');return false}
       if(!note){toast('写一句观察到什么。没有观察记录的失败样本，三个月后没人用得上');return false}
       const ex=DB.cands.find(c=>c.id===id);
       const before=ex?DISPOSITION[ex.disposition].n:'库里没有这条';
@@ -23991,7 +24370,7 @@ V.shared=()=>{
   const member=iterationRole(s),owner=s.members.find(m=>m.id===s.owner),counts=iterationRequestCounts(s),source=rsProject(s.projectId),summary=s.projectSummary||{},state=source?.state||summary.state;
   const status=state?stateOf(state):null;
   const attention=rsCan(s,'approve')?(counts.incoming?counts.incoming+' 项待我审批':'暂无待审批申请'):[counts.pending?counts.pending+' 项申请中':'',counts.approved?counts.approved+' 项待导入':''].filter(Boolean).join(' · ')||'暂无进行中的申请';
-  return '<article class="rs-project-card shared-project-card pcard '+(status?.[1]||'')+(state==='sent'?' is-sent':'')+'" role="button" tabindex="0" data-rs-open="'+esc(s.id)+'" aria-label="查看共享课题：'+esc(s.name)+'"><div class="pcard-t"><strong>'+esc(s.name)+'</strong>'+(status?'<span class="pcard-st">'+esc(status[0])+'</span>':'')+'</div><div class="pcard-labels"><span class="tag">'+esc(source?domOf(source).n:summary.domain||'科研')+'</span>'+rsProjectSharedBadge()+'<span class="rs-tag">'+esc(rsRoleNames[member.role])+'</span></div><p class="pcard-g"><span>'+esc(s.goal||'')+'</span><span>创建者 '+esc(owner?.name||'项目成员')+'</span></p><div class="pcard-f"><span>'+s.members.filter(m=>m.status==='active').length+' 位成员 · '+s.assets.length+' 项资产</span><span class="'+(counts.incoming?'request-attention':'request-mine')+'">'+esc(attention)+'</span></div></article>';
+  return '<article class="rs-project-card shared-project-card pcard '+(status?.[1]||'')+(state==='sent'?' is-sent':'')+'" role="button" tabindex="0" data-rs-open="'+esc(s.id)+'" aria-label="查看共享课题：'+esc(s.name)+'"><div class="pcard-t"><strong>'+esc(s.name)+'</strong>'+(status?'<span class="pcard-st">'+esc(status[0])+'</span>':'')+'</div><div class="pcard-labels">'+(source&&typeof modeChip==='function'?modeChip(source):'<span class="tag">'+esc(source?domOf(source).n:summary.domain||'科研')+'</span>')+rsProjectSharedBadge()+'<span class="rs-tag">'+esc(rsRoleNames[member.role])+'</span></div><p class="pcard-g"><span>'+esc(s.goal||'')+'</span><span>创建者 '+esc(owner?.name||'项目成员')+'</span></p><div class="pcard-f"><span>'+s.members.filter(m=>m.status==='active').length+' 位成员 · '+s.assets.length+' 项资产</span><span class="'+(counts.incoming?'request-attention':'request-mine')+'">'+esc(attention)+'</span></div></article>';
  }).join('')+'</div>':'<div class="rs-empty"><h2>暂无共享课题</h2><button class="btn btn-pri" type="button" data-rs-new-shared>新建共享课题</button></div>')+'</div>';
 };
 function iterationAssetGroups(s){
@@ -24233,6 +24612,12 @@ function seedStamp(minutesAgo){
 /* 每个课题错开 2 小时，课题之间不会撞在同一分钟上 */
 function seedBase(index){return 4320+index*120;}
 const PROJECT_FIXTURE_SCHEMA=1;
+/* 哪些课题能铺这套示例数据：只有蛋白质设计方向。
+   课题没写 mode 的按蛋白算（现存课题都是），所以老数据的行为一点不变。 */
+function fixtureSeedable(p){
+ const k=(p&&p.mode)||'protein';
+ return k==='protein';
+}
 function fixtureProfile(p){
  const enzyme=(p.fields||[]).includes('kcat')||/核酸酶/.test(p.name);
  const affinity=!enzyme&&(p.fields||[]).length===1&&(p.fields||[]).includes('kd');
@@ -24307,7 +24692,13 @@ async function seedProjectFixtures(){
  if(LS.get('examples_disabled',false))return;
  if(RS.data.projectFixtures?.schema===PROJECT_FIXTURE_SCHEMA){restoreProjectFixtures(RS.data.projectFixtures);await upgradeProjectExceptionExamples();return;}
  const fixtures={schema:PROJECT_FIXTURE_SCHEMA,projects:[],at:nowStamp()};
- DB.projects.filter(p=>(p.ownerId||'me')==='me').forEach((p,index)=>{
+ /* 只给蛋白这条线铺示例数据。
+    这一整套 fixture 是蛋白的：数据集的列是 variant/sequence/dTm_℃/kd_pM，
+    候选是从 p1/p2/p3 抄过来的 24 条变体，实验走的是蛋白实验平台，
+    打分器的 target 是 dTm_℃。把它铺到暗病毒或睡眠那条线上，
+    屏幕上就会出现 24 条挂着 vOTU 名头的 barnase 变体，和一串它们根本没有的 ΔTm。
+    那四个方向在这个产品里确实还没有数据，就让界面照实说没有。 */
+ DB.projects.filter(p=>(p.ownerId||'me')==='me'&&fixtureSeedable(p)).forEach((p,index)=>{
   const profile=fixtureProfile(p),referenceSequence=PRJ_WT[p.id]||PRJ_WT[profile.parent]||PRJ_WT.p1;PRJ_WT[p.id]=referenceSequence;
   const dataset=fixtureDataset(p,index,profile),models=fixtureTraining(p,index,dataset,profile);
   const candidates=CANDS(p.id).length?[]:CANDS(profile.parent).slice(0,24).map((c,i)=>{const row=dataset.rows[i],pos=[...referenceSequence].findIndex((aa,j)=>aa!==row.sequence[j]),m={dTm:+row['dTm_℃']};if(profile.label==='kcat'){m.kcat=+row['kcat_s⁻¹'];m.km=+row['km_μM'];}else m.kd=+row.kd_pM;return Object.assign(rsClone(c),{id:row.variant,pid:p.id,seq:row.sequence,mut:referenceSequence[pos]+(pos+1)+row.sequence[pos],newPos:pos+1,newFrom:referenceSequence[pos],newTo:row.sequence[pos],iptm:+row.iptm,rmsd:+row.rmsd,m,batch:null,firstRound:p.rounds.slice(-1)[0]?.i||1});});
@@ -24781,7 +25172,7 @@ function researchProjectState(p){
  const tone=failed.length?'alert':done.length?'ready':draft?'confirm':'quiet';
  /* 卡上原先写「7 项待办」。研究员早上进来问的是「离目标还差什么」，
     不是「我攒了几件事」——待办数是个聚合数，点进去才知道是什么。
-    换成规格书的达标数：N / M 四条全满足。算不出来（没设规格）才退回待办数。 */
+    换成规格书的达标数：N / M 条全满足。算不出来（没设规格）才退回待办数。 */
  const spec=wbSpecBadge(p);
  const badge=spec||(waiting?waiting+' 项待办':active.length?active.length+' 项进行中':draft?'实验方案待完善':'暂无待处理事项');
  const next=failed.length?'处理'+(task.kind==='experiment'?'实验异常':'任务异常'):done.length?'查看'+(task.kind==='experiment'?'实验结论':'候选评测结果'):active.length?'查看任务进度':draft?'完善实验方案':'查看课题记录';
@@ -24801,7 +25192,10 @@ function wbSpecBadge(p){
   const list=CANDS(src.id);if(!list.length)return '';
   const h=hitStats(list,src);
   if(!h.measured)return '';
-  return h.hits+' / '+list.length+'　四条全满足';
+  /* 「四条」不能写死：规格条数跟着方向的模板变，
+     睡眠那条线是三条，写成四条就在说一个不存在的事。 */
+  const t=tcpOf(src), n=1+((t&&t.constraints)||[]).length;
+  return h.hits+' / '+list.length+'　'+n+' 条全满足';
  }catch(e){return ''}
 }
 function researchActivities(){
@@ -26931,9 +27325,14 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
  /* ── 页头：规格书 ───────────────────────────────────────────────── */
  function strip(p,sp){
   if(!sp.rows.length)return '<span class="t-xs mut2">'+esc(goalText(p))+'</span>';
-  return '<div class="pjsp">'
+  /* 方向摆在规格书最前面：底下那几条规格是按方向的模板渲染的，
+     不说是哪个方向，读的人不知道这套字段是从哪来的。 */
+  const md=(typeof modeChip==='function')?modeChip(p):'';
+  /* 「四条全满足」不能写死四：规格条数跟着方向的模板变。 */
+  const nrule=sp.rows.length;
+  return '<div class="pjsp">'+md
    +(sp.hit!=null?'<div class="pjsp-hit"><span class="pjsp-hit-n">'+N(sp.hit)
-     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足'
+     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">'+nrule+' 条全满足'
      +(sp.rejudged?'<em class="pjsp-rej">含 '+N(sp.rejudged)+' 条复核改判</em>':'')
      +'</span></div>':'')
    +'<div class="pjsp-rules">'+sp.rows.map(r=>
@@ -26945,20 +27344,26 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
  }
 
  /* ── 右栏：下一步 ───────────────────────────────────────────────── */
- function actions(f,sp){
+ function actions(f,sp,p){
   /* 动作尽量由缺口推出来：哪条规格缺实测，就去测哪条。
      接不到真面板的那几条会标出来，不假装自己是动作。 */
   /* 这一块是任务清单，不接对话生成，所以卡面写的是任务名：动词 + 对象。
      原先直接把对话里的那句话搬上来（「把 B-P1-004 的结果导进来」），
      读起来像是谁在跟你说话，而这里没有人在说话。 */
-  const gapAssay=sp.rows.filter(r=>r.kind==='assay'&&r.state!=='done')[0];
+  /* 候选量词和「送去哪」都跟着方向走：
+     蛋白是「挑 24 条送测 ΔTm」，暗病毒是「挑 24 个送 RT-PCR / qPCR 确认」。
+     写死「条」和「送测」的话，换了方向这句话就在说一件不存在的事。 */
+ const MD=(typeof modeOf==='function')?modeOf(p):null;
+ const unit=(typeof candUnit==='function')?candUnit(p):'条';
+ const vact=(MD&&MD.verify&&MD.verify.act)||'送测';
+ const gapAssay=sp.rows.filter(r=>r.kind==='assay'&&r.state!=='done')[0];
   /* 规格写作「ΔTm ≥ 5 ℃」，任务名里只要指标本身 */
   const fname=gapAssay?String(gapAssay.text).split(/[≥≤=<>]/)[0].trim():'';
   const out=[];
   if(f.waitMe.length)out.push({t:'导入 '+f.waitMe[0].id+' 实测结果',
     why:'已回传，未并入候选库',hook:' data-pjbatch="'+esc(f.waitMe[0].id)+'"'});
   const pick=f.asks.filter(a=>a.k==='pick')[0];
-  if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 条送测'+(fname?' '+fname:''),
+  if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 '+unit+vact+(fname?'：'+fname:''),
     why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
       +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
     hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
@@ -26985,7 +27390,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
  function panel(p,f,sp,convN){
   const gaps=sp.rows.filter(r=>r.state!=='done').sort((a,b)=>ORD[a.state]-ORD[b.state]);
   const met=sp.rows.filter(r=>r.state==='done');
-  const prog=['R'+f.r,N(f.cands)+' 条候选']
+  const prog=['R'+f.r,N(f.cands)+' '+(typeof candNU==='function'?candNU(p):'条候选')]
     .concat(f.running.length?[N(f.running.length)+' 个批次在跑']:[])
     .concat(f.waitMe.length?[N(f.waitMe.length)+' 个等你处理']:[]).join(' · ');
   const gapRow=r=>'<div class="pjn-gap is-'+r.state+'"><span class="pjn-gap-r">'+esc(r.text)
@@ -27003,7 +27408,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||S.route!=='workbenc
     +'</div>'
     +(met.length?'<div class="pjn-sec"><span class="pjn-lbl">已达成 '+N(met.length)+'</span>'
       +met.map(gapRow).join('')+'</div>':'')
-    +'<div class="pjn-sec"><span class="pjn-lbl">待你处理</span>'+actions(f,sp)+'</div>'
+    +'<div class="pjn-sec"><span class="pjn-lbl">待你处理</span>'+actions(f,sp,p)+'</div>'
     +(f.best?'<p class="pjn-mdl">当前模型 '+esc(f.best.name||f.best.id)
       +'<span>留出 ρ '+N(f.best.rho.toFixed(3))
       +(Number.isFinite(f.best.nTest)?'（留出集 '+N(f.best.nTest)+' 条'+(f.caveat?'，'+f.caveat:'')+'）':'')
@@ -27108,7 +27513,9 @@ function reconDialog(bid){
   +'下面是测定失败和未测的 '+todo.length+' 条。改判只改「这条算不算数」，不改测出来的数值。</p>'
   +'<div class="rcn-list">'+todo.map(c=>
     '<label class="rcn-item"><span class="rcn-item-n num">'+esc(c.id)+'</span>'
-    +'<span class="rcn-item-m">'+esc(c.mut||(c.muts||[]).join('、')||'—')
+    /* 认一条候选靠什么，由候选类型说。写死 c.mut 的话，
+       换到 vOTU 或记录段那条线上这一栏就全是「—」。 */
+    +'<span class="rcn-item-m">'+esc(typeof candMark==='function'?candMark(c):(c.mut||'—'))
     +'　现在：'+esc((DISPOSITION[c.disposition]||{}).n||c.disposition)+'</span>'
     +'<select class="input rcn-sel" data-cid="'+esc(c.id)+'">'
     +opt('','不改判',  '')

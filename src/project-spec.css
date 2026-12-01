@@ -271,3 +271,49 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 @media(pointer:coarse),(max-width:640px){
   #view .rcn-go{min-height:2.5rem;padding-block:0}
 }
+
+/* ── 研究方向（2026-12-01，期四）──────────────────────────────
+   方向只是一个归属标签，不是状态，所以不染状态色、不加色条。
+   做准备好了的和没准备好的区别：准备好的是实色描边，没准备好的后面挂一句
+   「能力待补」——用字说，不用颜色说，免得有人把它读成报错。 */
+.mdchip{display:inline-flex;align-items:center;gap:6px;font-size:.6875rem;
+  padding:2px 8px;border-radius:var(--r1);background:var(--surface-2);
+  border:1px solid var(--line-2);color:var(--ink-3);white-space:nowrap}
+.mdchip.is-ready{color:var(--ink-2);border-color:var(--line)}
+.mdchip em{font-style:normal;font-size:.6875rem;color:var(--ink-4);
+  padding-left:6px;border-left:1px solid var(--line)}
+/* 页头：方向摆在规格书上面一行，不和那几条规格挤在一排 */
+.pjsp>.mdchip{align-self:flex-start;margin-bottom:6px}
+
+/* 这个方向还缺什么。它不是报错，是现状，所以用正文色不用红色。 */
+.mdmiss{margin:var(--s2) 0 0;padding:0 0 0 var(--s4);list-style:none}
+.mdmiss li{position:relative;font-size:.75rem;line-height:1.6;color:var(--ink-3);
+  padding:3px 0}
+.mdmiss li::before{content:"";position:absolute;left:calc(-1 * var(--s3));top:.75em;
+  width:5px;height:1px;background:var(--line);}
+
+/* ── 新建课题里选方向 ─────────────────────────────────────────
+   五个方向各差得很远，一行一个，每行三句：名字、它在做什么、候选与验证通道。
+   下拉框塞不下这三句，而少了这三句没人选得对。 */
+.mdpick{display:flex;flex-direction:column;gap:6px}
+.mdpick-i{display:block;cursor:pointer}
+.mdpick-i input{position:absolute;opacity:0;width:0;height:0}
+.mdpick-b{display:flex;flex-direction:column;gap:2px;
+  padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--surface)}
+.mdpick-i:hover .mdpick-b{border-color:var(--ink-4)}
+.mdpick-i input:checked + .mdpick-b{border-color:var(--dry);box-shadow:inset 0 0 0 1px var(--dry)}
+.mdpick-i input:focus-visible + .mdpick-b{outline:2px solid var(--focus);outline-offset:2px}
+.mdpick-n{font-size:.8125rem;font-weight:600;color:var(--ink)}
+.mdpick-n em{font-style:normal;font-weight:400;font-size:.6875rem;color:var(--ink-4);
+  margin-left:8px}
+.mdpick-s{font-size:.75rem;color:var(--ink-3);line-height:1.55}
+.mdpick-m{font-size:.6875rem;color:var(--ink-4);font-variant-numeric:tabular-nums}
+/* 能力待补的那几个不置灰——它们是可以选的，只是后面的路要自己铺 */
+.mdpick-i.is-soft .mdpick-b{background:var(--paper)}
+
+/* 送验证通道的说明。没接进来的那几条不用红色——它不是故障，是还没做。 */
+.mdvf{margin:0 0 var(--s3);font-size:.75rem;line-height:1.65;color:var(--ink-3)}
+.mdvf em{display:block;font-style:normal;margin-top:4px;color:var(--ink-4)}
+.mdvf.is-soft{padding:var(--s3);background:var(--surface-2);
+  border-radius:var(--r1);border:1px solid var(--line-2)}

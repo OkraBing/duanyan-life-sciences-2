@@ -94,9 +94,14 @@
  /* ── 页头：规格书 ───────────────────────────────────────────────── */
  function strip(p,sp){
   if(!sp.rows.length)return '<span class="t-xs mut2">'+esc(goalText(p))+'</span>';
-  return '<div class="pjsp">'
+  /* 方向摆在规格书最前面：底下那几条规格是按方向的模板渲染的，
+     不说是哪个方向，读的人不知道这套字段是从哪来的。 */
+  const md=(typeof modeChip==='function')?modeChip(p):'';
+  /* 「四条全满足」不能写死四：规格条数跟着方向的模板变。 */
+  const nrule=sp.rows.length;
+  return '<div class="pjsp">'+md
    +(sp.hit!=null?'<div class="pjsp-hit"><span class="pjsp-hit-n">'+N(sp.hit)
-     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">四条全满足'
+     +' / '+N(sp.total)+'</span><span class="pjsp-hit-l">'+nrule+' 条全满足'
      +(sp.rejudged?'<em class="pjsp-rej">含 '+N(sp.rejudged)+' 条复核改判</em>':'')
      +'</span></div>':'')
    +'<div class="pjsp-rules">'+sp.rows.map(r=>
@@ -108,20 +113,26 @@
  }
 
  /* ── 右栏：下一步 ───────────────────────────────────────────────── */
- function actions(f,sp){
+ function actions(f,sp,p){
   /* 动作尽量由缺口推出来：哪条规格缺实测，就去测哪条。
      接不到真面板的那几条会标出来，不假装自己是动作。 */
   /* 这一块是任务清单，不接对话生成，所以卡面写的是任务名：动词 + 对象。
      原先直接把对话里的那句话搬上来（「把 B-P1-004 的结果导进来」），
      读起来像是谁在跟你说话，而这里没有人在说话。 */
-  const gapAssay=sp.rows.filter(r=>r.kind==='assay'&&r.state!=='done')[0];
+  /* 候选量词和「送去哪」都跟着方向走：
+     蛋白是「挑 24 条送测 ΔTm」，暗病毒是「挑 24 个送 RT-PCR / qPCR 确认」。
+     写死「条」和「送测」的话，换了方向这句话就在说一件不存在的事。 */
+ const MD=(typeof modeOf==='function')?modeOf(p):null;
+ const unit=(typeof candUnit==='function')?candUnit(p):'条';
+ const vact=(MD&&MD.verify&&MD.verify.act)||'送测';
+ const gapAssay=sp.rows.filter(r=>r.kind==='assay'&&r.state!=='done')[0];
   /* 规格写作「ΔTm ≥ 5 ℃」，任务名里只要指标本身 */
   const fname=gapAssay?String(gapAssay.text).split(/[≥≤=<>]/)[0].trim():'';
   const out=[];
   if(f.waitMe.length)out.push({t:'导入 '+f.waitMe[0].id+' 实测结果',
     why:'已回传，未并入候选库',hook:' data-pjbatch="'+esc(f.waitMe[0].id)+'"'});
   const pick=f.asks.filter(a=>a.k==='pick')[0];
-  if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 条送测'+(fname?' '+fname:''),
+  if(pick)out.push({t:'从 R'+f.r+' 候选中挑选 24 '+unit+vact+(fname?'：'+fname:''),
     why:gapAssay?esc(gapAssay.text)+'：'+N(gapAssay.have)+' 条已测，'
       +N(gapAssay.have-gapAssay.ok)+' 条未达标':'',
     hook:' data-askthis="'+esc(pick.t)+'"',soft:true});
@@ -148,7 +159,7 @@
  function panel(p,f,sp,convN){
   const gaps=sp.rows.filter(r=>r.state!=='done').sort((a,b)=>ORD[a.state]-ORD[b.state]);
   const met=sp.rows.filter(r=>r.state==='done');
-  const prog=['R'+f.r,N(f.cands)+' 条候选']
+  const prog=['R'+f.r,N(f.cands)+' '+(typeof candNU==='function'?candNU(p):'条候选')]
     .concat(f.running.length?[N(f.running.length)+' 个批次在跑']:[])
     .concat(f.waitMe.length?[N(f.waitMe.length)+' 个等你处理']:[]).join(' · ');
   const gapRow=r=>'<div class="pjn-gap is-'+r.state+'"><span class="pjn-gap-r">'+esc(r.text)
@@ -166,7 +177,7 @@
     +'</div>'
     +(met.length?'<div class="pjn-sec"><span class="pjn-lbl">已达成 '+N(met.length)+'</span>'
       +met.map(gapRow).join('')+'</div>':'')
-    +'<div class="pjn-sec"><span class="pjn-lbl">待你处理</span>'+actions(f,sp)+'</div>'
+    +'<div class="pjn-sec"><span class="pjn-lbl">待你处理</span>'+actions(f,sp,p)+'</div>'
     +(f.best?'<p class="pjn-mdl">当前模型 '+esc(f.best.name||f.best.id)
       +'<span>留出 ρ '+N(f.best.rho.toFixed(3))
       +(Number.isFinite(f.best.nTest)?'（留出集 '+N(f.best.nTest)+' 条'+(f.caveat?'，'+f.caveat:'')+'）':'')
@@ -271,7 +282,9 @@ function reconDialog(bid){
   +'下面是测定失败和未测的 '+todo.length+' 条。改判只改「这条算不算数」，不改测出来的数值。</p>'
   +'<div class="rcn-list">'+todo.map(c=>
     '<label class="rcn-item"><span class="rcn-item-n num">'+esc(c.id)+'</span>'
-    +'<span class="rcn-item-m">'+esc(c.mut||(c.muts||[]).join('、')||'—')
+    /* 认一条候选靠什么，由候选类型说。写死 c.mut 的话，
+       换到 vOTU 或记录段那条线上这一栏就全是「—」。 */
+    +'<span class="rcn-item-m">'+esc(typeof candMark==='function'?candMark(c):(c.mut||'—'))
     +'　现在：'+esc((DISPOSITION[c.disposition]||{}).n||c.disposition)+'</span>'
     +'<select class="input rcn-sel" data-cid="'+esc(c.id)+'">'
     +opt('','不改判',  '')

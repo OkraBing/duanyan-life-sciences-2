@@ -18,7 +18,7 @@ function researchProjectState(p){
  const tone=failed.length?'alert':done.length?'ready':draft?'confirm':'quiet';
  /* 卡上原先写「7 项待办」。研究员早上进来问的是「离目标还差什么」，
     不是「我攒了几件事」——待办数是个聚合数，点进去才知道是什么。
-    换成规格书的达标数：N / M 四条全满足。算不出来（没设规格）才退回待办数。 */
+    换成规格书的达标数：N / M 条全满足。算不出来（没设规格）才退回待办数。 */
  const spec=wbSpecBadge(p);
  const badge=spec||(waiting?waiting+' 项待办':active.length?active.length+' 项进行中':draft?'实验方案待完善':'暂无待处理事项');
  const next=failed.length?'处理'+(task.kind==='experiment'?'实验异常':'任务异常'):done.length?'查看'+(task.kind==='experiment'?'实验结论':'候选评测结果'):active.length?'查看任务进度':draft?'完善实验方案':'查看课题记录';
@@ -38,7 +38,10 @@ function wbSpecBadge(p){
   const list=CANDS(src.id);if(!list.length)return '';
   const h=hitStats(list,src);
   if(!h.measured)return '';
-  return h.hits+' / '+list.length+'　四条全满足';
+  /* 「四条」不能写死：规格条数跟着方向的模板变，
+     睡眠那条线是三条，写成四条就在说一个不存在的事。 */
+  const t=tcpOf(src), n=1+((t&&t.constraints)||[]).length;
+  return h.hits+' / '+list.length+'　'+n+' 条全满足';
  }catch(e){return ''}
 }
 function researchActivities(){

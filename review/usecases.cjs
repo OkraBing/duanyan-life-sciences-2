@@ -90,10 +90,17 @@ if(!hasDraft)gap('没有「成稿」的承接','用例里的「把 R5 的结果�
 
 console.log('\n════ UC-2 暗病毒｜许研究员｜ViraAtlas ════');
 console.log('（原型里没有这条线的数据，查的是结构性有无）');
-const candFields=await ev(()=>{
-  try{const c=(DB.cands||[])[0]||{};return Object.keys(c)}catch(e){return []}});
-if(candFields.includes('mut')||candFields.includes('muts'))
-  gap('候选写死成分子变体','这条线的候选是 vOTU 和蛋白家族，不是 mut/seq/parent。候选字段：'+candFields.slice(0,8).join('、'));
+/* 原先这里查的是 DB.cands[0] 上有没有 mut 字段——那是查错了：
+   p1 的候选本来就是变体，它身上有 mut 完全正确。
+   该查的是「候选类型能不能配置」：换一个不是分子的方向，
+   产品认不认得出它的名字、量词和编号规则。2026-12-01 期三补的就是这个。 */
+const ck=await ev(()=>{
+  try{return {有表:typeof candKind==='function',
+    暗病毒:candKind('p4').n, 编号:candIdNext('p4'),
+    睡眠:candKind('p7').n, 蛋白:candKind('p1').n}}catch(e){return {有表:false,why:String(e)}}});
+ok(ck.有表&&ck.暗病毒==='vOTU'&&ck.蛋白==='变体',
+   '候选类型可配置：暗病毒的候选是「'+ck.暗病毒+'」、睡眠是「'+ck.睡眠+'」、蛋白是「'+ck.蛋白+'」');
+ok(/^vOTU-\d+$/.test(ck.编号||''),'编号规则跟着候选类型走，不再一律 V-：'+ck.编号);
 const bigList=await ev(()=>{try{return (DB.cands||[]).length}catch(e){return 0}});
 if(bigList<1000)gap('列表是按几十条设计的','这条线是 63,938 个 vOTU，差四个数量级。当前最大候选数：'+bigList);
 console.log('\n— 对照（2026-11-30 补上的）—');
@@ -142,6 +149,98 @@ console.log('\n════ UC-3 抗病毒小分子｜白研究员｜ViraForge �
 console.log('（原型里没有这条线的数据，查的是结构性有无）');
 gap('漏斗只有一层','这条线是 3000 万 → 每靶点 1 万 → 复核重排 → 每靶点 50，三级各有自己的筛选条件和模型');
 gap('没有基准对象','「我们的模型在 OpenBind EV-A71 2A 上比 Boltz-2 高多少？去泄漏了吗？」——没有基准就回答不了');
+
+console.log('\n════ 模式切换｜五个方向｜2026-12-01 期三 + 期四 ════');
+
+console.log('\n— 方向决定的四件事 —');
+const four=await ev(()=>MODES.map(m=>({
+  k:m.k,n:m.n,
+  规格:(m.fields||[]).map(x=>FIELD[x]&&FIELD[x].n).join('、'),
+  候选:CANDKIND[m.cand].n, 验证:m.verify.n, 对照:m.bl})));
+ok(four.length===5,'五个方向都在：'+four.map(x=>x.n).join('、'));
+ok(four.every(x=>x.规格&&x.候选&&x.验证&&x.对照),
+   '每个方向都定了规格书字段、候选类型、验证通道、对照来源');
+ok(new Set(four.map(x=>x.候选)).size===5,
+   '五个方向的候选类型各不相同：'+four.map(x=>x.候选).join('、'));
+ok(new Set(four.map(x=>x.验证)).size===5,
+   '验证通道也各不相同：'+four.map(x=>x.验证).join('、'));
+
+console.log('\n— 切到暗病毒，页面真的变了 —');
+await p.evaluate(()=>{S.pid='p4';S.pjtab='tool';go('project')});
+await p.waitForTimeout(800);
+const h4=await text('#view .pjsp');
+ok(/暗病毒/.test(h4),'页头标出方向');
+ok(/Ct 值/.test(h4)&&!/ΔTm/.test(h4),'规格书换成这个方向的字段，不再是 ΔTm：'
+   +(h4.match(/qPCR[^，]{0,40}/)||['—'])[0]);
+ok(/最强基线召回率/.test(h4),'对照说清跟谁比，并带出处');
+ok(/59\.4%/.test(h4),'对照值摆出来了');
+
+console.log('\n— 没有数据就说没有，不拿蛋白的数去顶 —');
+const n4=await ev(()=>({cands:CANDS('p4').length,
+  dsets:(typeof DSETS==='function'?DSETS('p4').length:0),
+  batches:(typeof BATCHES!=='undefined'?BATCHES.filter(b=>b.pid==='p4').length:0)}));
+ok(n4.cands===0&&n4.dsets===0&&n4.batches===0,
+   '暗病毒课题没有被铺上蛋白示例数据：候选 '+n4.cands+'、数据集 '+n4.dsets+'、批次 '+n4.batches);
+ok(/还没有数据/.test(h4),'规格书每条照实说「还没有数据」');
+const anyNum=await ev(()=>{const t=document.querySelector('#view .pjsp').innerText;
+  return /\d+\s*条测过|全部达标/.test(t)});
+ok(!anyNum,'没有凭空出现的「N 条测过」');
+
+console.log('\n— 工具按方向过滤，缺什么写明白 —');
+const tl=await ev(()=>({
+  用得上:[...document.querySelectorAll('.pjx-f-n')].map(x=>x.innerText.trim()),
+  缺:[...document.querySelectorAll('.mdmiss li')].map(x=>x.innerText.trim()),
+  标题:(document.querySelector('.pjx-side-h .lbl')||{}).innerText||''}));
+ok(/暗病毒用得上/.test(tl.标题),'工具栏标题点明是按方向筛的：'+tl.标题);
+ok(!tl.用得上.some(x=>/ProteinMPNN|Protenix|ThermoMPNN|UniProt|PDB/.test(x)),
+   '蛋白专用的工具和数据源没有摆在暗病毒课题里：'+(tl.用得上.join('、')||'（空）'));
+ok(tl.缺.length>0,'这个方向缺什么逐条写出来了：'+tl.缺.length+' 条');
+
+console.log('\n— 送验证连到这个方向的通道 —');
+await p.evaluate(()=>{S.pjtab='exp';render()});await p.waitForTimeout(600);
+const ex4=await text('#view .pjx-exps');
+ok(/RT-PCR/.test(ex4),'实验页签的标题是这个方向的验证通道');
+ok(/还没接进产品/.test(ex4),'通道没接进来的照实说，不给一个点进去只认蛋白的入口');
+const hasAdd=await ev(()=>!!document.querySelector('.pjx-exps [data-act="labnew"]'));
+ok(!hasAdd,'没接通的方向不给「发起新实验」按钮');
+
+console.log('\n— 蛋白那条线一点没变 —');
+await p.evaluate(()=>{S.pid='p1';S.pjtab='tool';go('project')});await p.waitForTimeout(800);
+const t1=await ev(()=>({
+  标题:(document.querySelector('.pjx-side-h .lbl')||{}).innerText||'',
+  工具:[...document.querySelectorAll('.pjx-f-n')].map(x=>x.innerText.trim()),
+  缺:[...document.querySelectorAll('.mdmiss li')].length}));
+ok(/蛋白质设计用得上/.test(t1.标题),'蛋白课题的工具栏标题：'+t1.标题);
+ok(t1.工具.some(x=>/ProteinMPNN/.test(x)),'蛋白的工具一个没少：'+t1.工具.length+' 个');
+ok(t1.缺===0,'蛋白这条线没有「还缺」清单——它是全的');
+await p.evaluate(()=>{S.pjtab='exp';render()});await p.waitForTimeout(500);
+ok(await ev(()=>!!document.querySelector('.pjx-exps [data-act="labnew"]')),
+   '蛋白课题仍然能发起新实验');
+
+console.log('\n— 新建课题要先选方向 —');
+await go('projects');
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')]
+  .find(x=>/新建课题/.test(x.innerText));b&&b.click()});
+await p.waitForTimeout(600);
+const picks=await ev(()=>[...document.querySelectorAll('.mdpick-i input[name=pmode]')]
+  .map(i=>i.value));
+ok(picks.length===5,'新建课题里五个方向都能选：'+picks.join('、'));
+await p.evaluate(()=>{const i=document.querySelector('input[name=pmode][value=sleep]');
+  if(i)i.checked=true;
+  const n=document.getElementById('pn');if(n)n.value='自动分期一致性复核（测试）'});
+await p.evaluate(()=>{const b=[...document.querySelectorAll('#dlg button')]
+  .find(x=>x.value==='ok');b&&b.click()});
+await p.waitForTimeout(900);
+const made=await ev(()=>{const q=DB.projects[DB.projects.length-1];
+  return {mode:q.mode,fields:(q.fields||[]).join('、'),
+    名:(q.fields||[]).map(x=>FIELD[x]&&FIELD[x].n).join('、'),
+    bl:q.tcp&&q.tcp.baseline&&q.tcp.baseline.n,
+    v:q.tcp&&q.tcp.primary&&q.tcp.primary.v, 候选:candKind(q).n}});
+ok(made.mode==='sleep','选了睡眠就建成睡眠方向的课题');
+ok(/一致率/.test(made.名),'规格书按这个方向的模板预填了字段：'+made.名);
+ok(made.候选==='记录段','候选类型跟着方向走：'+made.候选);
+ok(made.v==null,'阈值留空等研究员填——产品不替他定一个数');
+ok(!!made.bl,'对照来源也预填了：'+made.bl);
 
 console.log('\n════════════════ 小结 ════════════════');
 console.log('UC-1（有数据，真跑）：'+pass+' 过　'+fail+' 红');
