@@ -120,6 +120,7 @@ V.cands=()=>{
         <p class="cd-sum">共 <b class="num">${all.length}</b> ${esc(K.unit)}${
           L.length!==all.length?'，当前筛选出 <b class="num">'+L.length+'</b> '+esc(K.unit):''}</p>
       </div>
+      ${MD&&MD.k==='protein'?'<button class="btn" type="button" data-nav="penew">开一轮改造</button>':''}
       <button class="btn" type="button" data-cdexport>导出当前筛选</button>
     </div>
   </div>

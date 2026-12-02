@@ -12,3 +12,11 @@ node_modules
 
 # 走查截图，随时可用 review/shot-project-compare.cjs 重出
 review/shots/
+
+# 内部会议纪要与对外不公开的材料。
+# 这个仓库是公开的（GitHub Pages 直接发 docs/），
+# 会议纪要里有同事姓名、内部集群名、未发布的模型规格和资源协调进度，
+# 一旦提交就等于发到公网上。放在本机，不进版本库。
+review/*-meeting-*.md
+review/protein-agent-product-*.md
+review/*-internal-*.md

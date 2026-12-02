@@ -1,0 +1,86 @@
+/* 蛋白改造表单（2026-12-02）。沿用全站的纸面、控件与间距。 */
+.page.pe{display:flex;flex-direction:column;gap:var(--s4);max-width:52rem}
+.pe-sub{margin:0;font-size:.8125rem;color:var(--ink-3)}
+.pe-sec{display:flex;flex-direction:column;gap:var(--s4);
+  padding:var(--s5);border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--surface)}
+.pe-sec h2{margin:0;font-size:1rem;color:var(--ink)}
+.pe-sec h2 small{margin-left:8px;font-size:.75rem;font-weight:400;color:var(--ink-4)}
+
+.pe-f{display:flex;flex-direction:column;gap:6px}
+.pe-f>span:first-child{font-size:.8125rem;color:var(--ink-2)}
+.pe-req{color:var(--err);font-weight:400}
+.pe-src{display:flex;flex-wrap:wrap;gap:var(--s4);font-size:.8125rem;color:var(--ink-3)}
+.pe-src label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+/* 只读的那条野生型：等宽、能换行、不要撑破 */
+.pe-ro{margin:0;font-size:.75rem;line-height:1.7;color:var(--ink-3);
+  overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pe-hint{font-size:.75rem;line-height:1.6;color:var(--ink-4)}
+.pe-hint.pe-wide{flex:1 1 100%}
+.pe-err{margin:0;font-size:.75rem;color:var(--err)}
+
+/* 「你手上还有什么」：一项一行，勾上才展开 */
+.pe-opt{display:flex;gap:var(--s3);align-items:flex-start;cursor:pointer;
+  padding:var(--s3) 0;border-top:1px solid var(--line-2)}
+.pe-opt:first-of-type{border-top:0;padding-top:0}
+.pe-opt input{margin-top:3px;flex:0 0 auto}
+.pe-opt b{display:block;font-size:.8125rem;font-weight:600;color:var(--ink)}
+.pe-opt em{display:block;font-style:normal;font-size:.75rem;color:var(--ink-4);margin-top:2px}
+.pe-sub-f{display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  padding:0 0 var(--s3) calc(var(--s3) + 13px)}
+.pe-anchor-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4);width:100%}
+.pe-inline{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--ink-3)}
+.pe-inline .input{width:8rem}
+
+/* 从候选库取到了什么——取到的那几条要看得见，不能只给一个数 */
+.pe-take p{margin:0 0 6px;font-size:.75rem;line-height:1.7;color:var(--ink-3)}
+.pe-take-list{display:flex;flex-wrap:wrap;gap:5px}
+.pe-chip{font-size:.6875rem;padding:2px 8px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink-3);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.pe-chip.is-rj{border-color:var(--line);color:var(--ink-2)}
+.pe-chip.is-more{background:none;border-style:dashed}
+
+.pe-focus{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.pe-tag{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;
+  color:var(--ink-3);padding:4px 10px;border:1px solid var(--line-2);
+  border-radius:999px;cursor:pointer}
+.pe-tag:hover{border-color:var(--ink-4);color:var(--ink)}
+
+/* 这一轮会得到什么——这一块是这一页的核心，所以给它一块自己的纸 */
+.pe-say{display:flex;flex-direction:column;gap:var(--s3);
+  padding:var(--s5);border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--surface-2)}
+.pe-say h2{margin:0;font-size:1rem;color:var(--ink)}
+.pe-have{margin:0;padding-left:var(--s5);display:flex;flex-direction:column;gap:3px}
+.pe-have li{font-size:.8125rem;line-height:1.7;color:var(--ink-2)}
+.pe-out{margin:0;font-size:.875rem;line-height:1.8;color:var(--ink)}
+.pe-out b{font-weight:600}
+
+.pe-foot{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;
+  padding:var(--s4) 0 var(--s6)}
+.pe-foot-s{font-size:.8125rem;color:var(--ink-3)}
+
+/* 送出去之前的那张清单 */
+.pe-rev h3{margin:var(--s4) 0 6px;font-size:.8125rem;color:var(--ink-2)}
+.pe-rev ul{margin:0;padding-left:var(--s5);display:flex;flex-direction:column;gap:3px}
+.pe-rev li{font-size:.8125rem;line-height:1.7;color:var(--ink-2)}
+.pe-rev-no li{color:var(--ink-4)}
+
+/* 实验页签里那一段 */
+.pe-note{margin:0 0 var(--s3);font-size:.75rem;line-height:1.7;color:var(--ink-3)}
+.pe-card{display:flex;flex-direction:column;gap:5px;padding:var(--s3) var(--s4);
+  border:1px solid var(--line-2);border-radius:var(--r2);
+  background:var(--surface);margin-bottom:var(--s2)}
+.pe-card-h{display:flex;align-items:baseline;gap:var(--s2)}
+.pe-card-n{font-size:.8125rem;font-weight:600;color:var(--ink);flex:1 1 auto;min-width:0}
+.pe-card-n em{font-style:normal;font-weight:400;font-size:.75rem;
+  color:var(--ink-4);margin-left:6px}
+.pe-card-m{margin:0;font-size:.75rem;line-height:1.6;color:var(--ink-3);
+  font-variant-numeric:tabular-nums}
+.pe-card-f{display:flex;flex-wrap:wrap;gap:var(--s3);padding-top:2px}
+
+@media(max-width:860px){
+  .pe-sub-f{padding-left:0}
+  .pe-inline .input{width:100%}
+}

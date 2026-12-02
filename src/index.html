@@ -3042,6 +3042,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include visual-converge.css */
 /* @include project-spec.css */
 /* @include candidates.css */
+/* @include protein-engineer.css */
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -10069,6 +10070,7 @@ function pjExpTab(p){
       wired?'':'<em>这条通道还没接进产品：现在的实验表单只认蛋白样品编号与表征环节。</em>'}</p>`:''}
     ${L2.length?L2.map(bcard).join('')
       :`<span class="t-sm mut pjx-none">${wired?'还没有实验任务':'还没有回传记录'}</span>`}
+    ${typeof peSection==='function'?peSection(p):''}
     <div class="pjx-sec"><span class="lbl">模型训练</span>
       <span class="t-xs mut2 num">${M.length}</span><span class="grow"></span>
       ${add('trainnew','新建训练任务','data-nav="trainnew"')}</div>
@@ -17148,7 +17150,7 @@ function backPush(from){
 /* 返回键上写的是「回到哪」，不是路由名。
    NAVNAME 只盖得住导航栏里有入口的那些页面，别的要在这里补上，
    否则按钮会变成「← pw」这种只有写代码的人看得懂的东西。 */
-const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'全部任务',cands:'候选',
+const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'全部任务',cands:'候选',penew:'蛋白改造',
   task:'任务详情',results:'结果',round:'本轮',hypo:'假设',loop:'下一轮',
   wetlab:'送检跟踪',wet:'实验验证',viewer:'结构',config:'任务配置',
   intake:'新建任务',chats:'全部对话',files:'文件管理',shelf:'科研工具',
@@ -17161,7 +17163,7 @@ const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'�
 const BACK_PARENT={project:'projects',pw:'projects',hypo:'project',round:'project',
   /* 模型制备不在侧栏了：直接开 #mdl 也要能回到它的归属「科研工具」 */
   mdl:'shelf',
-  loop:'project',results:'project',wetlab:'project',cands:'project',
+  loop:'project',results:'project',wetlab:'project',cands:'project',penew:'project',
   task:'tasks',tasks:'chat',intake:'tasks',config:'tasks',
   viewer:'models',tool:'shelf',dataset:'data',
   inbox:'chat',account:'chat',admin:'account',chats:'chat'};
@@ -21252,6 +21254,7 @@ const rsBindShared=rsBind;rsBind=function(root){rsBindShared(root);root.querySel
 /* @include project-spec.js */
 /* @include manuscript.js */
 /* @include candidates.js */
+/* @include protein-engineer.js */
 /* @include visual-polish.js */
 
 keepLoad();

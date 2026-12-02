@@ -146,6 +146,16 @@
         why:'送检 '+rc.worst.sent+' 条，挂上号 '+rc.worst.matched+' 条',
         hook:' data-pjtab="exp"'});
   }
+  /* 改造：手上已经有测过的单点突变，就能去找组合了——
+     这正是改造的场景 D，而那批实测端砚自己就有。 */
+  if(typeof peMeasured==='function'&&p&&typeof modeOf==='function'&&modeOf(p).k==='protein'){
+    const k=(sp.rows.filter(r=>r.kind==='assay')[0]||{}).k;
+    const n=k?peMeasured(p,k,'all').length:0;
+    const sent=(typeof PEQ==='function')?PEQ(p.id).length:0;
+    if(n>=8&&!sent)out.push({t:'拿这 '+n+' 条实测去找组合突变',
+      why:'已经有 '+n+' 条测过的单点突变，可以在它们基础上找组合',
+      hook:' data-nav="penew"',soft:true});
+  }
   /* 成稿。两种情况要摆到这儿：
      已经有成稿件但依据变了——那张表说的不是今天的事了，比没有表更危险；
      已经测出达标的候选却一件都还没整理——这一轮的结果还没落到纸上。 */

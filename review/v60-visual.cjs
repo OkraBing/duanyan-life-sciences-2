@@ -37,6 +37,7 @@ const PAGES=[
  {r:'projects',   name:'课题项目'},
  {r:'project',    name:'课题详情'},
  {r:'cands',      name:'候选'},
+ {r:'penew',      name:'蛋白改造'},
  {r:'materials',  name:'资料空间'},
  {r:'shared',     name:'与你共享'},
  {r:'sharednew',  name:'新建共享课题'},
