@@ -31,4 +31,5 @@ await writeFile(path.join(root, 'docs/index.html'), mvp);
 await mkdir(path.join(root, 'docs/design'), { recursive: true });
 await copyFile(path.join(root, 'design/structure.html'), path.join(root, 'docs/design/index.html'));
 await cp(path.join(root, 'design/shots'), path.join(root, 'docs/design/shots'), { recursive: true });
+await cp(path.join(root, 'design/pages'), path.join(root, 'docs/design/pages'), { recursive: true });
 console.log('GitHub Pages 发布文件已同步到 docs/');
