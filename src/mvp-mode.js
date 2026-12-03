@@ -35,7 +35,7 @@ if(MVP){
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
   NAVNAME.batchdetail='批量任务';NAVNAME.cxg='数据库';NAVNAME.scp='数据库';
-  NAV_PARENT.cxg='data';NAV_PARENT.scp='data';
+  NAV_PARENT.cxg='data';NAV_PARENT.scp='data';NAV_PARENT.penew='chat';
   NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
   NAV_PARENT.batchdetail='batchjobs';
   if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
@@ -213,8 +213,14 @@ const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
-  return e.asks.map(q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
+  const cards=e.asks.map(q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
     +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>').join('');
+  /* 改造是一件要填表的事，不是一句话能说清的，所以它不是案例卡，是一个入口。
+     MVP 里没有课题项目那一页，这是进改造表单的唯一一条路。 */
+  return cards+(MV_EXPERT==='protein'
+   ? '<button class="qk is-go" type="button" data-mvgo="penew">'
+     +'<span class="qk-ic">'+researchIcon('des')+'</span>开一轮改造</button>'
+   : '');
 };
 
 /* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────

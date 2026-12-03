@@ -92,3 +92,5 @@
 .mv-srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);align-items:stretch}
 .mv-srcs .mv-bt{max-width:none!important}
 @media(max-width:900px){.mv-srcs{grid-template-columns:1fr}}
+/* 改造入口和案例卡区分开：它是一个动作，不是一句话 */
+.qk.is-go{border-style:dashed}

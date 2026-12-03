@@ -84,3 +84,6 @@
   .pe-sub-f{padding-left:0}
   .pe-inline .input{width:100%}
 }
+/* 取单点还是也取组合 */
+.pe-kind{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.pe-chip.is-cb{border-style:dashed}

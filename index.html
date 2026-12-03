@@ -5766,6 +5766,9 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
   .pe-sub-f{padding-left:0}
   .pe-inline .input{width:100%}
 }
+/* 取单点还是也取组合 */
+.pe-kind{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.pe-chip.is-cb{border-style:dashed}
 
 /* MVP 专有样式。类名都带 mv- 前缀，完整版不会碰到。 */
 .mv-bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
@@ -5861,6 +5864,8 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 .mv-srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);align-items:stretch}
 .mv-srcs .mv-bt{max-width:none!important}
 @media(max-width:900px){.mv-srcs{grid-template-columns:1fr}}
+/* 改造入口和案例卡区分开：它是一个动作，不是一句话 */
+.qk.is-go{border-style:dashed}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -28498,7 +28503,7 @@ const PE={
  wtSrc:'proj', wt:'', goal:'', goalDir:'',
  useList:false,  listText:'',
  useAnchor:false, anchorMut:'', anchorScore:'',
- useMeasured:false, mRound:'all',
+ useMeasured:false, mRound:'all', mKind:'single',
  focus:[], note:''
 };
 const PE_FOCUS=[['seq','序列理解'],['struct','结构'],['homo','同源进化'],
@@ -28524,9 +28529,17 @@ function peGoalSay(k){
  return (f.better==='low'?'降低 ':'提升 ')+(f.n||k);
 }
 
-/* 从候选库取「一批单点突变及其实测分数」。
-   只取测过的、单点的、这个方向有值的——组合突变不是单点，混进去口径就乱了。 */
-function peMeasured(p,k,round){
+/* 一个突变写法可能是单点（R59Q），也可能是组合（R59Q+T70S）。
+   分隔符按研究员平时怎么写都认：加号、斜杠、逗号、顿号、空格。 */
+function peSplitMut(s){
+ return String(s||'').toUpperCase().split(/[+\/,，、;；\s]+/).map(x=>x.trim()).filter(Boolean);
+}
+/* 从候选库取「测过的突变及其实测分数」。
+   默认只取单点——场景 D 说的就是单点。但这个课题里组合突变往往比单点多得多，
+   一声不响地丢掉是不对的，所以组合也能取，取不取由研究员定，
+   两边各有多少条都写在界面上。 */
+function peMeasured(p,k,round,kind){
+ const want=kind||PE.mKind||'single';
  const cs=(typeof CANDS==='function')?CANDS(p.id):[];
  const rj=(typeof REJUDGE!=='undefined')?REJUDGE.filter(r=>r.pid===p.id):[];
  const rows=[];
@@ -28534,13 +28547,20 @@ function peMeasured(p,k,round){
   if(c.disposition!=='measured')continue;
   if(round!=='all'&&String(c.firstRound)!==String(round))continue;
   const ms=(typeof mutsOf==='function')?mutsOf(c):[];
-  if(ms.length!==1)continue;              /* 只要单点 */
+  if(!ms.length)continue;
+  if(want==='single'&&ms.length!==1)continue;
   const v=(typeof mv==='function')?mv(c,k):null;
   if(v==null)continue;
-  rows.push({id:c.id,mut:ms[0],score:v,round:c.firstRound,
-    rejudged:rj.some(r=>r.cid===c.id)});
+  rows.push({id:c.id,mut:ms.join('+'),muts:ms.slice(),n:ms.length,
+    score:v,round:c.firstRound,rejudged:rj.some(r=>r.cid===c.id)});
  }
  return rows;
+}
+/* 这个范围里单点和组合各有多少条——用来把「没取进来的那些」说出来 */
+function peMeasuredSplit(p,k,round){
+ const all=peMeasured(p,k,round,'all');
+ return {all:all.length, single:all.filter(x=>x.n===1).length,
+   combo:all.filter(x=>x.n>1).length};
 }
 
 /* ── 输入校验 ─────────────────────────────────────────────────
@@ -28560,19 +28580,37 @@ function peErrors(p){
  if(!PE.goal)e.goal='要提升哪个指标，得先定下来';
  if(PE.useList&&!peList().length)e.list='勾了「一批候选序列」，但一条都没填';
  if(PE.useAnchor){
-  const m=(PE.anchorMut||'').trim().toUpperCase();
-  if(!/^[A-Z]\d+[A-Z]$/.test(m))e.anchor='写成 A-位置-B 这样，例如 R59Q';
+  const parts=peSplitMut(PE.anchorMut);
+  if(!parts.length)e.anchor='写成 A-位置-B，例如 R59Q；组合用加号连起来，例如 R59Q+T70S';
   else{
-   const pos=+m.slice(1,-1);
-   if(!wt)e.anchor='先有野生型才能核对这个位点';
-   else if(pos<1||pos>wt.length)e.anchor='第 '+pos+' 位超出了野生型的长度（'+wt.length+'）';
-   else if(wt[pos-1]!==m[0])
-    e.anchor='野生型第 '+pos+' 位是 '+wt[pos-1]+'，不是 '+m[0]+'——是不是编号口径不一样？';
+   const bad=parts.find(m=>!/^[A-Z]\d+[A-Z]$/.test(m));
+   if(bad)e.anchor='「'+bad+'」不是 A-位置-B 的写法';
+   else if(!wt)e.anchor='先有野生型才能核对这些位点';
+   else{
+    /* 逐个核对：位点越界、起始残基对不上，都是免费就能查出来的输入错 */
+    for(const m of parts){
+     const pos=+m.slice(1,-1);
+     if(pos<1||pos>wt.length){
+      e.anchor=m+' 的第 '+pos+' 位超出了野生型的长度（'+wt.length+'）';break}
+     if(wt[pos-1]!==m[0]){
+      e.anchor='野生型第 '+pos+' 位是 '+wt[pos-1]+'，不是 '+m[0]
+       +'——是不是编号口径不一样？';break}
+    }
+    if(!e.anchor){
+     const pos=parts.map(m=>+m.slice(1,-1));
+     const dup=pos.find((x,i)=>pos.indexOf(x)!==i);
+     if(dup)e.anchor='第 '+dup+' 位写了两次，一个位点只能改一次';
+    }
+   }
   }
   if(PE.anchorScore!==''&&!Number.isFinite(+PE.anchorScore))e.anchorScore='实测分数要是个数';
  }
- if(PE.useMeasured&&!peMeasured(p,PE.goal,PE.mRound).length)
-  e.measured='这个范围里没有「测过的单点突变」，换个轮次或取消勾选';
+ if(PE.useMeasured&&PE.goal&&!peMeasured(p,PE.goal,PE.mRound).length){
+  const sp=peMeasuredSplit(p,PE.goal,PE.mRound);
+  e.measured=(PE.mKind==='single'&&sp.combo)
+   ? '这个范围里没有测过的单点，但有 '+sp.combo+' 条组合突变——把上面切到「单点和组合都要」'
+   : '这个范围里没有测过的突变，换个轮次或取消勾选';
+ }
  return e;
 }
 function peList(){
@@ -28585,7 +28623,7 @@ function peList(){
 function peShape(p){
  const list=PE.useList?peList():[];
  const ms=PE.useMeasured?peMeasured(p,PE.goal,PE.mRound):[];
- const anchor=PE.useAnchor&&PE.anchorMut?PE.anchorMut.trim().toUpperCase():'';
+ const anchor=PE.useAnchor?peSplitMut(PE.anchorMut).join('+'):'';
  if(list.length)return {k:'rank',n:'排序',list,ms,anchor};
  if(anchor||ms.length)return {k:'combo',n:'组合突变',list,ms,anchor};
  return {k:'gen',n:'直接生成',list,ms,anchor};
@@ -28600,9 +28638,10 @@ function peSay(p){
  if(s.anchor)have.push('锚点突变 '+s.anchor
    +(PE.anchorScore!==''?'（实测 '+PE.anchorScore+'）':''));
  if(s.ms.length){
-  const rj=s.ms.filter(x=>x.rejudged).length;
+  const rj=s.ms.filter(x=>x.rejudged).length, cb=s.ms.filter(x=>x.n>1).length;
   have.push('本课题 '+(PE.mRound==='all'?'全部轮次':'R'+PE.mRound)+' 的 '
-    +s.ms.length+' 条单点实测'+(rj?'（含 '+rj+' 条复核改判）':''));
+    +s.ms.length+' 条实测'+(cb?'（含 '+cb+' 条组合）':'（都是单点）')
+    +(rj?'，'+rj+' 条复核改判':''));
  }
  const out=s.k==='rank'
    ? '对你给的这 '+s.list.length+' 条**排序**，不再生成新的'
@@ -28630,8 +28669,11 @@ function peBuild(p){
       const r=[t.primary].concat(t.constraints||[]).find(x=>x.k===PE.goal);
       return r?{cmp:r.cmp,v:r.v}:null})()},
   list:s.list.slice(),
-  anchor:s.anchor?{mut:s.anchor,score:PE.anchorScore===''?null:+PE.anchorScore}:null,
-  measured:s.ms.map(x=>({id:x.id,mut:x.mut,score:x.score,round:x.round,rejudged:x.rejudged})),
+  anchor:s.anchor?{mut:s.anchor,muts:peSplitMut(s.anchor),
+    score:PE.anchorScore===''?null:+PE.anchorScore}:null,
+  measuredKind:PE.mKind,
+  measured:s.ms.map(x=>({id:x.id,mut:x.mut,muts:x.muts,n:x.n,
+    score:x.score,round:x.round,rejudged:x.rejudged})),
   /* 改判记录必须跟着走。端砚里「测定失败」复核后改判成「有结果」是会改变结论的，
      不带改判记录的回流会让模型学到错的标签。 */
   rejudge:(typeof REJUDGE!=='undefined'?REJUDGE:[])
@@ -28656,7 +28698,8 @@ function peJson(rec){
     project_target:rec.goal.target},
   candidate_list:rec.list,
   anchor:rec.anchor,
-  measured_singles:rec.measured,
+  measured:{include:rec.measuredKind==='single'?'single_only':'single_and_combination',
+    items:rec.measured},
   rejudgements:rec.rejudge,
   tool_focus:rec.focus,
   note:rec.note||null,
@@ -28677,7 +28720,9 @@ V.penew=()=>{
  const bad=k=>e[k]?' aria-invalid="true"':'';
  return `<div class="page pe">
   <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-go="project">← ${esc(p.name)}</button>
+    ${(typeof MVP!=='undefined'&&MVP)
+      ? '<button class="lnk pg-back" type="button" data-go="chat">← 科研对话</button>'
+      : '<button class="lnk pg-back" type="button" data-go="project">← '+esc(p.name)+'</button>'}
     <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:4px;min-width:0">
         <h1>蛋白改造</h1>
@@ -28724,22 +28769,25 @@ V.penew=()=>{
       ${err('list')}</div>`:''}
 
     <label class="pe-opt"><input type="checkbox" data-pe-on="useAnchor" ${PE.useAnchor?'checked':''}>
-      <span><b>一个已验证的突变</b><em>在它的基础上找组合</em></span></label>
+      <span><b>一个已验证的突变</b><em>在它的基础上找组合；它本身也可以是组合</em></span></label>
     ${PE.useAnchor?`<div class="pe-sub-f"><div class="pe-anchor-row">
       <label class="pe-inline"><span>突变</span>
         <input class="input num" id="pe-anchor" value="${esc(PE.anchorMut)}"
-          placeholder="R59Q"${bad('anchor')}></label>
+          placeholder="R59Q 或 R59Q+T70S"${bad('anchor')}></label>
       <label class="pe-inline"><span>实测分数</span>
         <input class="input num" id="pe-ascore" value="${esc(PE.anchorScore)}"
           placeholder="${esc(PE.goal?((FIELD[PE.goal]||{}).unit||'').trim()||'数值':'数值')}"></label>
       </div>
-      <span class="pe-hint">写成 A-位置-B。这里会拿野生型核对那一位对不对得上。</span>
+      <span class="pe-hint">写成 A-位置-B，组合用加号连起来。
+        每一位都会拿野生型核对对不对得上。${
+        peSplitMut(PE.anchorMut).length>1?'现在是 <b class="num">'
+          +peSplitMut(PE.anchorMut).length+'</b> 个位点的组合。':''}</span>
       ${err('anchor')}${err('anchorScore')}</div>`:''}
 
     <!-- 这一项是端砚独有的：场景 D 要的「一批单点突变及其实测分数」，
          候选库里已经有了，而且带得出每条的来源、处置和复核改判。 -->
     <label class="pe-opt"><input type="checkbox" data-pe-on="useMeasured" ${PE.useMeasured?'checked':''}>
-      <span><b>一批单点突变及实测分数</b><em>从本课题候选库直接取，不用导 CSV</em></span></label>
+      <span><b>一批测过的突变及实测分数</b><em>从本课题候选库直接取，不用导 CSV</em></span></label>
     ${PE.useMeasured?`<div class="pe-sub-f">
       <span class="ctl ctl-sel"><label class="sr" for="pe-round">取哪一轮</label>
         <select id="pe-round">
@@ -28747,15 +28795,25 @@ V.penew=()=>{
           ${rounds.map(r=>`<option value="${r}" ${String(PE.mRound)===String(r)?'selected':''}
             >R${r}</option>`).join('')}
         </select><span class="car" aria-hidden="true"></span></span>
-      ${PE.goal?`<div class="pe-take">
-        <p>取到 <b class="num">${ms.length}</b> 条测过的单点突变${
-          ms.filter(x=>x.rejudged).length?'，其中 <b class="num">'+ms.filter(x=>x.rejudged).length
-            +'</b> 条复核改判过':''}。组合突变不是单点，没有取进来。</p>
+      ${PE.goal?(()=>{const sp=peMeasuredSplit(p,PE.goal,PE.mRound);
+       const rj=ms.filter(x=>x.rejudged).length, cb=ms.filter(x=>x.n>1).length;
+       return `<div class="pe-kind" role="group" aria-label="取哪一类突变">
+        ${[['single','只要单点',sp.single],['all','单点和组合都要',sp.all]].map(([k,n,c])=>
+          `<button type="button" class="pill${PE.mKind===k?' on':''}" data-pe-mkind="${k}"
+            aria-pressed="${PE.mKind===k}">${n} <small>${c}</small></button>`).join('')}
+       </div>
+       <div class="pe-take">
+        <p>取到 <b class="num">${ms.length}</b> 条测过的突变${
+          cb?'（其中 <b class="num">'+cb+'</b> 条是组合）':''}${
+          rj?'，<b class="num">'+rj+'</b> 条复核改判过':''}。${
+          PE.mKind==='single'&&sp.combo
+            ? '这个范围里还有 <b class="num">'+sp.combo+'</b> 条组合突变没取进来。'
+            : ''}</p>
         ${ms.length?`<div class="pe-take-list">${ms.slice(0,12).map(x=>
-          '<span class="pe-chip'+(x.rejudged?' is-rj':'')+'">'+esc(x.mut)+' '
-          +esc(String(x.score))+(x.rejudged?' 改判':'')+'</span>').join('')}${
+          '<span class="pe-chip'+(x.rejudged?' is-rj':'')+(x.n>1?' is-cb':'')+'">'
+          +esc(x.mut)+' '+esc(String(x.score))+(x.rejudged?' 改判':'')+'</span>').join('')}${
           ms.length>12?'<span class="pe-chip is-more">还有 '+(ms.length-12)+' 条</span>':''}</div>`:''}
-      </div>`:'<p class="pe-hint">先把「要提升什么」选上，才知道取哪个字段的分数。</p>'}
+       </div>`})():'<p class="pe-hint">先把「要提升什么」选上，才知道取哪个字段的分数。</p>'}
       ${err('measured')}</div>`:''}
   </section>
 
@@ -28806,6 +28864,7 @@ function peBind(root){
  if(g)g.onchange=()=>{PE.goal=g.value;render()};
  const r=root.querySelector('#pe-round');
  if(r)r.onchange=()=>{PE.mRound=r.value;render()};
+ q('[data-pe-mkind]',b=>b.onclick=()=>{PE.mKind=b.dataset.peMkind;render()});
  q('[data-pe-on]',cb=>cb.onchange=()=>{PE[cb.dataset.peOn]=cb.checked;render()});
  q('[data-pe-focus]',cb=>cb.onchange=()=>{
   const k=cb.dataset.peFocus,i=PE.focus.indexOf(k);
@@ -29147,7 +29206,7 @@ if(MVP){
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
   NAVNAME.batchdetail='批量任务';NAVNAME.cxg='数据库';NAVNAME.scp='数据库';
-  NAV_PARENT.cxg='data';NAV_PARENT.scp='data';
+  NAV_PARENT.cxg='data';NAV_PARENT.scp='data';NAV_PARENT.penew='chat';
   NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
   NAV_PARENT.batchdetail='batchjobs';
   if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
@@ -29325,8 +29384,14 @@ const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
-  return e.asks.map(q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
+  const cards=e.asks.map(q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
     +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>').join('');
+  /* 改造是一件要填表的事，不是一句话能说清的，所以它不是案例卡，是一个入口。
+     MVP 里没有课题项目那一页，这是进改造表单的唯一一条路。 */
+  return cards+(MV_EXPERT==='protein'
+   ? '<button class="qk is-go" type="button" data-mvgo="penew">'
+     +'<span class="qk-ic">'+researchIcon('des')+'</span>开一轮改造</button>'
+   : '');
 };
 
 /* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────
