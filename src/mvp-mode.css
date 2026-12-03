@@ -88,3 +88,7 @@
 .cxg-a{white-space:nowrap}
 .cxg-a .lnk{margin-right:var(--s2)}
 .cxg-t .chip{margin-top:4px;margin-right:4px}
+/* 数据源卡并排 */
+.mv-srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);align-items:stretch}
+.mv-srcs .mv-bt{max-width:none!important}
+@media(max-width:900px){.mv-srcs{grid-template-columns:1fr}}
