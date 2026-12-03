@@ -282,3 +282,12 @@ dl.mv-meta{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s5);m
   border:1px solid var(--line);border-radius:var(--r3)}
 dl.mv-meta dt{font-size:.8125rem;color:var(--ink-4);white-space:nowrap}
 dl.mv-meta dd{margin:0;font-size:.8125rem;color:var(--ink-2)}
+/* 工作台：两栏里的精简行 */
+.mv-wbl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;
+  border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--line-2)}
+.mv-wbr{display:flex;align-items:center;gap:var(--s3);width:100%;
+  padding:var(--s3) var(--s4);border:0;background:var(--surface);cursor:pointer;text-align:left}
+.mv-wbr:hover{background:var(--surface-2)}
+.mv-wbr-t{flex:1 1 auto;min-width:0;font-size:.875rem;font-weight:600;color:var(--ink-2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-wbr-c{flex:0 0 auto;font-size:.8125rem;color:var(--ink-3);white-space:nowrap}

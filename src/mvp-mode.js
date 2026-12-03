@@ -620,6 +620,16 @@ function mvKeyAct(id,act){
   MV_KEYS=MV_KEYS.filter(x=>x.id!==id);render();toast('已删除');return}
 }
 
+/* 工作台上的任务行：一眼扫完就行，细节在各自那一页。
+   所以这里只给名称、状态和那三个数，不重复卡片上的来源和按钮。 */
+function mvWbRow(b){
+ return '<li><button class="mv-wbr" type="button" data-mvbatch="'+esc(b.id)+'">'
+  +'<span class="mv-wbr-t">'+esc(b.n)+'</span>'
+  +mvBTag(b.st)
+  +'<span class="mv-wbr-c num">'+b.all+' · '+b.done+' · '+b.fail+'</span>'
+  +'</button></li>';
+}
+
 /* ── 工作台 ─────────────────────────────────────────────
    打开产品第一眼要回答三件事：有没有事等我处理、什么在跑、今天会自动发生什么。
    所以这一页只展示状态和结论，不在这里做管理——改名、删除、开关都在各自那一页，
@@ -678,7 +688,12 @@ V.workbench=()=>{
      <div class="row" style="align-items:baseline;gap:var(--s2)">
        <h2 class="mv-wb-h grow">批量任务</h2>
        <button class="lnk" type="button" data-mvgo="batchjobs">全部</button></div>
-     <div class="mv-wb-col">${MV_BATCH.slice(0,3).map(mvBatchCard).join('')}</div></section>
+     ${MV_BATCH.length
+       ? '<ul class="mv-wbl">'+MV_BATCH.slice(0,4).map(mvWbRow).join('')+'</ul>'
+       : '<div class="mv-empty"><h2>还没有批量任务</h2>'
+         +'<p>从一段对话提交批次，或者直接新建一个。</p>'
+         +'<button class="btn" type="button" data-mvnewbatch>＋ 新建批量任务</button></div>'}
+   </section>
    <section>
      <div class="row" style="align-items:baseline;gap:var(--s2)">
        <h2 class="mv-wb-h grow">定时任务</h2>
