@@ -5902,6 +5902,87 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 :root[data-mvp-skin="graphite"] #side .nav[aria-current="page"]::before{
   content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
   width:2px;height:1.125rem;border-radius:1px;background:var(--ink)}
+/* 工具卡：输入输出用定义列表，触发词用小 chip */
+.mvt-card .mv-io{margin:var(--s3) 0 0}
+.mvt-card .rs-tag{margin:0 4px 4px 0}
+.mvt-card h2,.mvt-card strong{font-size:.9375rem}
+/* 批量任务表 */
+.mvb-t td{vertical-align:middle}
+.mvb-n{font-weight:600;color:var(--ink)}
+.mvb-c{white-space:nowrap}
+.mvb-c .mut2{margin-left:6px;font-size:.75rem;color:var(--ink-4)}
+.mvb-src{max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-3)}
+.mvb-a{white-space:nowrap;text-align:right}
+.mvb-a .lnk{margin-left:var(--s3)}
+/* ── 新建批量任务 ── */
+/* 原生 dialog 靠 inset:0 + margin:auto 居中；产品里的 .dlg 改过定位，这里要压回来 */
+dialog.nb{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content;
+  border:0;padding:0;background:none;max-width:none;max-height:none;overflow:visible}
+dialog.nb::backdrop{background:rgba(20,24,28,.28)}
+.nb-w{width:min(40rem,92vw);max-height:86vh;display:flex;flex-direction:column;
+  background:var(--surface);border-radius:var(--r4);overflow:hidden;
+  box-shadow:0 12px 40px rgba(16,24,40,.16)}
+.nb-hd{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s5);
+  border-bottom:1px solid var(--line-2)}
+.nb-hd strong{flex:1 1 auto;font-size:.9375rem}
+.nb-x{border:0;background:none;cursor:pointer;color:var(--ink-4);font-size:1rem;line-height:1}
+.nb-x:hover{color:var(--ink)}
+/* 四步进度条 */
+.nb-steps{display:flex;align-items:center;gap:var(--s2);padding:var(--s4) var(--s5) 0}
+.nb-step{flex:1 1 0;display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--ink-4);
+  position:relative;white-space:nowrap}
+.nb-step i{width:8px;height:8px;border-radius:50%;background:var(--surface-3);flex:0 0 auto}
+.nb-step.done i{background:var(--ink-4)}
+.nb-step.on{color:var(--ink);font-weight:600}
+.nb-step.on i{background:var(--ink)}
+.nb-step::after{content:"";position:absolute;left:0;right:0;top:3px;height:1px;
+  background:var(--line-2);z-index:-1}
+.nb-body{flex:1 1 auto;min-height:11rem;overflow:auto;padding:var(--s5)}
+.nb-ft{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s5);
+  border-top:1px solid var(--line-2);background:var(--paper)}
+/* 选工具 */
+.nb-g{margin-bottom:var(--s4)}
+.nb-gt{margin:0 0 var(--s2);font-size:.75rem;color:var(--ink-4)}
+.nb-tool{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;
+  margin:0 var(--s2) var(--s2) 0;padding:var(--s2) var(--s3);min-width:9rem;
+  border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);
+  cursor:pointer;text-align:left}
+.nb-tool:hover{border-color:var(--ink-4)}
+.nb-tool.on{border-color:var(--ink);background:var(--surface-2)}
+.nb-tool b{font-size:.8125rem}
+.nb-tool small{font-size:.6875rem;color:var(--ink-4)}
+/* 条目来源 */
+.nb-lab{margin:0 0 var(--s2);font-size:.75rem;color:var(--ink-4)}
+.nb-src{display:flex;align-items:center;gap:var(--s3);width:100%;margin-bottom:var(--s2);
+  padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--surface);cursor:pointer;text-align:left}
+.nb-src:hover{border-color:var(--ink-4)}
+.nb-src.on{border-color:var(--ink)}
+.nb-r{flex:0 0 auto;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line);
+  position:relative}
+.nb-src.on .nb-r{border-color:var(--ink)}
+.nb-src.on .nb-r::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+.nb-src-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nb-src-t b{font-size:.8125rem}
+.nb-src-t small{font-size:.75rem;color:var(--ink-4);overflow-wrap:anywhere}
+.nb-fmt{flex:0 0 auto;display:flex;gap:4px}
+.nb-fmt .rs-tag{cursor:pointer}
+.nb-fmt .rs-tag:hover{background:var(--surface-3);color:var(--ink)}
+.nb-sub{padding:0 0 var(--s3) calc(15px + var(--s3) + var(--s4))}
+.nb-inline{display:flex;align-items:center;gap:var(--s2);font-size:.8125rem}
+.nb-inline .input{width:8rem;height:2rem;min-height:2rem}
+.nb-drop{margin:0 0 var(--s2);padding:var(--s4);border:1px dashed var(--line);
+  border-radius:var(--r2);background:var(--paper)}
+.nb-file{margin:0 0 4px;font-size:.8125rem}
+.nb-chk{margin:0;font-size:.8125rem;color:var(--ink-2);line-height:1.8}
+.nb-hint{margin:4px 0 0;font-size:.75rem;color:var(--ink-4);line-height:1.7}
+.nb-f{display:flex;flex-direction:column;gap:6px;font-size:.8125rem}
+.nb-sum dt{white-space:nowrap}
+@media(max-width:640px){
+  .nb-steps{flex-wrap:wrap}
+  .nb-step{flex:0 0 auto}
+  .nb-sub{padding-left:0}
+}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -29380,6 +29461,7 @@ function mvBind(root){
   try{mvPaintCalls()}catch(e){}
   try{cxgBind(root)}catch(e){}
   try{scpBind(root)}catch(e){}
+  try{mvtBind(root)}catch(e){}
   /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
   document.querySelectorAll('[data-mvapi]').forEach(b=>
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
@@ -29391,6 +29473,7 @@ function mvBind(root){
   q('[data-mvstop]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvstop,'stop'));
   q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
   q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
+  q('[data-mvnewbatch]',b=>b.onclick=()=>nbOpen());
   q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
   q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
   q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
@@ -29450,13 +29533,15 @@ function mvPaintPills(){
   const r=S.route;
   if(r==='chats')mvPills('chats','.chcard','[data-sopen]',
     el=>mvSessMode(SESSIONS.find(x=>x.id===el.getAttribute('data-sopen'))));
-  if(r==='schedules'||r==='scheduledetail')mvPills('schedules','.st-row','[data-st-pick]',
+  /* 方向只在对话里成立，所以定时任务和批量任务这两页不再按方向筛。
+     留下的是全部对话和侧栏历史——对话本来就属于某个方向。 */
+  if(false)mvPills('schedules','.st-row','[data-st-pick]',
     el=>{const id=el.getAttribute('data-st-pick');
       if(MV_DIR[id])return MV_DIR[id];
       const t=(ST.items||[]).find(x=>x.id===id);
       if(!t)return null;const pr=DB.projects.find(p=>p.id===t.pid);
       const m=pr&&modeOf(pr);return m?m.k:null});
-  if(r==='batchjobs')mvPills('batchjobs','.mv-bt','[data-mvk]',el=>el.getAttribute('data-mvk'));
+
   if(r==='chats')mvChatsTidy();
 }
 /* 全部对话这一页是完整版的，MVP 没有课题：
@@ -29614,12 +29699,37 @@ function mvBatchCard(b){
   +'</article>';
 }
 
+function mvBatchRow(b){
+ const a=MV_BACT[b.st]||MV_BACT.queued;
+ const left=Math.max(0,b.all-b.done-b.fail);
+ return `<tr>
+  <td><button class="lnk mvb-n" type="button" data-mvbatch="${esc(b.id)}">${esc(b.n)}</button>
+    <span class="rs-tag">示例</span></td>
+  <td>${mvBTag(b.st)}</td>
+  <td class="t-sm">${esc(b.tool)}</td>
+  <td class="num mvb-c">${b.all} · ${b.done} · ${b.fail}${
+    (b.st==='running'||b.st==='queued')&&left?' <span class="mut2">待跑 '+left+'</span>':''}</td>
+  <td class="num t-sm">${esc(b.at)}</td>
+  <td class="t-sm mvb-src" title="${esc(b.from)}">「${esc(b.from)}」</td>
+  <td class="mvb-a">
+    ${a.retry?'<button class="lnk" type="button" data-mvretry="'+esc(b.id)+'">重试</button>':''}
+    ${a.stop?'<button class="lnk" type="button" data-mvstop="'+esc(b.id)+'">停止</button>':''}
+    ${a.del?'<button class="lnk" type="button" data-mvdelb="'+esc(b.id)+'">删除</button>':''}
+    <button class="lnk" type="button" data-mvbatch="${esc(b.id)}">打开</button></td>
+ </tr>`;
+}
 V.batchjobs=()=>`<div class="page">
-  <div class="pg-hd"><h1>批量任务</h1></div>
-  ${MV_BATCH.length?`<div class="mv-bt-grid">${MV_BATCH.map(mvBatchCard).join('')}</div>`
-    :`<div class="mv-empty"><h2>还没有批量任务</h2>
-       <p>在对话里说「把这一批都跑一遍」，就会在这里建一个。</p>
-       <button class="btn btn-pri" type="button" data-mvgo="chat">去对话</button></div>`}
+  <div class="pg-hd"><div class="row wrap" style="align-items:flex-end;gap:var(--s4)">
+    <h1 class="grow">批量任务</h1>
+    <button class="btn btn-pri" type="button" data-mvnewbatch>＋ 新建批量任务</button></div></div>
+  ${MV_BATCH.length?`<div class="tbl-wrap"><table class="mvb-t">
+    <thead><tr><th>任务名称</th><th>状态</th><th>工具</th>
+      <th class="num">条数 · 已出 · 失败</th><th class="num">提交</th><th>来源</th>
+      <th><span class="sr">操作</span></th></tr></thead>
+    <tbody>${MV_BATCH.map(mvBatchRow).join('')}</tbody></table></div>`
+   :`<div class="mv-empty"><h2>还没有批量任务</h2>
+      <p>从一段对话提交批次，或者直接新建一个。</p>
+      <button class="btn btn-pri" type="button" data-mvnewbatch>＋ 新建批量任务</button></div>`}
 </div>`;
 
 /* 详情：这一批里每一条的状态。
@@ -29987,6 +30097,312 @@ function mvBatchAct(id,act){
   if(MV_PICK===id)MV_PICK=null;
   if(S.route==='batchdetail')go('batchjobs');else render();
   toast('已删除');return}
+}
+
+/* 工具页（MVP）
+
+   之前这一页是完整版的模型市场（Skills / SCP / 模型），而对话里 @ 得到的
+   是另一套东西——蛋白改造、ΔΔG 预测这些。同一个词指两样东西，
+   用户在对话里挂了一个工具，到这一页找不到它。
+
+   现在这一页就是对话里那一套：@ 能挂的、会被自动叫起的，都在这儿，
+   一个不多一个不少。模型市场降成这一页上的一个入口，它是另一件事——
+   那是「平台接了哪些模型」，不是「这个 agent 手上有什么」。
+
+   方向在这一页只是分组，不是筛选器：方向是对话的设定，
+   不是全站的开关，所以这里不放那条 pill。 */
+
+const MVT={open:''};
+
+function mvtKindSay(a){
+ return a.kind==='agent'?'agent · 多步':'单步工具';
+}
+/* 每个工具归到哪个方向下。两个不认研究对象的单列一组。 */
+function mvtGroups(){
+ const g=EXPERTS.map(e=>({k:e.k,n:e.n,items:AGENTS.filter(a=>a.expert===e.k)}))
+   .filter(x=>x.items.length);
+ const any=AGENTS.filter(a=>a.expert==='*');
+ if(any.length)g.push({k:'*',n:'哪个方向都能用',items:any});
+ return g;
+}
+/* 这个工具能做的事。改造要填表，所以它有自己的入口；
+   别的工具都是在对话里说一句话就用，所以动作是「在对话里用」。 */
+function mvtActions(a){
+ const out=[];
+ if(a.k==='engineer')out.push('<button class="btn" type="button" data-mvtgo="penew">开一轮改造</button>');
+ out.push('<button class="btn" type="button" data-mvtuse="'+esc(a.k)+'">在对话里用</button>');
+ return out.join('');
+}
+function mvtCard(a){
+ return '<article class="mv-bt mvt-card">'
+  +'<div class="row" style="gap:var(--s2);align-items:center">'
+   +'<strong class="grow">'+esc(a.n)+'</strong>'
+   +'<span class="chip '+(a.wired?'c-ok':'c-mut')+'">'+(a.wired?'已接入':'未接入')+'</span></div>'
+  +'<p class="mv-bt-n">'+esc(mvtKindSay(a))+(a.slow?' · 慢':'')
+   +(a.note?'<br>'+esc(a.note):'')+'</p>'
+  +'<dl class="mv-io"><dt>输入</dt><dd>'+esc(a.eats)+'</dd>'
+   +'<dt>输出</dt><dd>'+esc(a.outs)+'</dd></dl>'
+  +'<p class="mv-bt-n">出现这些词时自动调用：'
+   +(a.auto||[]).map(w=>'<span class="rs-tag">'+esc(w)+'</span>').join('')+'</p>'
+  +'<div class="row" style="gap:var(--s2);margin-top:auto">'
+   +'<span class="grow"></span>'+mvtActions(a)+'</div>'
+  +'</article>';
+}
+
+const mvtOriginalShelf=V.shelf;
+V.shelf=()=>{
+ if(!MVP)return mvtOriginalShelf();
+ const gs=mvtGroups();
+ const n=AGENTS.length, on=AGENTS.filter(a=>a.wired).length;
+ return `<div class="page">
+  <div class="pg-hd"><h1>工具</h1>
+    <p class="t-sm">对话里 @ 得到的就是这些，一个不多一个不少。
+      共 ${n} 个，已接入 ${on} 个。</p></div>
+  ${gs.map(g=>`<section class="mv-sec">
+    <h2 class="mv-wb-h">${esc(g.n)}<small class="t-sm"> · ${g.items.length} 个</small></h2>
+    <div class="mv-bt-grid">${g.items.map(mvtCard).join('')}</div>
+  </section>`).join('')}
+  <section class="mv-sec">
+    <h2 class="mv-wb-h">平台接了哪些模型</h2>
+    <article class="mv-bt" style="max-width:34rem">
+      <div class="row" style="gap:var(--s2);align-items:center">
+        <strong class="grow">模型与 Skills 市场</strong></div>
+      <p class="mv-bt-n">AlphaFold2、ESMFold、Protenix 这些，是平台这一层接了什么。
+        上面那些工具用到它们的时候会自己去调，不用你先选。</p>
+      <div class="row" style="gap:var(--s2);margin-top:auto">
+        <span class="grow"></span>
+        <button class="btn" type="button" data-mvtmarket>打开市场</button></div>
+    </article>
+  </section>
+ </div>`;
+};
+
+/* 「在对话里用」：挂成 chip，并切到它所属的方向，然后回到对话。
+   不替用户把话写好——要做什么只有他自己知道。 */
+function mvtUse(k){
+ const a=agentBy(k);if(!a)return;
+ if(a.expert!=='*')MV_EXPERT=a.expert;
+ S.useTools=(S.useTools||[]).concat((S.useTools||[]).indexOf(a.n)>=0?[]:[a.n]);
+ go('chat');
+ setTimeout(()=>{const t=document.getElementById('ask');if(t)t.focus()},60);
+}
+
+function mvtBind(root){
+ if(!MVP)return;
+ const q=(s,f)=>root.querySelectorAll(s).forEach(f);
+ q('[data-mvtuse]',b=>b.onclick=()=>mvtUse(b.dataset.mvtuse));
+ q('[data-mvtgo]',b=>b.onclick=()=>go(b.dataset.mvtgo));
+ /* 市场还是完整版那一页，只是不再占着「工具」这个名字 */
+ q('[data-mvtmarket]',b=>b.onclick=()=>{MVT.open='market';render()});
+}
+
+/* 新建批量任务：四步
+
+   批量任务的本质是「一个工具 × 一批条目」，所以第一步必须是选工具——
+   条目长什么样完全由工具决定，模板的列也是按工具生成的，
+   一张通用表装不下 ΔΔG 预测的「编号, 突变, 序列」和暗病毒的「SRA 号, 宿主」。
+
+   上传不是唯一入口：暗病毒单样本 6-8 GB，上传这条路走不通，
+   它的条目是 SRA 号，端砚按号去取。所以条目来源给了三条路。
+
+   校验要说清第几行第几列不对，不能让人提交完才发现。
+   这一版没有后端，所以「上传」是把文件读进来数行数，不发出去，弹窗里写明了。 */
+
+const NB={open:false,step:0,tool:'',name:'',src:'have',file:null,rows:0,bad:[],picked:0};
+const NB_STEPS=['选工具','命名','给条目','确认'];
+
+/* 模板的列按工具生成 */
+const NB_COLS={
+ ddg:['编号','突变','序列（可选）'],
+ fold:['编号','序列'],
+ homo:['编号','序列'],
+ parse:['编号','序列'],
+ design:['编号','结构文件'],
+ recheck:['编号','设计序列'],
+ engineer:['野生型编号','序列','目标指标'],
+ lit:['问题'],
+ eviden:['结论']
+};
+function nbCols(k){return NB_COLS[k]||['编号','内容']}
+function nbTool(){return agentBy(NB.tool)}
+function nbHaveSay(){
+ const t=nbTool();if(!t)return '';
+ if(t.expert==='protein')return '候选库里测过和没测过的变体、上一轮的排序结果';
+ if(t.expert==='*')return '上一轮的结论、对话里引用过的材料';
+ return '这个方向的数据集';
+}
+function nbCanNext(){
+ if(NB.step===0)return !!NB.tool;
+ if(NB.step===1)return !!NB.name.trim();
+ if(NB.step===2)return NB.src==='have'?NB.picked>0:(NB.src==='upload'?NB.rows>0:true);
+ return true;
+}
+function nbCount(){
+ return NB.src==='have'?NB.picked:NB.rows;
+}
+
+function nbBody(){
+ const t=nbTool();
+ if(NB.step===0){
+  const gs=mvtGroups();
+  return '<div class="nb-tools">'+gs.map(g=>
+   '<div class="nb-g"><p class="nb-gt">'+esc(g.n)+'</p>'
+   +g.items.map(a=>'<button type="button" class="nb-tool'+(NB.tool===a.k?' on':'')+'"'
+     +' data-nbtool="'+esc(a.k)+'" aria-pressed="'+(NB.tool===a.k)+'">'
+     +'<b>'+esc(a.n)+'</b><small>'+esc(a.kind==='agent'?'agent · 多步':a.outs)+'</small>'
+     +'</button>').join('')+'</div>').join('')+'</div>';
+ }
+ if(NB.step===1){
+  return '<label class="nb-f"><span>任务名称</span>'
+   +'<input class="input" id="nb-name" value="'+esc(NB.name)+'"></label>'
+   +'<p class="nb-hint">默认用工具名加日期，改成你认得出的那个。</p>';
+ }
+ if(NB.step===2){
+  const cols=nbCols(NB.tool);
+  const row=(k,n,sub,extra)=>'<button type="button" class="nb-src'+(NB.src===k?' on':'')+'"'
+    +' data-nbsrc="'+k+'" aria-pressed="'+(NB.src===k)+'">'
+    +'<span class="nb-r"></span>'
+    +'<span class="nb-src-t"><b>'+esc(n)+'</b><small>'+esc(sub)+'</small></span>'
+    +(extra||'')+'</button>';
+  return '<p class="nb-lab">条目来源</p>'
+   +row('have','从端砚已有的选',nbHaveSay())
+   +(NB.src==='have'?'<div class="nb-sub">'
+     +'<label class="nb-inline"><span>选多少条</span>'
+     +'<input class="input num" id="nb-pick" value="'+(NB.picked||'')+'" placeholder="例如 240"></label>'
+     +'<p class="nb-hint">候选库尚未接通，先填个数。真接上之后这里是一张可勾选的表。</p>'
+     +'</div>':'')
+   +row('tpl','下载模板','按「'+esc((t||{}).n||'')+'」生成的列：'+cols.join(', '),
+     '<span class="nb-fmt">'+['json','csv','xlsx'].map(x=>
+       '<span class="rs-tag" data-nbfmt="'+x+'">'+x+'</span>').join('')+'</span>')
+   +row('upload','上传任务文件','把填好的模板传回来')
+   +(NB.src==='upload'?'<div class="nb-drop">'
+     +'<input type="file" id="nb-file" accept=".csv,.tsv,.json,.txt" hidden>'
+     +(NB.file
+       ? '<p class="nb-file"><b>'+esc(NB.file.n)+'</b> <span class="mut2">'+esc(NB.file.s)+'</span></p>'
+         +'<p class="nb-chk">'+(NB.bad.length
+            ? '读到 <b class="num">'+NB.rows+'</b> 行 · <b class="num">'+NB.bad.length
+              +'</b> 行缺少「'+esc(cols[1]||cols[0])+'」列（第 '
+              +NB.bad.slice(0,3).map(x=>'<b class="num">'+x+'</b>').join('、')+' 行'
+              +(NB.bad.length>3?' 等':'')+'）'
+            : '读到 <b class="num">'+NB.rows+'</b> 行，没有发现缺列')+'</p>'
+       : '<button class="btn" type="button" data-nbpick>选择文件</button>'
+         +'<p class="nb-hint">只在这台电脑上读一遍行数和列，不会传出去。</p>')
+     +'</div>':'');
+ }
+ const t2=nbTool()||{};
+ return '<dl class="mv-meta nb-sum">'
+  +'<dt>工具</dt><dd>'+esc(t2.n||'')+'<span class="chip c-mut" style="margin-left:6px">未接入</span></dd>'
+  +'<dt>名称</dt><dd>'+esc(NB.name)+'</dd>'
+  +'<dt>条目</dt><dd class="num">'+nbCount()+' 条'
+   +(NB.src==='have'?'（从端砚已有的选）':NB.src==='upload'?'（上传文件）':'')+'</dd>'
+  +'<dt>预计</dt><dd>工具未接入，提交后会一直排队</dd>'
+  +'</dl>'
+  +'<p class="nb-hint">提交之后它会出现在批量任务列表里，状态「排队中」。</p>';
+}
+
+function nbRender(){
+ const d=document.getElementById('nbdlg');if(!d)return;
+ d.querySelector('.nb-steps').innerHTML=NB_STEPS.map((n,i)=>
+  '<span class="nb-step'+(i===NB.step?' on':'')+(i<NB.step?' done':'')+'">'
+  +'<i></i>'+esc(n)+'</span>').join('');
+ d.querySelector('.nb-body').innerHTML=nbBody();
+ d.querySelector('[data-nbnext]').disabled=!nbCanNext();
+ d.querySelector('[data-nbnext]').textContent=NB.step===3?'提交':'下一步';
+ d.querySelector('[data-nbback]').hidden=NB.step===0;
+ nbBind(d);
+}
+
+function nbBind(d){
+ const q=(s,f)=>d.querySelectorAll(s).forEach(f);
+ q('[data-nbtool]',b=>b.onclick=()=>{
+   NB.tool=b.dataset.nbtool;
+   const t=nbTool();
+   const dd=new Date();
+   NB.name=(t?t.n:'批量任务')+' · '+(dd.getMonth()+1)+'-'+String(dd.getDate()).padStart(2,'0');
+   nbRender()});
+ q('[data-nbsrc]',b=>b.onclick=()=>{NB.src=b.dataset.nbsrc;nbRender()});
+ q('[data-nbfmt]',b=>b.onclick=ev=>{ev.stopPropagation();nbTemplate(b.dataset.nbfmt)});
+ const nm=d.querySelector('#nb-name');
+ if(nm)nm.oninput=()=>{NB.name=nm.value;
+   d.querySelector('[data-nbnext]').disabled=!nbCanNext()};
+ const pk=d.querySelector('#nb-pick');
+ if(pk)pk.oninput=()=>{NB.picked=Math.max(0,parseInt(pk.value,10)||0);
+   d.querySelector('[data-nbnext]').disabled=!nbCanNext()};
+ q('[data-nbpick]',b=>b.onclick=()=>d.querySelector('#nb-file').click());
+ const fi=d.querySelector('#nb-file');
+ if(fi)fi.onchange=()=>{
+   const f=fi.files&&fi.files[0];if(!f)return;
+   const rd=new FileReader();
+   rd.onload=()=>{
+     const lines=String(rd.result||'').split(/\r?\n/).filter(x=>x.trim());
+     const head=lines.length?lines[0]:'';
+     const sep=head.indexOf('\t')>=0?'\t':',';
+     const want=head.split(sep).length;
+     const bad=[];
+     lines.slice(1).forEach((ln,i)=>{if(ln.split(sep).length<want)bad.push(i+2)});
+     NB.rows=Math.max(0,lines.length-1);NB.bad=bad;
+     NB.file={n:f.name,s:(f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':Math.round(f.size/1024)+' KB')};
+     nbRender();
+   };
+   rd.readAsText(f.slice(0,2*1024*1024));
+ };
+}
+/* 模板按工具的列生成，在本地下载，不经过任何服务 */
+function nbTemplate(fmt){
+ const cols=nbCols(NB.tool), t=nbTool();
+ const base=(t?t.n:'batch')+'-模板';
+ let text='',mime='text/plain';
+ if(fmt==='json'){text=JSON.stringify([Object.fromEntries(cols.map(c=>[c,'']))],null,1);mime='application/json'}
+ else{text=cols.join(',')+'\n';mime='text/csv'}
+ const blob=new Blob([text],{type:mime+';charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download=base+'.'+(fmt==='xlsx'?'csv':fmt);
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ if(fmt==='xlsx')toast('给的是 csv：Excel 能直接打开，省掉一个依赖');
+ else toast('模板已下载');
+}
+function nbSubmit(){
+ const t=nbTool();if(!t)return;
+ const n=nbCount();
+ MV_BATCH.unshift({
+  id:'nb'+Date.now(), n:NB.name.trim()||t.n, k:(t.expert==='*'?'protein':t.expert),
+  st:'queued', tool:t.n, all:n, done:0, fail:0,
+  at:'刚刚', from:'新建批量任务',
+  note:'工具未接入，该批次将一直排队'
+ });
+ nbClose();go('batchjobs');
+ toast('已提交：'+n+' 条，排队中');
+}
+function nbClose(){
+ const d=document.getElementById('nbdlg');
+ if(d){try{d.close()}catch(e){}d.remove()}
+ NB.open=false;
+}
+function nbOpen(){
+ Object.assign(NB,{open:true,step:0,tool:'',name:'',src:'have',file:null,rows:0,bad:[],picked:0});
+ const d=document.createElement('dialog');
+ d.id='nbdlg';d.className='dlg nb';
+ d.innerHTML='<div class="nb-w">'
+  +'<div class="nb-hd"><strong>新建批量任务</strong>'
+   +'<button class="nb-x" type="button" data-nbclose aria-label="关闭">✕</button></div>'
+  +'<div class="nb-steps"></div>'
+  +'<div class="nb-body"></div>'
+  +'<div class="nb-ft"><button class="lnk" type="button" data-nbback>上一步</button>'
+   +'<span class="grow"></span>'
+   +'<button class="lnk" type="button" data-nbclose>取消</button>'
+   +'<button class="btn btn-pri" type="button" data-nbnext>下一步</button></div>'
+  +'</div>';
+ document.body.appendChild(d);
+ d.querySelectorAll('[data-nbclose]').forEach(b=>b.onclick=nbClose);
+ d.querySelector('[data-nbback]').onclick=()=>{if(NB.step>0){NB.step--;nbRender()}};
+ d.querySelector('[data-nbnext]').onclick=()=>{
+   if(!nbCanNext())return;
+   if(NB.step<3){NB.step++;nbRender()}else nbSubmit();
+ };
+ d.addEventListener('close',()=>{d.remove();NB.open=false});
+ d.showModal();
+ nbRender();
 }
 
 /* 数据库 → CZ CELLxGENE Discover

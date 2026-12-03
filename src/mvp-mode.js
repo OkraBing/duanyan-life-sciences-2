@@ -173,6 +173,7 @@ function mvBind(root){
   try{mvPaintCalls()}catch(e){}
   try{cxgBind(root)}catch(e){}
   try{scpBind(root)}catch(e){}
+  try{mvtBind(root)}catch(e){}
   /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
   document.querySelectorAll('[data-mvapi]').forEach(b=>
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
@@ -184,6 +185,7 @@ function mvBind(root){
   q('[data-mvstop]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvstop,'stop'));
   q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
   q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
+  q('[data-mvnewbatch]',b=>b.onclick=()=>nbOpen());
   q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
   q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
   q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
@@ -243,13 +245,15 @@ function mvPaintPills(){
   const r=S.route;
   if(r==='chats')mvPills('chats','.chcard','[data-sopen]',
     el=>mvSessMode(SESSIONS.find(x=>x.id===el.getAttribute('data-sopen'))));
-  if(r==='schedules'||r==='scheduledetail')mvPills('schedules','.st-row','[data-st-pick]',
+  /* 方向只在对话里成立，所以定时任务和批量任务这两页不再按方向筛。
+     留下的是全部对话和侧栏历史——对话本来就属于某个方向。 */
+  if(false)mvPills('schedules','.st-row','[data-st-pick]',
     el=>{const id=el.getAttribute('data-st-pick');
       if(MV_DIR[id])return MV_DIR[id];
       const t=(ST.items||[]).find(x=>x.id===id);
       if(!t)return null;const pr=DB.projects.find(p=>p.id===t.pid);
       const m=pr&&modeOf(pr);return m?m.k:null});
-  if(r==='batchjobs')mvPills('batchjobs','.mv-bt','[data-mvk]',el=>el.getAttribute('data-mvk'));
+
   if(r==='chats')mvChatsTidy();
 }
 /* 全部对话这一页是完整版的，MVP 没有课题：
@@ -407,12 +411,37 @@ function mvBatchCard(b){
   +'</article>';
 }
 
+function mvBatchRow(b){
+ const a=MV_BACT[b.st]||MV_BACT.queued;
+ const left=Math.max(0,b.all-b.done-b.fail);
+ return `<tr>
+  <td><button class="lnk mvb-n" type="button" data-mvbatch="${esc(b.id)}">${esc(b.n)}</button>
+    <span class="rs-tag">示例</span></td>
+  <td>${mvBTag(b.st)}</td>
+  <td class="t-sm">${esc(b.tool)}</td>
+  <td class="num mvb-c">${b.all} · ${b.done} · ${b.fail}${
+    (b.st==='running'||b.st==='queued')&&left?' <span class="mut2">待跑 '+left+'</span>':''}</td>
+  <td class="num t-sm">${esc(b.at)}</td>
+  <td class="t-sm mvb-src" title="${esc(b.from)}">「${esc(b.from)}」</td>
+  <td class="mvb-a">
+    ${a.retry?'<button class="lnk" type="button" data-mvretry="'+esc(b.id)+'">重试</button>':''}
+    ${a.stop?'<button class="lnk" type="button" data-mvstop="'+esc(b.id)+'">停止</button>':''}
+    ${a.del?'<button class="lnk" type="button" data-mvdelb="'+esc(b.id)+'">删除</button>':''}
+    <button class="lnk" type="button" data-mvbatch="${esc(b.id)}">打开</button></td>
+ </tr>`;
+}
 V.batchjobs=()=>`<div class="page">
-  <div class="pg-hd"><h1>批量任务</h1></div>
-  ${MV_BATCH.length?`<div class="mv-bt-grid">${MV_BATCH.map(mvBatchCard).join('')}</div>`
-    :`<div class="mv-empty"><h2>还没有批量任务</h2>
-       <p>在对话里说「把这一批都跑一遍」，就会在这里建一个。</p>
-       <button class="btn btn-pri" type="button" data-mvgo="chat">去对话</button></div>`}
+  <div class="pg-hd"><div class="row wrap" style="align-items:flex-end;gap:var(--s4)">
+    <h1 class="grow">批量任务</h1>
+    <button class="btn btn-pri" type="button" data-mvnewbatch>＋ 新建批量任务</button></div></div>
+  ${MV_BATCH.length?`<div class="tbl-wrap"><table class="mvb-t">
+    <thead><tr><th>任务名称</th><th>状态</th><th>工具</th>
+      <th class="num">条数 · 已出 · 失败</th><th class="num">提交</th><th>来源</th>
+      <th><span class="sr">操作</span></th></tr></thead>
+    <tbody>${MV_BATCH.map(mvBatchRow).join('')}</tbody></table></div>`
+   :`<div class="mv-empty"><h2>还没有批量任务</h2>
+      <p>从一段对话提交批次，或者直接新建一个。</p>
+      <button class="btn btn-pri" type="button" data-mvnewbatch>＋ 新建批量任务</button></div>`}
 </div>`;
 
 /* 详情：这一批里每一条的状态。
