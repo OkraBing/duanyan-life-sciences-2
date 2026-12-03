@@ -41,7 +41,7 @@ function mvtCard(a){
    +(a.note?'<br>'+esc(a.note):'')+'</p>'
   +'<dl class="mv-io"><dt>输入</dt><dd>'+esc(a.eats)+'</dd>'
    +'<dt>输出</dt><dd>'+esc(a.outs)+'</dd></dl>'
-  +'<p class="mv-bt-n">说到这些词会自动叫起它：'
+  +'<p class="mv-bt-n">出现这些词时自动调用：'
    +(a.auto||[]).map(w=>'<span class="rs-tag">'+esc(w)+'</span>').join('')+'</p>'
   +'<div class="row" style="gap:var(--s2);margin-top:auto">'
    +'<span class="grow"></span>'+mvtActions(a)+'</div>'

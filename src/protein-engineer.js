@@ -127,8 +127,8 @@ function peErrors(p){
  if(PE.useMeasured&&PE.goal&&!peMeasured(p,PE.goal,PE.mRound).length){
   const sp=peMeasuredSplit(p,PE.goal,PE.mRound);
   e.measured=(PE.mKind==='single'&&sp.combo)
-   ? '这个范围里没有测过的单点，但有 '+sp.combo+' 条组合突变——把上面切到「单点和组合都要」'
-   : '这个范围里没有测过的突变，换个轮次或取消勾选';
+   ? '这个范围内没有已测单点，但有 '+sp.combo+' 条组合突变——把上面切到「单点与组合」'
+   : '这个范围内没有已测突变，换一个轮次或取消勾选';
  }
  return e;
 }
@@ -245,7 +245,7 @@ V.penew=()=>{
     <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:4px;min-width:0">
         <h1>蛋白改造</h1>
-        <p class="pe-sub">给野生型和想提升的方向，再告诉它你手上还有什么。</p>
+        <p class="pe-sub">填写野生型与改造方向；其余有就填。</p>
       </div>
     </div>
   </div>
@@ -277,10 +277,10 @@ V.penew=()=>{
   </section>
 
   <section class="pe-sec">
-    <h2>你手上还有什么？<small>都可以不填</small></h2>
+    <h2>可选输入<small>有就填，没有就空着</small></h2>
 
     <label class="pe-opt"><input type="checkbox" data-pe-on="useList" ${PE.useList?'checked':''}>
-      <span><b>一批候选序列</b><em>给了它就只做排序，不再生成新的</em></span></label>
+      <span><b>候选序列清单</b><em>填了就只做排序，不再生成新的</em></span></label>
     ${PE.useList?`<div class="pe-sub-f">
       <textarea class="input num" id="pe-list" rows="4" spellcheck="false"
         placeholder="一行一条，或用逗号分隔。可以是序列，也可以是 R59Q 这样的突变写法">${esc(PE.listText)}</textarea>
@@ -288,7 +288,7 @@ V.penew=()=>{
       ${err('list')}</div>`:''}
 
     <label class="pe-opt"><input type="checkbox" data-pe-on="useAnchor" ${PE.useAnchor?'checked':''}>
-      <span><b>一个已验证的突变</b><em>在它的基础上找组合；它本身也可以是组合</em></span></label>
+      <span><b>已验证的突变（锚点）</b><em>在它的基础上找组合；锚点本身也可以是组合</em></span></label>
     ${PE.useAnchor?`<div class="pe-sub-f"><div class="pe-anchor-row">
       <label class="pe-inline"><span>突变</span>
         <input class="input num" id="pe-anchor" value="${esc(PE.anchorMut)}"
@@ -306,7 +306,7 @@ V.penew=()=>{
     <!-- 这一项是端砚独有的：场景 D 要的「一批单点突变及其实测分数」，
          候选库里已经有了，而且带得出每条的来源、处置和复核改判。 -->
     <label class="pe-opt"><input type="checkbox" data-pe-on="useMeasured" ${PE.useMeasured?'checked':''}>
-      <span><b>一批测过的突变及实测分数</b><em>从本课题候选库直接取，不用导 CSV</em></span></label>
+      <span><b>已测突变与实测分数</b><em>从本课题候选库选取，无需导出 CSV</em></span></label>
     ${PE.useMeasured?`<div class="pe-sub-f">
       <span class="ctl ctl-sel"><label class="sr" for="pe-round">取哪一轮</label>
         <select id="pe-round">
@@ -317,16 +317,16 @@ V.penew=()=>{
       ${PE.goal?(()=>{const sp=peMeasuredSplit(p,PE.goal,PE.mRound);
        const rj=ms.filter(x=>x.rejudged).length, cb=ms.filter(x=>x.n>1).length;
        return `<div class="pe-kind" role="group" aria-label="取哪一类突变">
-        ${[['single','只要单点',sp.single],['all','单点和组合都要',sp.all]].map(([k,n,c])=>
+        ${[['single','仅单点',sp.single],['all','单点与组合',sp.all]].map(([k,n,c])=>
           `<button type="button" class="pill${PE.mKind===k?' on':''}" data-pe-mkind="${k}"
             aria-pressed="${PE.mKind===k}">${n} <small>${c}</small></button>`).join('')}
        </div>
        <div class="pe-take">
-        <p>取到 <b class="num">${ms.length}</b> 条测过的突变${
+        <p>已选 <b class="num">${ms.length}</b> 条已测突变${
           cb?'（其中 <b class="num">'+cb+'</b> 条是组合）':''}${
           rj?'，<b class="num">'+rj+'</b> 条复核改判过':''}。${
           PE.mKind==='single'&&sp.combo
-            ? '这个范围里还有 <b class="num">'+sp.combo+'</b> 条组合突变没取进来。'
+            ? '另有 <b class="num">'+sp.combo+'</b> 条组合突变未选入。'
             : ''}</p>
         ${ms.length?`<div class="pe-take-list">${ms.slice(0,12).map(x=>
           '<span class="pe-chip'+(x.rejudged?' is-rj':'')+(x.n>1?' is-cb':'')+'">'
@@ -350,7 +350,7 @@ V.penew=()=>{
   <!-- 输出形态是推导出来的，不是选出来的。研究员说得出自己有什么，
        说不出该选哪个算法——所以这句话由产品来写。 -->
   <section class="pe-say">
-    <h2>这一轮会得到什么</h2>
+    <h2>本轮产出</h2>
     <ul class="pe-have">${say.have.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
     <p class="pe-out">${say.out.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>
   </section>

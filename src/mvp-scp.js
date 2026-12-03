@@ -55,10 +55,10 @@ V.scp=()=>{
   <div class="card mv-note">
     <strong>为什么要这个源</strong>
     <p>cellxgene 那边 ${CXG.total} 个数据集里带扰动的只有 ${CXG.perturb} 个，一个 CRISPR 都没有，
-       撑不起扰动预测。这里三类扰动都有：
+       不足以支撑扰动预测。这里三类扰动都有：
        ${SCP_BRANCH.map(([k,n])=>esc(n)+' <b class="num">'+scpCount(k)+'</b> 个').join('、')}，
        另有 <b class="num">${SCP.comb}</b> 个文件标了组合扰动。</p>
-    <p>格式是 h5ad，单细胞这边通用的那一种，拿来就能用，不用先转格式。</p>
+    <p>格式是 h5ad，单细胞领域的通用格式，可直接使用，无需转换格式。</p>
     <p class="t-sm">${esc(SCP.at)} 的快照。文件名、大小、下载直链来自 Zenodo（版本 ${esc(SCP.ver)}）；
        扰动类型、物种、方法、组织、扰动数来自 scPerturb 仓库 2022-09 的那张表，
        所以 2023 年以后新加的 ${SCP.files-SCP.labeled} 个文件对不上，类型写「未标注」，没有猜。</p>

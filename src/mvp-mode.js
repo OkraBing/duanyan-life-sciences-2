@@ -70,8 +70,8 @@ function mvHintHtml(){
   const t=(S.ask||'').trim();
   if(!MVP||!t)return '';
   const h=mvHit(t);
-  const a=h.tools.length?'会用到：'+h.tools.map(x=>esc(x.n)).join('、'):'';
-  const b=h.guess?'按关键词判断：'+esc(h.guess.n):'';
+  const a=h.tools.length?'将调用 '+h.tools.map(x=>esc(x.n)).join('、'):'';
+  const b=h.guess?'方向 '+esc(h.guess.n)+'（按关键词判断）':'';
   return [b,a].filter(Boolean).join('，');
 }
 
@@ -357,7 +357,7 @@ const MV_BACT={
 let MV_BATCH=[
  {id:'b1',n:'R5 候选 ΔTm 打分',k:'protein',st:'running',tool:'ΔΔG 预测',
   all:240,done:184,fail:3,at:'今天 09:40',from:'用实测数据训一个 ΔTm 打分器',
-  note:'对 R5 的候选逐条打分，结果回到候选库'},
+  note:'对 R5 的候选逐条打分，结果写回候选库'},
  {id:'b2',n:'Barnase 界面残基扫描',k:'protein',st:'done',tool:'结构预测',
   all:96,done:96,fail:0,at:'昨天 14:05',from:'结合界面上哪几个残基最保守',
   note:'界面上每个位点各跑一次'},
@@ -366,10 +366,10 @@ let MV_BATCH=[
   note:'48 条序列各查一次同源'},
  {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'证据链检索',
   all:1260,done:0,fail:0,at:'11-29 15:12',from:'这批 vOTU 里哪些是科级新',
-  note:'vOTU 表还没接进来，这一批开不了'},
+  note:'vOTU 表未接入，该批次无法提交'},
  {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'证据链检索',
   all:320,done:296,fail:24,at:'11-25 10:31',from:'这个扰动的预测和 mean baseline 比怎么样',
-  note:'24 条缺对照，没算出来'}
+  note:'24 条缺对照，未产出结果'}
 ];
 function mvBatchBy(id){return MV_BATCH.find(b=>b.id===id)}
 function mvBTag(st){const x=MV_BST[st]||MV_BST.queued;
@@ -425,7 +425,7 @@ function mvBCounts(b){
 }
 const MV_RST={done:'已出结果',failed:'失败',running:'进行中',queued:'待跑',
   blocked:'缺数据',stopped:'已停止'};
-const MV_RWHY={failed:'缺对照，没算出来',blocked:'上游数据没接进来',stopped:'批次停了'};
+const MV_RWHY={failed:'缺对照，未产出结果',blocked:'上游数据未接入',stopped:'批次已停止'};
 function mvBatchRows(b,st){
  const K=(MODES.find(m=>m.k===b.k)||{}).cand;
  const pre=(typeof CANDKIND!=='undefined'&&CANDKIND[K]&&CANDKIND[K].pre)||'ITEM';
@@ -493,7 +493,7 @@ V.batchdetail=()=>{
 };
 
 /* ── API Key ───────────────────────────────────────────
-   这一页要回答三件事：怎么调、能调什么、我的 key 现在什么情况。
+   这一页要回答三件事：调用方式、可用能力、我的 Key 现在什么情况。
    key 可以改名、可以停用；不能改的是 key 本身——完整值只在新建时出现一次。 */
 let MV_KEYS=[
  {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28',last:'今天 09:12',calls:1284,on:true},
@@ -504,7 +504,7 @@ V.apikey=()=>`<div class="page">
   <div class="pg-hd"><h1>API Key</h1></div>
 
   <section class="mv-sec">
-    <h2 class="mv-wb-h">怎么调</h2>
+    <h2 class="mv-wb-h">调用方式</h2>
     <div class="card mv-meta" style="display:flex;flex-direction:column;gap:var(--s3)">
       <code class="mv-code">POST https://duanyan.example/v1/chat</code>
       <pre class="mv-code mv-pre">${esc([
@@ -512,12 +512,12 @@ V.apikey=()=>`<div class="page">
         '  -H "Authorization: Bearer $DUANYAN_API_KEY" \\',
         '  -d \'{"expert":"protein","input":"从 R5 选 24 条测 ΔTm"}\''
       ].join('\n'))}</pre>
-      <p class="t-sm">expert 不传就按内容分发，和界面上「通用」是同一套判断。</p>
+      <p class="t-sm">不传 expert 时按内容分发，与界面上的「通用」是同一套判断。</p>
     </div>
   </section>
 
   <section class="mv-sec">
-    <h2 class="mv-wb-h">能调什么</h2>
+    <h2 class="mv-wb-h">可用能力</h2>
     <div class="tbl-wrap"><table>
       <thead><tr><th>expert</th><th>方向</th><th>这个方向的工具</th></tr></thead>
       <tbody>${EXPERTS.map(e=>`<tr>
@@ -525,12 +525,12 @@ V.apikey=()=>`<div class="page">
         <td>${esc(e.n)}</td>
         <td class="t-sm">${mvAgentsFor(e.k).map(a=>esc(a.n)).join('、')}</td>
       </tr>`).join('')}</tbody></table></div>
-    <p class="t-sm">工具都还没接进来，调用会排队。</p>
+    <p class="t-sm">工具均未接入，调用将排队。</p>
   </section>
 
   <section class="mv-sec">
     <div class="row" style="align-items:baseline;gap:var(--s2)">
-      <h2 class="mv-wb-h grow">我的 key</h2>
+      <h2 class="mv-wb-h grow">我的 Key</h2>
       <button class="btn" type="button" data-mvnewkey>新建 key</button></div>
     ${MV_KEYS.length?`<div class="tbl-wrap"><table>
       <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th>
@@ -546,9 +546,9 @@ V.apikey=()=>`<div class="page">
           <button class="lnk" type="button" data-mvktoggle="${esc(k.id)}">${k.on?'停用':'启用'}</button>
           <button class="lnk" type="button" data-mvkdel="${esc(k.id)}">删除</button></td>
       </tr>`).join('')}</tbody></table></div>
-      <p class="t-sm">完整的 key 只在新建时显示一次，之后只看得到前缀。停用是立刻生效的，删了不能恢复。</p>`
+      <p class="t-sm">完整 Key 仅在新建时显示一次，之后只保留前缀。停用立即生效；删除不可恢复。</p>`
     :`<div class="mv-empty"><h2>还没有 key</h2>
-       <p>建一个，就能在界面之外调这些能力。</p>
+       <p>新建一个，即可在界面之外调用这些能力。</p>
        <button class="btn btn-pri" type="button" data-mvnewkey>新建 key</button></div>`}
   </section>
 </div>`;
@@ -561,7 +561,7 @@ function mvKeyAct(id,act){
   return}
  if(act==='toggle'){k.on=!k.on;render();toast(k.on?'已启用':'已停用');return}
  if(act==='del'){
-  if(!confirm('删除「'+k.n+'」？用它的调用会立刻失败，删了不能恢复。'))return;
+  if(!confirm('删除「'+k.n+'」？用它的调用会立即失败，且不可恢复。'))return;
   MV_KEYS=MV_KEYS.filter(x=>x.id!==id);render();toast('已删除');return}
 }
 
@@ -573,11 +573,11 @@ function mvNeedsYou(){
  const out=[];
  MV_BATCH.forEach(b=>{
   if(b.st==='partial'||b.st==='failed')
-   out.push({t:b.n,d:b.fail+' 条失败，可以重试',go:'batch:'+b.id});
+   out.push({t:b.n,d:b.fail+' 条失败',go:'batch:'+b.id});
   else if(b.st==='blocked')
    out.push({t:b.n,d:b.note,go:'batch:'+b.id});
   else if(b.st==='done')
-   out.push({t:b.n,d:'已完成，'+b.done+' 条结果可以看',go:'batch:'+b.id});
+   out.push({t:b.n,d:'已完成 · '+b.done+' 条结果',go:'batch:'+b.id});
  });
  return out;
 }
@@ -607,11 +607,11 @@ V.workbench=()=>{
  return `<div class="page">
   <div class="pg-hd">
     <h1>${esc(mvGreet())}</h1>
-    <p class="t-sm">${need.length?need.length+' 件等你看':'没有等你看的'} ·
-      ${run.length} 个批量任务在跑 · ${sch.length} 个定时任务开着</p>
+    <p class="t-sm">${need.length?need.length+' 项待办':'暂无待办'} ·
+      ${run.length} 个批量任务运行中 · ${sch.length} 个定时任务已启用</p>
   </div>
   ${need.length?`<section class="mv-sec">
-    <h2 class="mv-wb-h">等你看</h2>
+    <h2 class="mv-wb-h">待办事项</h2>
     <ul class="mv-need">${need.map(x=>`<li>
       <button class="mv-need-b" type="button" data-mvopen="${esc(x.go)}">
         <span class="mv-need-t">${esc(x.t)}</span>
@@ -656,13 +656,13 @@ function mvCallCard(txt){
    picked.length?'@ 指定 '+picked.length+' 个':'',
    h.tools.length?'关键词命中 '+h.tools.length+' 个':''].filter(Boolean).join(' · ');
  return '<section class="kard mv-call"><div class="kard-h">'
-  +'<strong>叫起 '+all.length+' 个工具</strong><span class="grow"></span>'
+  +'<strong>调用 '+all.length+' 个工具</strong><span class="grow"></span>'
   +'<span class="t-xs mut2">'+esc(why)+'</span></div>'
   +'<div class="kard-b col" style="gap:var(--s2)">'
   +all.map(a=>'<div class="mv-call-r">'
     +'<span class="mv-bt-st'+(a.wired?' is-run':'')+'">'+(a.wired?'可调用':'未接入')+'</span>'
     +'<span class="mv-call-n">'+esc(a.n)+'</span>'
-    +'<span class="mv-call-d">'+esc(a.kind==='agent'?'多步，自己会调下面那些工具':a.outs)+'</span>'
+    +'<span class="mv-call-d">'+esc(a.kind==='agent'?'多步，会自行调用下列工具':a.outs)+'</span>'
     +(a.slow?'<span class="t-xs mut2">慢</span>':'')
     +'</div>').join('')
   +'</div></section>';
@@ -733,7 +733,7 @@ agentSend=function(){
 };
 
 /* 新建 key：完整的 key 只在这里出现一次，关掉就只看得到前缀。
-   这一版没有后端，所以生成的是一串示例值，弹窗里写明了。 */
+   演示环境没有后端，生成的是一串示例值，弹窗里写明了。 */
 function mvNewKey(){
  const rnd=[...crypto.getRandomValues(new Uint8Array(16))]
    .map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -743,8 +743,8 @@ function mvNewKey(){
  d.innerHTML='<div class="dlg-b col" style="gap:var(--s4);padding:var(--s5);max-width:30rem">'
   +'<strong>新的 key</strong>'
   +'<code class="mv-code">'+esc(key)+'</code>'
-  +'<p class="t-sm">只显示这一次。关掉之后只看得到前缀 '+esc(key.slice(0,11))+'…</p>'
-  +'<p class="t-sm">这一版没有后端，这串值不能真的调用。</p>'
+  +'<p class="t-sm">仅显示一次。关闭后只保留前缀 '+esc(key.slice(0,11))+'…</p>'
+  +'<p class="t-sm">演示环境，该 Key 不可用于真实调用。</p>'
   +'<div class="row" style="gap:var(--s2);justify-content:flex-end">'
   +'<button class="btn btn-pri" type="button" data-mvclose>知道了</button></div></div>';
  document.body.appendChild(d);
@@ -766,9 +766,9 @@ function mvBatchAct(id,act){
  if(act==='stop'&&a.stop){b.st='stopped';toast('已停止「'+b.n+'」');render();return}
  if(act==='retry'&&a.retry){
   b.done+=b.fail;b.fail=0;b.st=b.done>=b.all?'done':'running';
-  toast('已把失败的那些重新排进队列');render();return}
+  toast('失败条目已重新排入队列');render();return}
  if(act==='del'&&a.del){
-  if(!confirm('删除「'+b.n+'」？这一批和它的结果都不再保留。'))return;
+  if(!confirm('删除「'+b.n+'」？该批次及其结果将不再保留。'))return;
   MV_BATCH=MV_BATCH.filter(x=>x.id!==id);
   if(MV_PICK===id)MV_PICK=null;
   if(S.route==='batchdetail')go('batchjobs');else render();

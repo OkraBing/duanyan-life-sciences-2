@@ -62,9 +62,9 @@ V.cxg=()=>{
    </div>
 
    <div class="card mv-note">
-     <strong>这个源喂得了什么、喂不了什么</strong>
-     <p>喂得了：细胞类型参考、疾病对照、跨组织基线——虚拟细胞方向的基线和对照可以从这里取。</p>
-     <p>喂不了扰动预测：全库带扰动标注的只有 <b class="num">${CXG.perturb}</b> 个，
+     <strong>可用范围</strong>
+     <p>支持：细胞类型参考、疾病对照、跨组织基线——可用作虚拟细胞方向的基线与对照。</p>
+     <p>不支持扰动预测：全库带扰动标注的只有 <b class="num">${CXG.perturb}</b> 个，
         带遗传扰动策略的 <b class="num">${CXG.genetic}</b> 个，一个 CRISPR 都没有。
         要做扰动预测得另找数据源。</p>
      <p class="t-sm">${esc(CXG.at)} 的快照，共收了 ${CXG.rows.length} 条：
