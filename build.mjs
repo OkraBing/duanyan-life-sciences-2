@@ -12,4 +12,8 @@ await copyFile(path.join(root, 'assets/research-chat-bg.jpg'), path.join(root, '
 await cp(path.join(root, 'assets/device-photos'), path.join(root, 'docs/assets/device-photos'), { recursive: true });
 await cp(path.join(root, 'assets/tasks'), path.join(root, 'docs/assets/tasks'), { recursive: true });
 await cp(path.join(root, 'assets/fonts'), path.join(root, 'docs/assets/fonts'), { recursive: true });
+// MVP 版。完整版留在 docs/index.html，MVP 走 docs/mvp/，两个链接都活着。
+execFileSync(process.execPath, [path.join(root, 'wrap.js'), path.join(root, 'src/mvp.html'), path.join(root, 'mvp.html')], { stdio: 'inherit' });
+await mkdir(path.join(root, 'docs/mvp'), { recursive: true });
+await copyFile(path.join(root, 'mvp.html'), path.join(root, 'docs/mvp/index.html'));
 console.log('GitHub Pages 发布文件已同步到 docs/');
