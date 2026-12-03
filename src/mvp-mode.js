@@ -34,7 +34,8 @@ if(MVP){
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
-  NAVNAME.batchdetail='批量任务';
+  NAVNAME.batchdetail='批量任务';NAVNAME.cxg='数据库';
+  NAV_PARENT.cxg='data';
   NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
   NAV_PARENT.batchdetail='batchjobs';
   if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
@@ -167,6 +168,7 @@ function mvBind(root){
   mvHintLine();
   try{mvPaintPills()}catch(e){}
   try{mvPaintCalls()}catch(e){}
+  try{cxgBind(root)}catch(e){}
   /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
   document.querySelectorAll('[data-mvapi]').forEach(b=>
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
