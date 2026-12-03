@@ -22,6 +22,9 @@ const MV_IC={
   batch:'M12 3.5 20.5 8 12 12.5 3.5 8zM3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16',
   key:'M14.2 9.8a3.3 3.3 0 1 1 .8 3.4l-1.3 1.3H12v1.6h-1.7v1.6H7.5v-2.4l5.4-5.4M16.3 8.6h.01'
 };
+/* 皮肤：石墨。只换 token，logo 和结构一个字都不动。 */
+if(MVP)document.documentElement.setAttribute('data-mvp-skin','graphite');
+
 if(MVP){
   const pick=(k,n)=>{
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
@@ -372,8 +375,11 @@ let MV_BATCH=[
   note:'24 条缺对照，未产出结果'}
 ];
 function mvBatchBy(id){return MV_BATCH.find(b=>b.id===id)}
+/* 状态用 6px 色点加文字，不用色块——无彩的底子上，色块会变成一片片灰疙瘩。 */
+const MV_BDOT={queued:'is-mut',running:'is-run',done:'is-ok',partial:'is-err',
+  failed:'is-err',stopped:'is-mut',blocked:'is-mut'};
 function mvBTag(st){const x=MV_BST[st]||MV_BST.queued;
- return '<span class="chip '+x.tone+'" style="flex:0 0 auto">'+esc(x.n)+'</span>'}
+ return '<span class="mv-st2 '+(MV_BDOT[st]||'is-mut')+'">'+esc(x.n)+'</span>'}
 /* 这一批的计数。只说数得出来的三个数。 */
 function mvBCount(b){
  const left=b.all-b.done-b.fail;
@@ -573,11 +579,11 @@ function mvNeedsYou(){
  const out=[];
  MV_BATCH.forEach(b=>{
   if(b.st==='partial'||b.st==='failed')
-   out.push({t:b.n,d:b.fail+' 条失败',go:'batch:'+b.id});
+   out.push({t:b.n,d:b.fail+' 条失败',go:'batch:'+b.id,k:'is-err'});
   else if(b.st==='blocked')
-   out.push({t:b.n,d:b.note,go:'batch:'+b.id});
+   out.push({t:b.n,d:b.note,go:'batch:'+b.id,k:''});
   else if(b.st==='done')
-   out.push({t:b.n,d:'已完成 · '+b.done+' 条结果',go:'batch:'+b.id});
+   out.push({t:b.n,d:'已完成 · '+b.done+' 条结果',go:'batch:'+b.id,k:'is-ok'});
  });
  return out;
 }
@@ -614,6 +620,7 @@ V.workbench=()=>{
     <h2 class="mv-wb-h">待办事项</h2>
     <ul class="mv-need">${need.map(x=>`<li>
       <button class="mv-need-b" type="button" data-mvopen="${esc(x.go)}">
+        <span class="mv-need-dot ${x.k||''}"></span>
         <span class="mv-need-t">${esc(x.t)}</span>
         <span class="mv-need-d">${esc(x.d)}</span></button></li>`).join('')}</ul>
   </section>`:''}

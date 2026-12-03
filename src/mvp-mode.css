@@ -94,3 +94,39 @@
 @media(max-width:900px){.mv-srcs{grid-template-columns:1fr}}
 /* 改造入口和案例卡区分开：它是一个动作，不是一句话 */
 .qk.is-go{border-style:dashed}
+
+/* ── 石墨皮（只在 MVP 生效）──────────────────────────────────
+   Logo 是深色的圆珠环，所以强调色不再是墨蓝，而是更深一档的石墨。
+   整屏近乎无彩：层级靠明度和尺寸，颜色只留给状态点。
+   覆盖的是 token 本身，所以这 192 处用到 --dry 的地方一次全换。
+   暗色（IDE 那一页）不碰。 */
+:root[data-mvp-skin="graphite"]:not([data-theme="dark"]){
+  --paper:#FBFCFD;--surface:#FFFFFF;--surface-2:#F4F6F8;--surface-3:#E9ECF0;
+  --ink:#1A1D21;--ink-2:#343A42;--ink-3:#596270;--ink-4:#78818F;
+  --line:#E2E6EB;--line-2:#EDF0F3;
+  --dry:#2E333A;--dry-soft:#E9ECF0;--dry-ink:#1A1D21;--dry-dim:#C9CFD6;
+  --ok:#3F6B52;--ok-soft:#EEF2EF;--ok-ink:#355C46;
+  --err:#8C4B42;--err-soft:#F7F1F0;
+  --focus:#2E333A;
+}
+/* 状态：6px 色点 + 文字，不用色块。
+   色块在无彩的底子上会变成一片片灰疙瘩，点不会。 */
+.mv-st2{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  font-size:.8125rem;color:var(--ink-2);white-space:nowrap}
+.mv-st2::before{content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--ink-4);flex:0 0 auto}
+.mv-st2.is-run::before{background:#4C6480}
+.mv-st2.is-ok::before{background:#3F6B52}
+.mv-st2.is-err::before{background:#8C4B42}
+.mv-st2.is-mut::before{background:#AEB6C0}
+/* 待办那一行也给一颗点 */
+.mv-need-b{align-items:center}
+.mv-need-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--ink-4)}
+.mv-need-dot.is-run{background:#4C6480}
+.mv-need-dot.is-ok{background:#3F6B52}
+.mv-need-dot.is-err{background:#8C4B42}
+/* 侧栏选中：淡石墨底 + 左侧 2px 竖条，不用实心色块 */
+:root[data-mvp-skin="graphite"] #side .nav[aria-current="page"]{position:relative}
+:root[data-mvp-skin="graphite"] #side .nav[aria-current="page"]::before{
+  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:1.125rem;border-radius:1px;background:var(--ink)}
