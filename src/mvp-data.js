@@ -21,6 +21,7 @@
    gaps   这个方向还做不了的，照实列 */
 const EXPERTS=[
  {k:'protein', n:'蛋白质设计', who:'改残基、从头设计结合蛋白',
+  cues:['蛋白','序列','突变','残基','结构','折叠','Tm','ΔΔG','结合','亲和','改造','抗体','酶'],
   eats:'序列、突变与实测分数、结构',
   from:[['cand','一批突变与实测分数','csv / 粘贴'],
         ['seq','序列','FASTA'],
@@ -32,6 +33,7 @@ const EXPERTS=[
   gaps:[]},
 
  {k:'darkvirome', n:'暗病毒', who:'从宏转录组里挖新病毒，说清楚新到什么程度',
+  cues:['病毒','vOTU','宏转录组','RdRp','噬菌体','新颖度','科级','ICTV'],
   eats:'组装结果、vOTU 表、丰度矩阵',
   from:[],
   asks:['这批 vOTU 里哪些是科级新',
@@ -42,6 +44,7 @@ const EXPERTS=[
         '90% aa identity 聚类定种级，按 ICTV 参考比新颖度']},
 
  {k:'vcell', n:'虚拟细胞', who:'预测扰动下细胞怎么变，并证明比简单基线强',
+  cues:['单细胞','扰动','表达矩阵','基线','细胞系','留出集','转录组','baseline'],
   eats:'单细胞表达矩阵、扰动清单、基线',
   from:[],
   asks:['这个扰动的预测和 mean baseline 比怎么样',
@@ -52,6 +55,7 @@ const EXPERTS=[
         'mean / linear 基线要能在产品里跑出来']},
 
  {k:'resist', n:'抗病基因簇', who:'从种质里找能识别效应子的抗病基因',
+  cues:['抗病','NLR','NB-LRR','效应子','种质','基因簇','HR','表型','抗性'],
   eats:'基因组区间、NLR 注释、表型记载表',
   from:[],
   asks:['这个区间里有几个完整的 NB-LRR',
@@ -62,6 +66,7 @@ const EXPERTS=[
         '表型记载与分级的回传格式']},
 
  {k:'sleep', n:'睡眠状态', who:'自动分期或事件检测，并证明达到人类水平',
+  cues:['睡眠','分期','PSG','N1','N2','REM','脑电','评分者','一致率','epoch'],
   eats:'PSG 记录、分期标注、评分者信息',
   from:[],
   asks:['N1 的一致率为什么这么低',
@@ -72,7 +77,21 @@ const EXPERTS=[
         '人工评分队列']}
 ];
 const EXPERT_DEF=EXPERTS[0];
-function expertBy(k){return EXPERTS.find(x=>x.k===k)||EXPERT_DEF}
+/* 可以不选专家。不选时 expertBy 给 null，界面走通用那一路。 */
+function expertBy(k){return k?(EXPERTS.find(x=>x.k===k)||null):null}
+function expertName(k){const e=expertBy(k);return e?e.n:'通用'}
+
+/* 不选专家时，按关键词猜这句话属于哪个方向。
+   这是数词，不是意图模型——所以界面上写「按关键词猜」，让人知道它的成色。 */
+function guessExpert(text){
+ const t=String(text||'');if(!t)return null;
+ let best=null,hi=0;
+ EXPERTS.forEach(e=>{
+  const n=(e.cues||[]).filter(w=>t.indexOf(w)>=0).length;
+  if(n>hi){hi=n;best=e}
+ });
+ return hi?best:null;
+}
 
 /* ── agent 工具 ────────────────────────────────────────────
    「agent 打包成工具」这件事，落下来就是：每个 agent 有名字、吃什么、吐什么、
@@ -113,7 +132,8 @@ const AGENTS=[
   eats:'一条结论', outs:'它依据的任务、批次与文献',
   auto:['凭什么','依据','怎么得出','溯源'], wired:false}
 ];
-function agentsFor(k){return AGENTS.filter(a=>a.expert===k||a.expert==='*')}
+/* 没选专家时只剩那两个不认研究对象的工具 */
+function mvAgentsFor(k){return AGENTS.filter(a=>(k&&a.expert===k)||a.expert==='*')}
 function agentBy(k){return AGENTS.find(a=>a.k===k)}
 
 /* 哪些工具会被这句话自动叫起来。
@@ -121,7 +141,8 @@ function agentBy(k){return AGENTS.find(a=>a.k===k)}
    界面上写明「按关键词判断」，让人知道这是个什么成色的判断。 */
 function agentsAuto(text,expertK){
   const t=String(text||'');
-  return agentsFor(expertK).filter(a=>(a.auto||[]).some(w=>t.indexOf(w)>=0));
+  const k=expertK||(guessExpert(t)||{}).k||null;
+  return mvAgentsFor(k).filter(a=>(a.auto||[]).some(w=>t.indexOf(w)>=0));
 }
 
 /* ── 示例对话 ──────────────────────────────────────────────

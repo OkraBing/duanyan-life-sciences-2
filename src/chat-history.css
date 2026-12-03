@@ -55,3 +55,16 @@ body[data-route="chat"] .research-top .outbar-hist,body[data-route="chat"] .outb
 .chat-history.is-collapsed .history-collapse svg{transform:rotate(180deg)}
 .chat-history.is-collapsed .history-new-mini{display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:8px;background:var(--ink);color:var(--surface)}
 @media(max-width:760px){.history-collapse{display:none}.chat-history.is-collapsed{flex-basis:auto;padding:12px 16px;align-items:stretch}.chat-history.is-collapsed .chat-history-head strong,.chat-history.is-collapsed .history-search-trigger,.chat-history.is-collapsed .history-new,.chat-history.is-collapsed .history-list{display:revert}.chat-history.is-collapsed .history-new-mini{display:none}}
+
+/* MVP：对话记录右侧按方向筛 */
+.chat-history-head strong{white-space:nowrap}
+.mv-histfilt{min-width:0;margin-left:auto;order:99}
+.mv-histfilt select{font:inherit;font-size:12px;color:var(--ink-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:2px 18px 2px 8px;cursor:pointer;
+  max-width:4.75rem;text-overflow:ellipsis;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2359616D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 5px center}
+.mv-histfilt select:hover{border-color:var(--ink-4);color:var(--ink)}
+
+/* MVP 没有关联课题，这个容器就不占位 */
+.research-project-outside:empty{display:none}

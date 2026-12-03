@@ -1,0 +1,30 @@
+/* MVP 专有样式。类名都带 mv- 前缀，完整版不会碰到。 */
+.mv-bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.mv-bt,.mv-sc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
+  padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.mv-bt-n{margin:0;font-size:.8125rem;color:var(--ink-3);line-height:1.7}
+.mv-bt-st{flex:0 0 auto;font-size:.75rem;padding:1px 9px;border-radius:999px;
+  background:var(--surface-2);color:var(--ink-3);white-space:nowrap}
+.mv-bt-st.is-run{background:#EEF2F9;color:#355487}
+.mv-bt-st.is-done{background:#F0F4F1;color:#336950}
+.mv-bt-st.is-blk{background:var(--surface-2);color:var(--ink-4)}
+.mv-bar{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.mv-bar i{display:block;height:100%;background:var(--ink-3);border-radius:999px}
+.mv-bt-st.is-done~*,.mv-bt .mv-bar i{transition:none}
+/* 工作台两栏 */
+.mv-wb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6);align-items:start}
+.mv-wb-h{margin:0 0 var(--s3);font-size:.9375rem}
+.mv-wb-col{display:flex;flex-direction:column;gap:var(--s4)}
+.mv-wb .mv-bt-grid{grid-template-columns:1fr}
+/* API Key */
+.mv-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  background:var(--surface-2);border-radius:var(--r1);padding:var(--s2) var(--s3);
+  color:var(--ink-2);overflow:auto;display:block}
+.mv-pre{white-space:pre;margin:0;line-height:1.8}
+@media(max-width:1000px){
+  .mv-wb,.mv-bt-grid{grid-template-columns:1fr}
+}
+/* 科研对话右上角的「全部对话」 */
+.research-home{position:relative}
+.mv-allchats{position:absolute;top:var(--s4);right:var(--s5);z-index:3}
+@media(max-width:700px){.mv-allchats{top:var(--s2);right:var(--s3)}}
