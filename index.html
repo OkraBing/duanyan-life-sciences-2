@@ -6101,6 +6101,11 @@ body:has(.chat-history[hidden]) .mv-histfilt{display:none}
 .mv-cc-d{font-size:.75rem;color:var(--ink-4);line-height:1.6;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:640px){.mv-ccs{grid-template-columns:1fr}}
+/* 真图和示意图要分得开：示意图角上标一下 */
+.mv-cc-th{position:relative}
+.mv-cc-tag{position:absolute;right:2px;bottom:1px;font-size:.5625rem;line-height:1;
+  padding:1px 3px;border-radius:3px;background:var(--surface-3);color:var(--ink-4)}
+.mv-cc-ic.is-real{color:var(--ink-2)}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -29409,6 +29414,154 @@ const CXG={"at":"2026-12-03","src":"CZ CELLxGENE Discover","api":"https://api.ce
    界面上写「未标注」，不猜。 */
 const SCP={"at":"2026-12-03","src":"scPerturb","paper":"https://www.nature.com/articles/s41592-023-02144-y","zenodo":"https://zenodo.org/records/13350497","site":"https://projects.sanderlab.org/scperturb/","lic":"CC BY 4.0","ver":"1.4","files":54,"studies":32,"bytes":43042767207,"labeled":40,"comb":18,"pt":[["CRISPRi",14],["CRISPR-cas9",10],["drugs",7],["CRISPR-cas9, TCR stim",3],["cytokines",3],["CRISPRa",2],["drugs, CRISPR-cas9",1]],"rows":[{"f":"AdamsonWeissman2016_GSM2406675_10X001.h5ad","study":"AdamsonWeissman2016","sz":34557246,"u":"https://zenodo.org/api/records/13350497/files/AdamsonWeissman2016_GSM2406675_10X001.h5ad/content","t":"A multiplexed single-cell CRISPR screening platform enables systematic dissection of the unfolded protein response","doi":"https://doi.org/10.1016/j.cell.2016.11.048","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"9","pt":"CRISPRi","dis":"Chronic myeloid leukemia","comb":0,"time":0,"conc":0},{"f":"AdamsonWeissman2016_GSM2406677_10X005.h5ad","study":"AdamsonWeissman2016","sz":139059637,"u":"https://zenodo.org/api/records/13350497/files/AdamsonWeissman2016_GSM2406677_10X005.h5ad/content","t":"A multiplexed single-cell CRISPR screening platform enables systematic dissection of the unfolded protein response","doi":"https://doi.org/10.1016/j.cell.2016.11.048","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"20","pt":"CRISPRi","dis":"Chronic myeloid leukemia","comb":1,"time":0,"conc":0},{"f":"AdamsonWeissman2016_GSM2406681_10X010.h5ad","study":"AdamsonWeissman2016","sz":471286951,"u":"https://zenodo.org/api/records/13350497/files/AdamsonWeissman2016_GSM2406681_10X010.h5ad/content","t":"A multiplexed single-cell CRISPR screening platform enables systematic dissection of the unfolded protein response","doi":"https://doi.org/10.1016/j.cell.2016.11.048","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"114","pt":"CRISPRi","dis":"Chronic myeloid leukemia","comb":1,"time":0,"conc":0},{"f":"AissaBenevolenskaya2021.h5ad","study":"AissaBenevolenskaya2021","sz":45919115,"u":"https://zenodo.org/api/records/13350497/files/AissaBenevolenskaya2021.h5ad/content","t":"Single-cell transcriptional changes associated with\ndrug tolerance and response to combination\ntherapies in cancer","doi":"https://doi.org/10.1038/s41467-021-21884-z","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"Drop-Seq","tis":"cell lines, patient tissue, mouse xenografts","np":"4","pt":"drugs","dis":"Lung adenocarcinoma","comb":1,"time":0,"conc":0},{"f":"ChangYe2021.h5ad","study":"ChangYe2021","sz":501823050,"u":"https://zenodo.org/api/records/13350497/files/ChangYe2021.h5ad/content","t":"Identifying transcriptional programs underlying cancer drug response with TraCe-seq","doi":"https://doi.org/10.1038/s41587-021-01005-3","org":"Homo sapiens","mod":"RNA","meth":"clonal tagging (TraCe-seq)","tis":"lung and breast cancer cell lines PC9, MCF-10A, MDA-MB-231, NCI-H358, and NCI-H1373","np":"4","pt":"drugs","dis":"lung adenocarcinoma","comb":0,"time":0,"conc":0},{"f":"CuiHacohen2023.h5ad","study":"CuiHacohen2023","sz":472111867,"u":"https://zenodo.org/api/records/13350497/files/CuiHacohen2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"DatlingerBock2017.h5ad","study":"DatlingerBock2017","sz":39085166,"u":"https://zenodo.org/api/records/13350497/files/DatlingerBock2017.h5ad/content","t":"Pooled CRISPR screening with single-cell transcriptome readout","doi":"https://doi.org/10.1038/nmeth.4177","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"CROP-seq","tis":"Jurkat cells (immune cancer)","np":"97","pt":"CRISPR-cas9, TCR stim","dis":"acute T cell leukemia","comb":1,"time":0,"conc":0},{"f":"DatlingerBock2021.h5ad","study":"DatlingerBock2021","sz":33600780,"u":"https://zenodo.org/api/records/13350497/files/DatlingerBock2021.h5ad/content","t":"Ultra-high-throughput single-cell RNA sequencing and perturbation screening with combinatorial fluidic indexing","doi":"https://doi.org/10.1038/s41592-021-01153-z","org":"Homo sapiens","mod":"RNA","meth":"scifi-RNA-seq (derived from CROP-seq)","tis":"Jurkat","np":"48","pt":"CRISPR-cas9, TCR stim","dis":"acute T cell leukemia","comb":1,"time":0,"conc":0},{"f":"DixitRegev2016_K562_TFs_13_days.h5ad","study":"DixitRegev2016","sz":121166672,"u":"https://zenodo.org/api/records/13350497/files/DixitRegev2016_K562_TFs_13_days.h5ad/content","t":"Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens","doi":"https://doi.org/10.1016/j.cell.2016.11.038","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"31","pt":"CRISPR-cas9","dis":"myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"DixitRegev2016_K562_TFs_7_days.h5ad","study":"DixitRegev2016","sz":256685252,"u":"https://zenodo.org/api/records/13350497/files/DixitRegev2016_K562_TFs_7_days.h5ad/content","t":"Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens","doi":"https://doi.org/10.1016/j.cell.2016.11.038","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"31","pt":"CRISPR-cas9","dis":"myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"DixitRegev2016_K562_TFs_High_MOI.h5ad","study":"DixitRegev2016","sz":319735470,"u":"https://zenodo.org/api/records/13350497/files/DixitRegev2016_K562_TFs_High_MOI.h5ad/content","t":"Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens","doi":"https://doi.org/10.1016/j.cell.2016.11.038","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"31","pt":"CRISPR-cas9","dis":"myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"FrangiehIzar2021_RNA.h5ad","study":"FrangiehIzar2021","sz":1458928348,"u":"https://zenodo.org/api/records/13350497/files/FrangiehIzar2021_RNA.h5ad/content","t":"Multimodal pooled Perturb-CITE-seq screens in patient models define mechanisms of cancer immune evasion","doi":"https://doi.org/10.1038/s41588-021-00779-1","org":"Homo sapiens","mod":"RNA + protein (RNA)","meth":"Perturb-CITE-seq","tis":"co-culture of melanoma and TILs","np":"249","pt":"CRISPR-cas9","dis":"melanoma","comb":0,"time":0,"conc":0},{"f":"FrangiehIzar2021_protein.h5ad","study":"FrangiehIzar2021","sz":24714445,"u":"https://zenodo.org/api/records/13350497/files/FrangiehIzar2021_protein.h5ad/content","t":"Multimodal pooled Perturb-CITE-seq screens in patient models define mechanisms of cancer immune evasion","doi":"https://doi.org/10.1038/s41588-021-00779-1","org":"Homo sapiens","mod":"RNA + protein (protein)","meth":"Perturb-CITE-seq","tis":"co-culture of melanoma and TILs","np":"249","pt":"CRISPR-cas9","dis":"melanoma","comb":0,"time":0,"conc":0},{"f":"GasperiniShendure2019_atscale.h5ad","study":"GasperiniShendure2019","sz":1866293566,"u":"https://zenodo.org/api/records/13350497/files/GasperiniShendure2019_atscale.h5ad/content","t":"A Genome-wide Framework for Mapping Gene Regulation via Cellular Genetic Screens","doi":"https://doi.org/10.1016/j.cell.2018.11.029","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"K562","np":"43314 (includes combinations)","pt":"CRISPRi","dis":"chronic myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"GasperiniShendure2019_highMOI.h5ad","study":"GasperiniShendure2019","sz":418337592,"u":"https://zenodo.org/api/records/13350497/files/GasperiniShendure2019_highMOI.h5ad/content","t":"A Genome-wide Framework for Mapping Gene Regulation via Cellular Genetic Screens","doi":"https://doi.org/10.1016/j.cell.2018.11.029","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"K562","np":"39087 (includes combinations)","pt":"CRISPRi","dis":"chronic myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"GasperiniShendure2019_lowMOI.h5ad","study":"GasperiniShendure2019","sz":322716827,"u":"https://zenodo.org/api/records/13350497/files/GasperiniShendure2019_lowMOI.h5ad/content","t":"A Genome-wide Framework for Mapping Gene Regulation via Cellular Genetic Screens","doi":"https://doi.org/10.1016/j.cell.2018.11.029","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"K562","np":"16531 (includes combinations)","pt":"CRISPRi","dis":"chronic myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"GehringPachter2019.h5ad","study":"GehringPachter2019","sz":73274146,"u":"https://zenodo.org/api/records/13350497/files/GehringPachter2019.h5ad/content","t":"Highly multiplexed single-cell RNA-seq by DNA oligonucleotide tagging of cellular proteins","doi":"https://doi.org/10.1038/s41587-019-0372-z","org":"Mus musculus","mod":"RNA","meth":"96-plex scRNA-seq\noligo barcodes","tis":"mouse neural stem cells (human only for species mixing experiment)","np":"4","pt":"drugs","dis":"healthy","comb":1,"time":0,"conc":1},{"f":"JoungZhang2023_atlas.h5ad","study":"JoungZhang2023","sz":5804454475,"u":"https://zenodo.org/api/records/13350497/files/JoungZhang2023_atlas.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"JoungZhang2023_combinatorial.h5ad","study":"JoungZhang2023","sz":834073300,"u":"https://zenodo.org/api/records/13350497/files/JoungZhang2023_combinatorial.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"LaraAstiasoHuntly2023_exvivo.h5ad","study":"LaraAstiasoHuntly2023","sz":1080740763,"u":"https://zenodo.org/api/records/13350497/files/LaraAstiasoHuntly2023_exvivo.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"LaraAstiasoHuntly2023_invivo.h5ad","study":"LaraAstiasoHuntly2023","sz":760312556,"u":"https://zenodo.org/api/records/13350497/files/LaraAstiasoHuntly2023_invivo.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"LaraAstiasoHuntly2023_leukemia.h5ad","study":"LaraAstiasoHuntly2023","sz":1176002572,"u":"https://zenodo.org/api/records/13350497/files/LaraAstiasoHuntly2023_leukemia.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"LiangWang2023.h5ad","study":"LiangWang2023","sz":364166137,"u":"https://zenodo.org/api/records/13350497/files/LiangWang2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"LotfollahiTheis2023.h5ad","study":"LotfollahiTheis2023","sz":235963662,"u":"https://zenodo.org/api/records/13350497/files/LotfollahiTheis2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"McFarlandTsherniak2020.h5ad","study":"McFarlandTsherniak2020","sz":1459410830,"u":"https://zenodo.org/api/records/13350497/files/McFarlandTsherniak2020.h5ad/content","t":"Multiplexed single-cell transcriptional response profiling to define cancer vulnerabilities and therapeutic mechanism of action","doi":"https://doi.org/10.1038/s41467-020-17440-w","org":"Homo sapiens","mod":"RNA","meth":"MIX-seq (pooled scRNA-seq)","tis":"200 different cell lines","np":"18","pt":"drugs, CRISPR-cas9","dis":"NA","comb":0,"time":0,"conc":0},{"f":"NadigOConner2024_hepg2.h5ad","study":"NadigOConner2024","sz":850590740,"u":"https://zenodo.org/api/records/13350497/files/NadigOConner2024_hepg2.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"NadigOConner2024_jurkat.h5ad","study":"NadigOConner2024","sz":1293665804,"u":"https://zenodo.org/api/records/13350497/files/NadigOConner2024_jurkat.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"NormanWeissman2019_filtered.h5ad","study":"NormanWeissman2019","sz":698680199,"u":"https://zenodo.org/api/records/13350497/files/NormanWeissman2019_filtered.h5ad/content","t":"Exploring genetic interaction manifolds constructed from rich single-cell phenotypes","doi":"https://doi.org/10.1126/science.aax4438","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"K562","np":"237","pt":"CRISPRa","dis":"chronic myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"PapalexiSatija2021_eccite_RNA.h5ad","study":"PapalexiSatija2021","sz":147215278,"u":"https://zenodo.org/api/records/13350497/files/PapalexiSatija2021_eccite_RNA.h5ad/content","t":"Characterizing the molecular regulation of inhibitory immune checkpoints with multimodal single-cell screens","doi":"https://doi.org/10.1038/s41588-021-00778-2","org":"Homo sapiens THP-1","mod":"RNA + protein (RNA)","meth":"ECCITE-seq","tis":"THP-1 (monocytic leukemia )","np":"99","pt":"CRISPR-cas9","dis":"acute monocytic leukemia","comb":0,"time":0,"conc":0},{"f":"PapalexiSatija2021_eccite_arrayed_RNA.h5ad","study":"PapalexiSatija2021","sz":52339395,"u":"https://zenodo.org/api/records/13350497/files/PapalexiSatija2021_eccite_arrayed_RNA.h5ad/content","t":"Characterizing the molecular regulation of inhibitory immune checkpoints with multimodal single-cell screens","doi":"https://doi.org/10.1038/s41588-021-00778-2","org":"Homo sapiens THP-1","mod":"RNA + protein (RNA)","meth":"ECCITE-seq","tis":"THP-1 (monocytic leukemia )","np":"11","pt":"CRISPR-cas9","dis":"acute monocytic leukemia","comb":0,"time":0,"conc":0},{"f":"PapalexiSatija2021_eccite_arrayed_protein.h5ad","study":"PapalexiSatija2021","sz":550922,"u":"https://zenodo.org/api/records/13350497/files/PapalexiSatija2021_eccite_arrayed_protein.h5ad/content","t":"Characterizing the molecular regulation of inhibitory immune checkpoints with multimodal single-cell screens","doi":"https://doi.org/10.1038/s41588-021-00778-2","org":"Homo sapiens THP-1","mod":"RNA + protein (protein)","meth":"ECCITE-seq","tis":"THP-1 (monocytic leukemia )","np":"11","pt":"CRISPR-cas9","dis":"acute monocytic leukemia","comb":0,"time":0,"conc":0},{"f":"PapalexiSatija2021_eccite_protein.h5ad","study":"PapalexiSatija2021","sz":1191551,"u":"https://zenodo.org/api/records/13350497/files/PapalexiSatija2021_eccite_protein.h5ad/content","t":"Characterizing the molecular regulation of inhibitory immune checkpoints with multimodal single-cell screens","doi":"https://doi.org/10.1038/s41588-021-00778-2","org":"Homo sapiens THP-1","mod":"RNA + protein (protein)","meth":"ECCITE-seq","tis":"THP-1 (monocytic leukemia )","np":"99","pt":"CRISPR-cas9","dis":"acute monocytic leukemia","comb":0,"time":0,"conc":0},{"f":"ReplogleWeissman2022_K562_essential.h5ad","study":"ReplogleWeissman2022","sz":1546729675,"u":"https://zenodo.org/api/records/13350497/files/ReplogleWeissman2022_K562_essential.h5ad/content","t":"Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq","doi":"https://doi.org/10.1016/j.cell.2022.05.013","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"","np":"2058","pt":"CRISPRi","dis":"chronic myeloid leukemia","comb":0,"time":0,"conc":0},{"f":"ReplogleWeissman2022_K562_gwps.h5ad","study":"ReplogleWeissman2022","sz":8805466154,"u":"https://zenodo.org/api/records/13350497/files/ReplogleWeissman2022_K562_gwps.h5ad/content","t":"Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq","doi":"https://doi.org/10.1016/j.cell.2022.05.013","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"","np":"9867","pt":"CRISPRi","dis":"chronic myeloid leukemia","comb":0,"time":0,"conc":0},{"f":"ReplogleWeissman2022_rpe1.h5ad","study":"ReplogleWeissman2022","sz":1236886900,"u":"https://zenodo.org/api/records/13350497/files/ReplogleWeissman2022_rpe1.h5ad/content","t":"Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq","doi":"https://doi.org/10.1016/j.cell.2022.05.013","org":"Homo sapiens","mod":"RNA","meth":"Perturb-seq","tis":"","np":"2394","pt":"CRISPRi","dis":"chronic myeloid leukemia","comb":0,"time":0,"conc":0},{"f":"SantinhaPlatt2023.h5ad","study":"SantinhaPlatt2023","sz":939335004,"u":"https://zenodo.org/api/records/13350497/files/SantinhaPlatt2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"SchiebingerLander2019_GSE106340.h5ad","study":"SchiebingerLander2019","sz":378858726,"u":"https://zenodo.org/api/records/13350497/files/SchiebingerLander2019_GSE106340.h5ad/content","t":"Optimal-Transport Analysis of Single-Cell Gene Expression Identifies Developmental Trajectories in Reprogramming","doi":"https://doi.org/10.1016/j.cell.2019.01.006","org":"Mus musculus","mod":"RNA","meth":"plain scRNA-seq","tis":"iPSCs","np":"2","pt":"cytokines","dis":"healthy","comb":0,"time":1,"conc":0},{"f":"SchiebingerLander2019_GSE115943.h5ad","study":"SchiebingerLander2019","sz":1640956517,"u":"https://zenodo.org/api/records/13350497/files/SchiebingerLander2019_GSE115943.h5ad/content","t":"Optimal-Transport Analysis of Single-Cell Gene Expression Identifies Developmental Trajectories in Reprogramming","doi":"https://doi.org/10.1016/j.cell.2019.01.006","org":"Mus musculus","mod":"RNA","meth":"plain scRNA-seq","tis":"iPSCs","np":"3","pt":"cytokines","dis":"healthy","comb":0,"time":1,"conc":0},{"f":"SchraivogelSteinmetz2020_TAP_SCREEN__chromosome_11_screen.h5ad","study":"SchraivogelSteinmetz2020","sz":21815981,"u":"https://zenodo.org/api/records/13350497/files/SchraivogelSteinmetz2020_TAP_SCREEN__chromosome_11_screen.h5ad/content","t":"Targeted Perturb-seq enables genome-scale genetic screens in single cells","doi":"https://doi.org/10.1038/s41592-020-0837-5","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"TAP-seq","tis":"K562","np":"3105","pt":"CRISPRi","dis":"chronic myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"SchraivogelSteinmetz2020_TAP_SCREEN__chromosome_8_screen.h5ad","study":"SchraivogelSteinmetz2020","sz":21015792,"u":"https://zenodo.org/api/records/13350497/files/SchraivogelSteinmetz2020_TAP_SCREEN__chromosome_8_screen.h5ad/content","t":"Targeted Perturb-seq enables genome-scale genetic screens in single cells","doi":"https://doi.org/10.1038/s41592-020-0837-5","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"TAP-seq","tis":"K562","np":"4115","pt":"CRISPRi","dis":"chronic myelogenous leukemia","comb":1,"time":0,"conc":0},{"f":"ShifrutMarson2018.h5ad","study":"ShifrutMarson2018","sz":871481676,"u":"https://zenodo.org/api/records/13350497/files/ShifrutMarson2018.h5ad/content","t":"Genome-wide CRISPR Screens in Primary Human T Cells Reveal Key Regulators of Immune Function","doi":"https://doi.org/10.1016/j.cell.2018.10.024","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"Primary Human T Cells","np":"49","pt":"CRISPR-cas9, TCR stim","dis":"healthy","comb":1,"time":0,"conc":0},{"f":"SrivatsanTrapnell2020_sciplex2.h5ad","study":"SrivatsanTrapnell2020","sz":145178504,"u":"https://zenodo.org/api/records/13350497/files/SrivatsanTrapnell2020_sciplex2.h5ad/content","t":"Massively multiplex chemical transcriptomics at single-cell resolution","doi":"https://doi.org/10.1126/science.aax6234","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"sci-Plex (nuclear hashing)","tis":"A549","np":"5","pt":"drugs","dis":"lung adenocarcinoma","comb":0,"time":0,"conc":1},{"f":"SrivatsanTrapnell2020_sciplex3.h5ad","study":"SrivatsanTrapnell2020","sz":2526631614,"u":"https://zenodo.org/api/records/13350497/files/SrivatsanTrapnell2020_sciplex3.h5ad/content","t":"Massively multiplex chemical transcriptomics at single-cell resolution","doi":"https://doi.org/10.1126/science.aax6234","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"sci-Plex (nuclear hashing)","tis":"A549 (lung adenocarcinoma), K562 (chronic myelogenous leukemia), and MCF7 (mammary adenocarcinoma)","np":"189","pt":"drugs","dis":"multiple","comb":0,"time":0,"conc":1},{"f":"SrivatsanTrapnell2020_sciplex4.h5ad","study":"SrivatsanTrapnell2020","sz":253335945,"u":"https://zenodo.org/api/records/13350497/files/SrivatsanTrapnell2020_sciplex4.h5ad/content","t":"Massively multiplex chemical transcriptomics at single-cell resolution","doi":"https://doi.org/10.1126/science.aax6234","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"sci-Plex (nuclear hashing)","tis":"A549 (lung adenocarcinoma) and MCF7 (mammary adenocarcinoma)","np":"8","pt":"drugs","dis":"lung adenocarcinoma","comb":0,"time":0,"conc":1},{"f":"SunshineHein2023.h5ad","study":"SunshineHein2023","sz":743672579,"u":"https://zenodo.org/api/records/13350497/files/SunshineHein2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"TianKampmann2019_day7neuron.h5ad","study":"TianKampmann2019","sz":268921535,"u":"https://zenodo.org/api/records/13350497/files/TianKampmann2019_day7neuron.h5ad/content","t":"CRISPR Interference-Based Platform for Multimodal Genetic Screens in Human iPSC-Derived Neurons","doi":"https://doi.org/10.1016/j.neuron.2019.07.014","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"iPSC derived neurons","np":"27","pt":"CRISPRi","dis":"healthy","comb":1,"time":1,"conc":0},{"f":"TianKampmann2019_iPSC.h5ad","study":"TianKampmann2019","sz":350848489,"u":"https://zenodo.org/api/records/13350497/files/TianKampmann2019_iPSC.h5ad/content","t":"CRISPR Interference-Based Platform for Multimodal Genetic Screens in Human iPSC-Derived Neurons","doi":"https://doi.org/10.1016/j.neuron.2019.07.014","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"iPSC derived neurons","np":"27","pt":"CRISPRi","dis":"healthy","comb":1,"time":1,"conc":0},{"f":"TianKampmann2021_CRISPRa.h5ad","study":"TianKampmann2021","sz":154788473,"u":"https://zenodo.org/api/records/13350497/files/TianKampmann2021_CRISPRa.h5ad/content","t":"Genome-wide CRISPRi/a screens in human neurons link lysosomal failure to ferroptosis","doi":"https://doi.org/10.1038/s41593-021-00862-0","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"human iPSC-derived neurons","np":"101","pt":"CRISPRa","dis":"healthy","comb":0,"time":0,"conc":0},{"f":"TianKampmann2021_CRISPRi.h5ad","study":"TianKampmann2021","sz":289389479,"u":"https://zenodo.org/api/records/13350497/files/TianKampmann2021_CRISPRi.h5ad/content","t":"Genome-wide CRISPRi/a screens in human neurons link lysosomal failure to ferroptosis","doi":"https://doi.org/10.1038/s41593-021-00862-0","org":"Homo sapiens","mod":"RNA","meth":"CROP-seq","tis":"human iPSC-derived neurons","np":"185","pt":"CRISPRi","dis":"healthy","comb":0,"time":0,"conc":0},{"f":"WeinrebKlein2020.h5ad","study":"WeinrebKlein2020","sz":228524613,"u":"https://zenodo.org/api/records/13350497/files/WeinrebKlein2020.h5ad/content","t":"Lineage tracing on transcriptional landscapes links state to fate during differentiation","doi":"https://doi.org/10.1126/science.aaw3381","org":"Mus musculus","mod":"RNA","meth":"clonal tagging (LARRY)","tis":"hematopoiesis / mouse bone marrow","np":"5","pt":"cytokines","dis":"healthy","comb":0,"time":1,"conc":0},{"f":"WesselsSatija2023.h5ad","study":"WesselsSatija2023","sz":219393529,"u":"https://zenodo.org/api/records/13350497/files/WesselsSatija2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"XieHon2017.h5ad","study":"XieHon2017","sz":117356359,"u":"https://zenodo.org/api/records/13350497/files/XieHon2017.h5ad/content","t":"Multiplexed engineering and analysis of endogenous enhancer activity in single cells","doi":"https://doi.org/10.1016/j.molcel.2017.03.007","org":"Homo sapiens; Mus musculus","mod":"RNA","meth":"Mosaic-seq","tis":"K562","np":"241","pt":"CRISPR-cas9","dis":"chronic myeloid leukemia","comb":0,"time":0,"conc":0},{"f":"XuCao2023.h5ad","study":"XuCao2023","sz":336637209,"u":"https://zenodo.org/api/records/13350497/files/XuCao2023.h5ad/content","t":"","doi":"","org":"","mod":"","meth":"","tis":"","np":"","pt":"","dis":"","comb":0,"time":0,"conc":0},{"f":"ZhaoSims2021.h5ad","study":"ZhaoSims2021","sz":586888140,"u":"https://zenodo.org/api/records/13350497/files/ZhaoSims2021.h5ad/content","t":"Deconvolution of Cell Type-Specific Drug Responses in Human Tumor Tissue with Single-Cell RNA-seq","doi":"https://doi.org/10.1186/s13073-021-00894-y","org":"Homo sapiens","mod":"RNA","meth":"scRNA-seq","tis":"glioblastoma, patient tissue","np":"7","pt":"drugs","dis":"glioblastoma","comb":0,"time":0,"conc":0}]};
 
+/* 案例卡的缩略图：能用真数据的，就用真数据画
+
+   「真实图片」在这儿只有一个站得住的来源——产品里已有的那份数据。
+   放照片是编，放生成图也是编；但蛋白质设计这个方向手上有真东西：
+   96 条候选、57 条测过的 ΔTm、分布在 R2–R5、涉及 10 个位点、
+   野生型 110 个残基。这些图是从那份数据算出来的，不是画着像。
+
+   另外四个方向的数据还没接进来，所以它们画不出真图，
+   继续用示意图，并且在卡片上标出来——不假装自己有。 */
+
+function mvsCands(){
+ try{return (typeof CANDS==='function')?CANDS('p1'):[]}catch(e){return []}
+}
+function mvsMeasured(k){
+ return mvsCands().filter(c=>c.disposition==='measured'
+   &&(typeof mv==='function')&&mv(c,k||'dTm')!=null);
+}
+function mvsHasReal(){return mvsMeasured('dTm').length>0}
+
+const MVS_W=48, MVS_H=32;
+function mvsWrap(inner,real){
+ return '<svg class="mv-cc-ic'+(real?' is-real':'')+'" viewBox="0 0 '+MVS_W+' '+MVS_H+'"'
+  +' fill="currentColor" aria-hidden="true">'+inner+'</svg>';
+}
+
+/* 位点 × 位点：真的共现矩阵。浅格是这两个位点都被改过，
+   深格是它们在同一条组合突变里一起出现过。 */
+function mvsGrid(){
+ const ms=mvsMeasured('dTm');
+ const posOf=c=>((typeof mutsOf==='function')?mutsOf(c):[])
+   .map(x=>(typeof posOfMut==='function')?posOfMut(x):0).filter(Boolean);
+ const all={};ms.forEach(c=>posOf(c).forEach(p=>all[p]=(all[p]||0)+1));
+ const tops=Object.keys(all).map(Number).sort((a,b)=>all[b]-all[a]).slice(0,5).sort((a,b)=>a-b);
+ if(tops.length<2)return '';
+ const pair={};
+ ms.forEach(c=>{const ps=posOf(c);
+   for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+     const a=Math.min(ps[i],ps[j]),b=Math.max(ps[i],ps[j]);pair[a+'-'+b]=1}});
+ const n=tops.length, cw=(MVS_W-6)/n, ch=(MVS_H-6)/n, out=[];
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+   const a=Math.min(tops[r],tops[c]), b=Math.max(tops[r],tops[c]);
+   const on=r!==c&&pair[a+'-'+b];
+   out.push('<rect x="'+(3+c*cw+.6).toFixed(1)+'" y="'+(3+r*ch+.6).toFixed(1)
+     +'" width="'+(cw-1.2).toFixed(1)+'" height="'+(ch-1.2).toFixed(1)+'" rx="1"'
+     +(on?'':' opacity="'+(r===c?'.12':'.24')+'"')+'/>');
+ }
+ return out.join('');
+}
+/* 两轮分布：真的 ΔTm。浅的是上一轮，深的是最后一轮，虚线是各自中位数。 */
+function mvsCurve(){
+ const ms=mvsMeasured('dTm');
+ const byR={};ms.forEach(c=>{const r=c.firstRound;if(r==null)return;
+   (byR[r]=byR[r]||[]).push(mv(c,'dTm'))});
+ const rs=Object.keys(byR).map(Number).sort((a,b)=>a-b);
+ if(rs.length<2)return '';
+ const last=byR[rs[rs.length-1]], prev=byR[rs[rs.length-2]];
+ const all=last.concat(prev);
+ const lo=Math.min.apply(null,all), hi=Math.max.apply(null,all);
+ const BIN=9, span=(hi-lo)||1;
+ const hist=v=>{const h=new Array(BIN).fill(0);
+   v.forEach(x=>{let i=Math.floor((x-lo)/span*BIN);if(i>=BIN)i=BIN-1;if(i<0)i=0;h[i]++});
+   const m=Math.max.apply(null,h)||1;return h.map(x=>x/m)};
+ const med=v=>{const s=v.slice().sort((a,b)=>a-b);return s[Math.floor(s.length/2)]};
+ const path=h=>{const bw=(MVS_W-6)/BIN;
+   return 'M3 '+(MVS_H-3)+' '+h.map((y,i)=>'L'+(3+i*bw+bw/2).toFixed(1)+' '
+     +(MVS_H-3-y*(MVS_H-8)).toFixed(1)).join(' ')+' L'+(MVS_W-3)+' '+(MVS_H-3)+' Z'};
+ const x=v=>3+((v-lo)/span)*(MVS_W-6);
+ return '<path d="'+path(hist(prev))+'" opacity=".2"/>'
+  +'<path d="'+path(hist(last)).replace(/ Z$/,'')+'" fill="none" stroke="currentColor"'
+  +' stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>'
+  +'<path d="M'+x(med(prev)).toFixed(1)+' 4V'+(MVS_H-3)+'" stroke="currentColor"'
+  +' stroke-width="1.2" stroke-dasharray="2 2" opacity=".45"/>'
+  +'<path d="M'+x(med(last)).toFixed(1)+' 4V'+(MVS_H-3)+'" stroke="currentColor" stroke-width="1.4"/>';
+}
+/* 沿序列的改动密度：真的。横轴是野生型的 110 个残基，
+   条高是这个位点被改过几次，深的是最热的那几个。 */
+function mvsSeq(){
+ const ms=mvsMeasured('dTm');
+ const wt=((typeof PRJ_WT!=='undefined'&&PRJ_WT.p1)||'');
+ const L=wt.length||110;
+ const cnt={};ms.forEach(c=>((typeof mutsOf==='function')?mutsOf(c):[]).forEach(x=>{
+   const p=(typeof posOfMut==='function')?posOfMut(x):0;if(p)cnt[p]=(cnt[p]||0)+1}));
+ const ks=Object.keys(cnt).map(Number);
+ if(!ks.length)return '';
+ const mx=Math.max.apply(null,ks.map(k=>cnt[k]));
+ const BIN=18, bw=(MVS_W-6)/BIN, bins=new Array(BIN).fill(0);
+ ks.forEach(k=>{let i=Math.floor((k-1)/L*BIN);if(i>=BIN)i=BIN-1;bins[i]=Math.max(bins[i],cnt[k])});
+ const hot=Math.max.apply(null,bins)*0.6;
+ return '<path d="M3 '+(MVS_H-3)+'h'+(MVS_W-6)+'" stroke="currentColor" stroke-width="1" opacity=".3"/>'
+  +bins.map((v,i)=>{
+   if(!v)return '';
+   const h=Math.max(2,(v/mx)*(MVS_H-9));
+   return '<rect x="'+(3+i*bw+bw*0.18).toFixed(1)+'" y="'+(MVS_H-3-h).toFixed(1)
+    +'" width="'+(bw*0.64).toFixed(1)+'" height="'+h.toFixed(1)+'" rx=".8"'
+    +(v>=hot?'':' opacity=".28"')+'/>'}).join('');
+}
+/* 按分数排的清单：真的。深的是当前排在前面的那几条。 */
+function mvsList(n){
+ const ms=mvsMeasured('dTm').map(c=>mv(c,'dTm')).sort((a,b)=>b-a);
+ if(!ms.length)return '';
+ const show=Math.min(5,ms.length), take=Math.max(1,Math.round(show*0.4));
+ const lo=ms[ms.length-1], hi=ms[0], span=(hi-lo)||1;
+ return ms.slice(0,show).map((v,i)=>{
+  const w=8+((v-lo)/span)*(MVS_W-16);
+  return '<circle cx="5.5" cy="'+(5+i*6).toFixed(1)+'" r="1.9"'+(i<take?'':' opacity=".26"')+'/>'
+   +'<rect x="10" y="'+(3.2+i*6).toFixed(1)+'" width="'+w.toFixed(1)
+   +'" height="3.6" rx="1.2"'+(i<take?'':' opacity=".26"')+'/>'}).join('');
+}
+/* 一个位点上试过什么：真的。实心是已试过的替换，空心是还没试的。 */
+function mvsSite(pos){
+ const cs=mvsCands();
+ const tried={};
+ cs.forEach(c=>((typeof mutsOf==='function')?mutsOf(c):[]).forEach(x=>{
+   if(((typeof posOfMut==='function')?posOfMut(x):0)===pos){
+     const to=String(x).slice(-1);
+     tried[to]=tried[to]||(c.disposition==='measured'?2:1);
+     if(c.disposition==='measured')tried[to]=2;
+   }}));
+ const keys=Object.keys(tried);
+ if(!keys.length)return '';
+ const N=8, out=['<path d="M3 16.5h42" stroke="currentColor" stroke-width="1.4" opacity=".3"/>'];
+ for(let i=0;i<N;i++){
+  const x=5+i*(38/(N-1));
+  if(i<keys.length){
+   const st=tried[keys[i]];
+   out.push('<circle cx="'+x.toFixed(1)+'" cy="16.5" r="'+(st===2?3.2:2.4)+'"'
+     +(st===2?'':' opacity=".4"')+'/>');
+  }else{
+   out.push('<circle cx="'+x.toFixed(1)+'" cy="16.5" r="2.2" fill="none"'
+     +' stroke="currentColor" stroke-width="1.5" opacity=".3"/>');
+  }
+ }
+ return out.join('');
+}
+
+/* 真图优先，画不出就退回示意图。退回时卡片上会标「示意」，不冒充。 */
+function mvsReal(expertK,shape){
+ if(expertK!=='protein'||!mvsHasReal())return '';
+ try{
+  if(shape==='grid')return mvsGrid();
+  if(shape==='curve')return mvsCurve();
+  if(shape==='seq')return mvsSeq();
+  if(shape==='list')return mvsList();
+  if(shape==='site')return mvsSite(59);
+ }catch(e){}
+ return '';
+}
+
 /* 端砚 MVP 模式（2026-12-03）
 
    MVP 和完整版是同一份代码、同一个外壳、同一个 logo、同一个科研对话页。
@@ -29741,9 +29894,13 @@ const MV_SHAPE={
   '<path d="M29 7.4v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
  ].join('')
 };
-function mvShape(k){
- return '<svg class="mv-cc-ic" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">'
-  +(MV_SHAPE[k]||MV_SHAPE.table)+'</svg>';
+/* 能用真数据画就用真的；画不出来才退回示意图，并且在卡片上标明。 */
+function mvShape(k,expertK){
+ const real=(typeof mvsReal==='function')?mvsReal(expertK,k):'';
+ return '<svg class="mv-cc-ic'+(real?' is-real':'')+'" viewBox="0 0 48 32"'
+  +' fill="currentColor" aria-hidden="true">'
+  +(real||MV_SHAPE[k]||MV_SHAPE.table)+'</svg>'
+  +(real?'':'<span class="mv-cc-tag">示意</span>');
 }
 const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
@@ -29754,7 +29911,7 @@ researchPromptButtons=function(){
   const card=a=>{
     const q=a.q||a, d=a.d||'', sh=a.s||'table';
     return '<button class="mv-cc" type="button" data-research-prompt="'+esc(q)+'">'
-     +'<span class="mv-cc-th">'+mvShape(sh)+'</span>'
+     +'<span class="mv-cc-th">'+mvShape(sh,MV_EXPERT)+'</span>'
      +'<span class="mv-cc-b"><span class="mv-cc-t">'+esc(q)+'</span>'
      +(d?'<span class="mv-cc-d">'+esc(d)+'</span>':'')+'</span></button>';
   };

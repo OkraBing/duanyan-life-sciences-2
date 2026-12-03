@@ -330,9 +330,13 @@ const MV_SHAPE={
   '<path d="M29 7.4v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
  ].join('')
 };
-function mvShape(k){
- return '<svg class="mv-cc-ic" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">'
-  +(MV_SHAPE[k]||MV_SHAPE.table)+'</svg>';
+/* 能用真数据画就用真的；画不出来才退回示意图，并且在卡片上标明。 */
+function mvShape(k,expertK){
+ const real=(typeof mvsReal==='function')?mvsReal(expertK,k):'';
+ return '<svg class="mv-cc-ic'+(real?' is-real':'')+'" viewBox="0 0 48 32"'
+  +' fill="currentColor" aria-hidden="true">'
+  +(real||MV_SHAPE[k]||MV_SHAPE.table)+'</svg>'
+  +(real?'':'<span class="mv-cc-tag">示意</span>');
 }
 const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
@@ -343,7 +347,7 @@ researchPromptButtons=function(){
   const card=a=>{
     const q=a.q||a, d=a.d||'', sh=a.s||'table';
     return '<button class="mv-cc" type="button" data-research-prompt="'+esc(q)+'">'
-     +'<span class="mv-cc-th">'+mvShape(sh)+'</span>'
+     +'<span class="mv-cc-th">'+mvShape(sh,MV_EXPERT)+'</span>'
      +'<span class="mv-cc-b"><span class="mv-cc-t">'+esc(q)+'</span>'
      +(d?'<span class="mv-cc-d">'+esc(d)+'</span>':'')+'</span></button>';
   };
