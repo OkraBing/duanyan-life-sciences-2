@@ -6118,6 +6118,9 @@ body:has(.chat-history[hidden]) .mv-histfilt{display:none}
 .mv-cc-th{overflow:hidden;background:var(--surface-3);padding:0}
 .mv-cc:hover .mv-cc-img{opacity:.92}
 .mv-credit{width:100%;margin:var(--s2) 0 0;font-size:.6875rem;color:var(--ink-4);line-height:1.7}
+/* 调用卡底下的两个动作 */
+.mv-call-f{display:flex;gap:var(--s4);padding:var(--s3) var(--s4);
+  border-top:1px solid var(--line-2);background:var(--paper)}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -29800,6 +29803,16 @@ function mvBind(root){
   q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
   q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
   q('[data-mvnewbatch]',b=>b.onclick=()=>nbOpen());
+  q('[data-mvtobatch]',b=>b.onclick=()=>{
+    const txt=b.dataset.mvtxt||'';
+    nbOpen({tool:b.dataset.mvtobatch,
+      name:txt.length>16?txt.slice(0,16)+'…':txt,
+      from:txt});
+  });
+  q('[data-mvtosched]',b=>b.onclick=()=>{
+    scOpen('',{content:b.dataset.mvtxt||'',expert:MV_EXPERT||'protein',
+      tool:b.dataset.mvtosched});
+  });
   q('[data-mvact]',b=>b.onclick=()=>{
     const k=b.dataset.mvact;
     if(k==='__batch'){nbOpen();return}
@@ -30459,6 +30472,15 @@ function mvCallCard(txt){
     +'<span class="mv-call-d">'+esc(a.kind==='agent'?'多步，会自行调用下列工具':a.outs)+'</span>'
     +(a.slow?'<span class="t-xs mut2">慢</span>':'')
     +'</div>').join('')
+  +'</div>'
+  /* 任务是从对话里长出来的：这一句已经命中了工具，
+     那「把这一批都跑一遍」和「以后每天都问一次」就只差一步。
+     主工具取第一个——@ 指定的优先，否则是关键词命中的第一个。 */
+  +'<div class="mv-call-f">'
+   +'<button class="lnk" type="button" data-mvtobatch="'+esc(all[0].k)+'"'
+     +' data-mvtxt="'+esc(txt)+'">建成批量任务</button>'
+   +'<button class="lnk" type="button" data-mvtosched="'+esc(all[0].k)+'"'
+     +' data-mvtxt="'+esc(txt)+'">定期问这句</button>'
   +'</div></section>';
 }
 /* 输入框底下那一行：判断成了哪个方向、会用到哪些工具。
@@ -30838,7 +30860,7 @@ function nbSubmit(){
  MV_BATCH.unshift({
   id:'nb'+Date.now(), n:NB.name.trim()||t.n, k:(t.expert==='*'?'protein':t.expert),
   st:'queued', tool:t.n, all:n, done:0, fail:0,
-  at:'刚刚', from:'新建批量任务',
+  at:'刚刚', from:NB.from||'新建批量任务',
   note:'工具未接入，该批次将一直排队'
  });
  nbClose();go('batchjobs');
@@ -30849,8 +30871,16 @@ function nbClose(){
  if(d){try{d.close()}catch(e){}d.remove()}
  NB.open=false;
 }
-function nbOpen(){
- Object.assign(NB,{open:true,step:0,tool:'',name:'',src:'have',file:null,rows:0,bad:[],picked:0});
+/* pre: 从对话里带过来的——哪个工具、这一批叫什么、来自哪句话。
+   带了工具就直接跳到第二步：选工具这一步已经由那句话替他做了。 */
+function nbOpen(pre){
+ Object.assign(NB,{open:true,step:0,tool:'',name:'',src:'have',file:null,rows:0,bad:[],picked:0,from:''});
+ if(pre&&pre.tool){
+  NB.tool=pre.tool;NB.from=pre.from||'';
+  const t=nbTool(), d=new Date();
+  NB.name=pre.name||((t?t.n:'批量任务')+' · '+(d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0'));
+  NB.step=1;
+ }
  const d=document.createElement('dialog');
  d.id='nbdlg';d.className='dlg nb';
  d.innerHTML='<div class="nb-w">'
@@ -31050,11 +31080,20 @@ function scFormBind(d){
  set('#sc-zone','zone');
  const nt=g('#sc-notify');if(nt)nt.onchange=()=>{SC.form.notify=nt.checked};
 }
-function scOpen(id){
+/* pre: 从对话里带过来的——这句话、哪个专家、挂了哪个工具。
+   会想让一句话定期跑，往往是因为它已经问过一次、知道有用，
+   所以带着内容过去，只剩时间要填。 */
+function scOpen(id,pre){
  const L=scItems();
  const cur=id&&L.find(x=>x.id===id);
  SC.form=cur?{id:cur.id,name:cur.name,content:cur.content,expert:MV_DIR[cur.id]||'protein',
    tool:'',period:cur.period,time:cur.time,zone:cur.zone,notify:cur.notify!==false}:scBlank();
+ if(!cur&&pre){
+  if(pre.content)SC.form.content=pre.content;
+  if(pre.expert)SC.form.expert=pre.expert;
+  if(pre.tool)SC.form.tool=pre.tool;
+  if(pre.content)SC.form.name=pre.content.slice(0,14);
+ }
  const d=document.createElement('dialog');
  d.id='scdlg';d.className='dlg nb';
  d.innerHTML='<div class="nb-w"><div class="nb-hd"><strong>'

@@ -224,6 +224,16 @@ function mvBind(root){
   q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
   q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
   q('[data-mvnewbatch]',b=>b.onclick=()=>nbOpen());
+  q('[data-mvtobatch]',b=>b.onclick=()=>{
+    const txt=b.dataset.mvtxt||'';
+    nbOpen({tool:b.dataset.mvtobatch,
+      name:txt.length>16?txt.slice(0,16)+'…':txt,
+      from:txt});
+  });
+  q('[data-mvtosched]',b=>b.onclick=()=>{
+    scOpen('',{content:b.dataset.mvtxt||'',expert:MV_EXPERT||'protein',
+      tool:b.dataset.mvtosched});
+  });
   q('[data-mvact]',b=>b.onclick=()=>{
     const k=b.dataset.mvact;
     if(k==='__batch'){nbOpen();return}
@@ -883,6 +893,15 @@ function mvCallCard(txt){
     +'<span class="mv-call-d">'+esc(a.kind==='agent'?'多步，会自行调用下列工具':a.outs)+'</span>'
     +(a.slow?'<span class="t-xs mut2">慢</span>':'')
     +'</div>').join('')
+  +'</div>'
+  /* 任务是从对话里长出来的：这一句已经命中了工具，
+     那「把这一批都跑一遍」和「以后每天都问一次」就只差一步。
+     主工具取第一个——@ 指定的优先，否则是关键词命中的第一个。 */
+  +'<div class="mv-call-f">'
+   +'<button class="lnk" type="button" data-mvtobatch="'+esc(all[0].k)+'"'
+     +' data-mvtxt="'+esc(txt)+'">建成批量任务</button>'
+   +'<button class="lnk" type="button" data-mvtosched="'+esc(all[0].k)+'"'
+     +' data-mvtxt="'+esc(txt)+'">定期问这句</button>'
   +'</div></section>';
 }
 /* 输入框底下那一行：判断成了哪个方向、会用到哪些工具。

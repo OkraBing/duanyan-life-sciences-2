@@ -173,11 +173,20 @@ function scFormBind(d){
  set('#sc-zone','zone');
  const nt=g('#sc-notify');if(nt)nt.onchange=()=>{SC.form.notify=nt.checked};
 }
-function scOpen(id){
+/* pre: 从对话里带过来的——这句话、哪个专家、挂了哪个工具。
+   会想让一句话定期跑，往往是因为它已经问过一次、知道有用，
+   所以带着内容过去，只剩时间要填。 */
+function scOpen(id,pre){
  const L=scItems();
  const cur=id&&L.find(x=>x.id===id);
  SC.form=cur?{id:cur.id,name:cur.name,content:cur.content,expert:MV_DIR[cur.id]||'protein',
    tool:'',period:cur.period,time:cur.time,zone:cur.zone,notify:cur.notify!==false}:scBlank();
+ if(!cur&&pre){
+  if(pre.content)SC.form.content=pre.content;
+  if(pre.expert)SC.form.expert=pre.expert;
+  if(pre.tool)SC.form.tool=pre.tool;
+  if(pre.content)SC.form.name=pre.content.slice(0,14);
+ }
  const d=document.createElement('dialog');
  d.id='scdlg';d.className='dlg nb';
  d.innerHTML='<div class="nb-w"><div class="nb-hd"><strong>'

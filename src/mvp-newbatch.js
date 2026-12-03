@@ -170,7 +170,7 @@ function nbSubmit(){
  MV_BATCH.unshift({
   id:'nb'+Date.now(), n:NB.name.trim()||t.n, k:(t.expert==='*'?'protein':t.expert),
   st:'queued', tool:t.n, all:n, done:0, fail:0,
-  at:'刚刚', from:'新建批量任务',
+  at:'刚刚', from:NB.from||'新建批量任务',
   note:'工具未接入，该批次将一直排队'
  });
  nbClose();go('batchjobs');
@@ -181,8 +181,16 @@ function nbClose(){
  if(d){try{d.close()}catch(e){}d.remove()}
  NB.open=false;
 }
-function nbOpen(){
- Object.assign(NB,{open:true,step:0,tool:'',name:'',src:'have',file:null,rows:0,bad:[],picked:0});
+/* pre: 从对话里带过来的——哪个工具、这一批叫什么、来自哪句话。
+   带了工具就直接跳到第二步：选工具这一步已经由那句话替他做了。 */
+function nbOpen(pre){
+ Object.assign(NB,{open:true,step:0,tool:'',name:'',src:'have',file:null,rows:0,bad:[],picked:0,from:''});
+ if(pre&&pre.tool){
+  NB.tool=pre.tool;NB.from=pre.from||'';
+  const t=nbTool(), d=new Date();
+  NB.name=pre.name||((t?t.n:'批量任务')+' · '+(d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0'));
+  NB.step=1;
+ }
  const d=document.createElement('dialog');
  d.id='nbdlg';d.className='dlg nb';
  d.innerHTML='<div class="nb-w">'
