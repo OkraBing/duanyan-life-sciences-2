@@ -331,9 +331,126 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;
  </div>
 </div>
 
+<h2 style="font-size:1.25rem;margin:3rem 0 .5rem">两个新建流程</h2>
+<p class="lede" style="margin-bottom:1.5rem">这两件现在都缺。先说用户到底会建什么，再定流程。</p>
+
+<!-- 批量任务新建 -->
+<div class="pg">
+ <div class="pg-h"><h2>新建批量任务</h2>
+  <span class="job">本质是「一个工具 × 一批条目」——所以先选工具，模板才生成得出来</span>
+  <span class="tag big">要新做</span></div>
+ <div class="pg-b">
+
+  <h3>研究员实际会建哪些</h3>
+  <div class="wf">
+   <div class="wf-r"><div class="box w">蛋白质设计</div><div class="box f col">
+     <span>对 R5 的 240 条候选逐条打 ΔΔG／ΔTm</span>
+     <span>一批序列逐条预测结构，取 pLDDT / ipTM</span>
+     <span>一批设计序列逐条做自洽回折校验</span>
+     <span>界面上每个位点各扫一次</span></div></div>
+   <div class="wf-r"><div class="box w">暗病毒</div><div class="box f col">
+     <span>一批 SRA 样本逐个跑挖掘流程（600 例是常态，一小时约 43 例）</span>
+     <span>一批 vOTU 逐条定分类归属与新颖度</span></div></div>
+   <div class="wf-r"><div class="box w">虚拟细胞</div><div class="box f col">
+     <span>一批扰动逐个预测并和基线比</span>
+     <span>一批数据集逐个跑评测</span></div></div>
+   <div class="wf-r"><div class="box w">抗病基因簇</div><div class="box f col">
+     <span>一批基因组区间逐个做 NLR 预测</span>
+     <span>一批种质逐个共线性比对</span></div></div>
+   <div class="wf-r"><div class="box w">睡眠状态</div><div class="box f col">
+     <span>一批 PSG 记录逐段分期</span>
+     <span>一批记录各算一次一致率</span></div></div>
+   <div class="wf-r"><div class="box w">都能用</div><div class="box f">
+     一批问题逐条做文献检索或证据链检索</div></div>
+  </div>
+  <p class="note"><b>推出来的两条结论。</b>
+   一、条目是什么，完全由工具决定——候选编号、序列、SRA 号、数据集 ID、基因组区间、记录段，
+   所以<b>模板的列必须按工具生成</b>，一张通用表装不下。
+   二、暗病毒那种单样本 6–8 GB 的，上传这条路本来就走不通，
+   它的条目是 <code>SRA 号</code>，端砚按号去取——所以「上传文件」不是唯一入口。</p>
+
+  <h3>流程</h3>
+  <div class="wf">
+   <div class="wf-r"><div class="box s k">1 选工具</div><div class="box f col">
+     <span>按方向分组列出来，选一个。选完才知道这一批要填什么</span>
+     <span><span class="chip">ΔΔG 预测</span><span class="chip">结构预测</span>
+       <span class="chip">同源检索</span><span class="chip">文献检索</span></span></div></div>
+   <div class="wf-r"><div class="box s k">2 命名</div><div class="box f">
+     任务名称　·　默认填「<span class="chip">ΔΔG 预测 · 12-03</span>」，可改</div></div>
+   <div class="wf-r"><div class="box s k">3 给条目</div><div class="box f col">
+     <span><b>三条路，不是一条</b></span>
+     <span><span class="chip">从端砚已有的里选</span>　候选库、数据集、上一轮结果——端砚的优势在这儿，不用导出再导入</span>
+     <span><span class="chip">下载模板</span>　按这个工具生成的列；json / csv / xlsx 三种</span>
+     <span><span class="chip">上传任务文件</span>　填好的模板传回来</span></div></div>
+   <div class="wf-r"><div class="box s k">4 校验</div><div class="box f col">
+     <span>读出多少行、几行有问题、问题在哪一行哪一列</span>
+     <span>不让「提交了才发现第 37 行少一列」</span></div></div>
+   <div class="wf-r"><div class="box s k">5 确认</div><div class="box f col">
+     <span>会跑多少条 · 用哪个工具 · 预计多久 · 现在接没接进来</span>
+     <span>提交之后落到批量任务列表，状态「排队中」</span></div></div>
+  </div>
+
+  <h3>模板按工具生成，举两个例子</h3>
+  <div class="wf">
+   <div class="wf-r"><div class="box w">ΔΔG 预测</div><div class="box f">
+     <code>编号, 突变, 序列(可选)</code>　→　<code>V-001, R59Q, </code></div></div>
+   <div class="wf-r"><div class="box w">暗病毒挖掘</div><div class="box f">
+     <code>SRA 号, 宿主(可选)</code>　→　<code>SRR12345678, Culex pipiens</code></div></div>
+   <div class="wf-r"><div class="box w">文献检索</div><div class="box f">
+     <code>问题</code>　→　<code>RdRp 结构比对最近有什么新方法</code></div></div>
+  </div>
+ </div>
+</div>
+
+<!-- 定时任务新建 -->
+<div class="pg">
+ <div class="pg-h"><h2>新建定时任务</h2>
+  <span class="job">本质是「到点发一句话」——所以表单就是一个输入框加时间，不另发明一套</span>
+  <span class="tag mid">要新做</span></div>
+ <div class="pg-b">
+
+  <h3>研究员实际会建哪些</h3>
+  <div class="wf">
+   <div class="wf-r"><div class="box f col">
+    <span><b>盯外面</b>　每天追这个方向的新论文；每周看接进来的数据源有没有新数据集</span>
+    <span><b>盯里面</b>　每天看送检的那批有没有结果回来；每周把新增实测汇总一次</span>
+    <span><b>按节奏复盘</b>　每周把这一轮和上一轮的中位数对一次；每月出一份进展</span></div></div>
+  </div>
+  <p class="note">这几件的共同点：都是<b>同一句话定期问一遍</b>，而且问的人（专家）和用的工具是固定的。
+   所以它和对话的输入是同一套——任务 Query ＋ @工具 ＋ 专家。
+   既然是同一套，<b>就不该做成两种填法</b>。</p>
+
+  <h3>流程</h3>
+  <div class="wf">
+   <div class="wf-r"><div class="box s k">1 任务名称</div><div class="box f">
+     默认从 Query 的前几个字生成，可改</div></div>
+   <div class="wf-r"><div class="box s k">2 要做什么</div><div class="box f col">
+     <span>一个输入框，和对话那个一模一样</span>
+     <span><span class="chip">＋</span><span class="chip">专家 ▾</span>
+       <span class="chip">@ 指定工具</span>　→　「每天把 PubMed 上 RdRp 的新论文汇总给我」
+       <span class="chip">@文献检索</span></span></div></div>
+   <div class="wf-r"><div class="box s k">3 什么时候</div><div class="box f col">
+     <span>周期：每天 / 工作日 / 每周 / 每月 / 仅一次　·　时间　·　时区</span>
+     <span>下面实时写出来：<span class="chip">下次 12/4 08:30</span></span></div></div>
+   <div class="wf-r"><div class="box s k">4 结果去哪</div><div class="box f col">
+     <span>每次跑完存成一条对话，能点进去看全过程</span>
+     <span>有结论时通知我（开关）</span></div></div>
+  </div>
+
+  <h3>还该有的一条路</h3>
+  <div class="wf">
+   <div class="wf-r"><div class="box f k">从一段对话直接转成定时任务</div></div>
+   <div class="wf-r"><div class="box f">
+     这句话已经问过一次、也知道有用，才会想让它定期跑——
+     所以对话里那句话的旁边给一个「定期问这句」，带着 Query、专家和挂的工具过去，只剩时间要填。</div></div>
+  </div>
+ </div>
+</div>
+
 <div class="ask"><b>要你拍的几件事</b>
  <ol>
-  <li>批量任务的创建流程：三步（选工具 → 选数据 → 确认）够不够？还是只要能从对话里建就行？</li>
+  <li>批量任务第 3 步给了三条路（从端砚已有的选 / 下载模板 / 上传文件），
+      「从端砚已有的选」要不要做？它是端砚比别处强的地方，但也最费工。</li>
   <li>定时任务主区换成「已有任务 + 最近一次结果」，模板收进新建——同意吗？</li>
   <li>对话页的动作入口（开一轮改造 / 建一个批量任务 / 挑一份数据）放在案例卡上面，还是收进 ＋ 菜单？</li>
   <li>API Key 挪进「资源」组之后，侧栏底部就只剩账户，可以吗？</li>
