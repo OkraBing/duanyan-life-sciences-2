@@ -5797,6 +5797,12 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
 .research-home{position:relative}
 .mv-allchats{position:absolute;top:var(--s4);right:var(--s5);z-index:3}
 @media(max-width:700px){.mv-allchats{top:var(--s2);right:var(--s3)}}
+/* 按方向筛的那一条 */
+.mv-pills{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s4)}
+.st-list .mv-pills{margin:var(--s2) var(--s3) var(--s3)}
+.mv-pills .pill{white-space:nowrap}
+/* 定时任务那一栏窄，筛选 pill 收一收 */
+.st-list .mv-pills .pill{font-size:12px;padding:3px 10px}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -29052,7 +29058,7 @@ function mvExpertSel(){
     +'>'+esc(n)+'</option>';
   return '<span class="ctl ctl-sel ctl-mdl mv-expsel">'
    +'<select id="mvexp" aria-label="这一句交给哪个方向的专家" data-ic="model">'
-   +opt('','不选专家')
+   +opt('','通用')
    +EXPERTS.map(e=>opt(e.k,e.n)).join('')
    +'</select><span class="car" aria-hidden="true"></span></span>';
 }
@@ -29070,8 +29076,8 @@ function mvHintHtml(){
   const t=(S.ask||'').trim();
   if(!MVP||!t)return '';
   const h=mvHit(t);
-  const a=h.tools.length?'按关键词会叫起：'+h.tools.map(x=>esc(x.n)).join('、'):'';
-  const b=h.guess?'按关键词猜是'+esc(h.guess.n):'';
+  const a=h.tools.length?'会用到：'+h.tools.map(x=>esc(x.n)).join('、'):'';
+  const b=h.guess?'按关键词判断：'+esc(h.guess.n):'';
   const s=[b,a].filter(Boolean).join('，');
   return s?'<p class="mv-hint" id="mvhint">'+s+'</p>':'<p class="mv-hint" id="mvhint"></p>';
 }
@@ -29090,6 +29096,7 @@ projBtn=function(explicit){return MVP?'':mvOriginalProjBtn(explicit)};
 let MV_FILT='all';
 function mvSessMode(x){
   if(!x)return null;
+  if(MV_DIR[x.id])return MV_DIR[x.id];
   const p=DB.projects.find(p=>p.id===x.pid);
   if(p){const m=modeOf(p);if(m)return m.k}
   const g=guessExpert(x.title||'');
@@ -29160,13 +29167,14 @@ function mvApiNav(){
 
 function mvBind(root){
   const q=(s,f)=>root.querySelectorAll(s).forEach(f);
+  mvSeedDemo();
   mvApiNav();
+  try{mvPaintPills()}catch(e){}
   q('[data-mvapi]',b=>{b.onclick=()=>go('apikey');
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false')});
   q('[data-mvgo]',b=>b.onclick=()=>go(b.dataset.mvgo));
-  q('[data-mvrun]',b=>b.onclick=()=>toast('还没接进来，这一步不会真的跑。'));
-  q('[data-mvnewkey]',b=>b.onclick=()=>toast('还没接进来，这一版发不出真的 key。'));
-  q('[data-mvrevoke]',b=>b.onclick=()=>toast('还没接进来，停用没有真的生效。'));
+  q('[data-mvpill]',b=>b.onclick=()=>{
+    MV_LFILT[b.dataset.mvroute]=b.dataset.mvpill;render()});
   q('[data-mvdel]',b=>b.onclick=()=>{
     if(typeof ST==='undefined'||!ST.items)return;
     const left=ST.items.filter(t=>t.id!==b.dataset.mvdel);
@@ -29196,6 +29204,110 @@ researchPromptButtons=function(){
     +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>').join('');
 };
 
+/* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────
+   用完整版工具页那条 .pill 筛选栏的写法，不另造一个控件。 */
+const MV_LFILT={chats:'all',schedules:'all',batchjobs:'all'};
+function mvPillBar(route){
+  const cur=MV_LFILT[route]||'all';
+  return '<div class="mv-pills" role="group" aria-label="按方向筛选">'
+   +[['all','全部']].concat(MODES.map(m=>[m.k,m.n])).map(([k,n])=>
+     '<button type="button" class="pill'+(cur===k?' on':'')+'" data-mvpill="'+esc(k)+'"'
+     +' data-mvroute="'+esc(route)+'" aria-pressed="'+(cur===k)+'">'+esc(n)+'</button>').join('')
+   +'</div>';
+}
+/* 把筛选栏挂上去，并按方向收起不匹配的行。
+   行本身是完整版画的，这里只加一条栏、只改 display。 */
+function mvPaintPills(){
+  const r=S.route;
+  if(r==='chats')mvPills('chats','.chcard','[data-sopen]',
+    el=>mvSessMode(SESSIONS.find(x=>x.id===el.getAttribute('data-sopen'))));
+  if(r==='schedules'||r==='scheduledetail')mvPills('schedules','.st-row','[data-st-pick]',
+    el=>{const id=el.getAttribute('data-st-pick');
+      if(MV_DIR[id])return MV_DIR[id];
+      const t=(ST.items||[]).find(x=>x.id===id);
+      if(!t)return null;const pr=DB.projects.find(p=>p.id===t.pid);
+      const m=pr&&modeOf(pr);return m?m.k:null});
+  if(r==='batchjobs')mvPills('batchjobs','.mv-bt','[data-mvk]',el=>el.getAttribute('data-mvk'));
+  if(r==='chats')mvChatsTidy();
+}
+/* 全部对话这一页是完整版的，MVP 没有课题：
+   那个「全部课题」下拉去掉，条数跟着筛选走，否则上面写 14 下面只有 2 条。 */
+function mvChatsTidy(){
+  const sel=document.getElementById('cproj');
+  if(sel){const w=sel.closest('label,.ctl,.ctl-sel');(w||sel).style.display='none'}
+  const n=[...document.querySelectorAll('.chcard')].filter(e=>e.style.display!=='none').length;
+  const lbl=[...document.querySelectorAll('.lbl')].find(e=>/^最近\s/.test(e.textContent||''));
+  if(lbl)lbl.textContent='最近 '+n;
+  document.querySelectorAll('.chcard .chip.c-mut').forEach(c=>{c.style.display='none'});
+}
+function mvPills(route,rowSel,idSel,keyOf){
+  const rows=[...document.querySelectorAll(rowSel)];
+  const host=rows.length?rows[0].parentNode
+    :(document.querySelector('.st-list')||document.querySelector('.page'));
+  if(!host)return;
+  const anchor=route==='schedules'?document.querySelector('.st-list-head'):null;
+  if(!host.querySelector('.mv-pills')&&!(anchor&&anchor.parentNode.querySelector('.mv-pills'))){
+    const w=document.createElement('div');w.innerHTML=mvPillBar(route);
+    const bar=w.firstChild;
+    if(anchor)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+    else host.parentNode.insertBefore(bar,host);
+  }
+  const cur=MV_LFILT[route]||'all';
+  rows.forEach(el=>{
+    const t=el.matches(idSel)?el:el.querySelector(idSel);
+    const k=t?keyOf(t):null;
+    el.style.display=(cur==='all'||k===cur)?'':'none';
+  });
+  /* 整组都收起来了就不留那个小标题（定时任务的「已开启／已暂停」） */
+  if(route==='schedules'){
+    const list=document.querySelector('.st-list');if(!list)return;
+    let any=false;
+    [...list.children].reverse().forEach(el=>{
+      if(el.tagName==='H2'){el.style.display=any?'':'none';any=false}
+      else if(el.classList.contains('st-row')&&el.style.display!=='none')any=true;
+    });
+  }
+}
+
+/* 示例数据里的对话和定时任务原本都挂在蛋白质那一个课题下，
+   五个方向的筛选就看不出效果。这里给另外四个方向各补几条示例——
+   和完整版里那些一样是示例，界面上都带「示例」标。 */
+const MV_DIR={};                       /* id → 方向，MVP 专用的覆盖 */
+const MV_DEMO_CHATS=[
+ ['darkvirome','这批 vOTU 里哪些是科级新','11-29 15:08'],
+ ['darkvirome','召回率和最强基线差多少','11-26 10:22'],
+ ['vcell','按扰动划留出集还是按细胞划','11-25 14:51'],
+ ['resist','这个区间里有几个完整的 NB-LRR','11-24 09:33'],
+ ['sleep','N1 的一致率为什么这么低','11-22 20:14']
+];
+/* 定时任务那几条模板写的是「课题」，MVP 里没有课题这个东西，改成方向。
+   只换词，页面本身还是完整版那一页。 */
+function mvFixScheduleCopy(){
+ const sw=t=>String(t||'').replace(/课题进展/g,'研究进展').replace(/课题相关/g,'方向相关')
+   .replace(/课题文献库/g,'方向文献库').replace(/课题/g,'方向');
+ try{
+  if(typeof ST_TEMPLATES!=='undefined')ST_TEMPLATES.forEach(t=>{t[1]=sw(t[1]);t[2]=sw(t[2])});
+  (ST.items||[]).forEach(t=>{if(t.example){t.name=sw(t.name);t.content=sw(t.content);
+    t.sources=sw(t.sources)}});
+ }catch(e){}
+}
+function mvSeedDemo(){
+ if(!MVP||mvSeedDemo.done)return;mvSeedDemo.done=1;
+ try{
+  MV_DEMO_CHATS.forEach(([k,title,at],i)=>{
+   const id='mvdemo-'+i;
+   if(SESSIONS.some(x=>x.id===id))return;
+   MV_DIR[id]=k;
+   SESSIONS.push({id,title,at,pid:'',example:true});
+  });
+  if(typeof stLoad==='function')stLoad();
+  /* 四条示例定时任务分到四个方向上，省得筛选看起来没反应 */
+  const dirs=['protein','darkvirome','vcell','sleep'];
+  (ST.items||[]).forEach((t,i)=>{if(t.example)MV_DIR[t.id]=dirs[i%dirs.length]});
+  mvFixScheduleCopy();
+ }catch(e){}
+}
+
 /* ── 批量任务 ───────────────────────────────────────────
    示例数据，界面上标着「示例」。进度是数出来的，不是编的百分比。 */
 const MV_BATCH=[
@@ -29206,16 +29318,17 @@ const MV_BATCH=[
  {id:'b3',n:'同源序列批量检索',k:'protein',done:0,all:48,st:'queued',
   note:'48 条序列各查一次同源'},
  {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',done:0,all:1260,st:'blocked',
-  note:'数据还接不进来，这一批跑不了'}
+  note:'vOTU 表还没接进来'}
 ];
 const MV_BST={running:['进行中','is-run'],done:['已完成','is-done'],
-  queued:['排队中',''],blocked:['跑不了','is-blk']};
+  queued:['排队中',''],blocked:['缺数据','is-blk']};
 function mvBatchCard(b){
  const pct=b.all?Math.round(b.done/b.all*100):0;
  const s=MV_BST[b.st]||MV_BST.queued;
- return '<article class="mv-bt">'
+ return '<article class="mv-bt" data-mvk="'+esc(b.k)+'">'
   +'<div class="row" style="gap:var(--s2);align-items:center">'
    +'<strong class="grow">'+esc(b.n)+'</strong>'
+   +'<span class="rs-tag">示例</span>'
    +'<span class="mv-bt-st '+s[1]+'">'+s[0]+'</span></div>'
   +'<p class="mv-bt-n">'+esc(b.note)+'</p>'
   +'<div class="mv-bar" role="img" aria-label="进度 '+b.done+'/'+b.all+'">'
@@ -29227,10 +29340,8 @@ function mvBatchCard(b){
 }
 
 V.batchjobs=()=>`<div class="page">
-  <div class="pg-hd"><h1>批量任务</h1>
-  <p class="t-sm">一次跑一批：一个任务里每一条单独算、单独记。示例数据。</p></div>
+  <div class="pg-hd"><h1>批量任务</h1></div>
   <div class="mv-bt-grid">${MV_BATCH.map(mvBatchCard).join('')}</div>
-  <p class="t-sm">模型和工具还没接进来，这里的批次不会真的开始跑。</p>
 </div>`;
 
 /* ── API Key ───────────────────────────────────────────
@@ -29240,8 +29351,7 @@ const MV_KEYS=[
  {id:'k2',n:'本地调试',pre:'dy_test_a41',at:'11-14 创建',last:'11-30 17:40'}
 ];
 V.apikey=()=>`<div class="page">
-  <div class="pg-hd"><h1>API Key</h1>
-  <p class="t-sm">用 API key 直接调这个产品的能力，不必开界面。示例数据。</p></div>
+  <div class="pg-hd"><h1>API Key</h1></div>
   <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
     <strong>接口地址</strong>
     <code class="mv-code">POST https://duanyan.example/v1/chat</code>
@@ -29254,12 +29364,14 @@ V.apikey=()=>`<div class="page">
   <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
     <div class="row" style="align-items:center;gap:var(--s2)">
       <strong class="grow">我的 key</strong>
-      <button class="btn" type="button" data-mvnewkey>新建 key</button></div>
+      <button class="btn" type="button" data-mvnewkey disabled
+        title="接入后才能发 key">新建 key</button></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th><th></th></tr></thead>
-      <tbody>${MV_KEYS.map(k=>`<tr><td>${esc(k.n)}</td>
+      <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th><th><span class="sr">操作</span></th></tr></thead>
+      <tbody>${MV_KEYS.map(k=>`<tr><td>${esc(k.n)} <span class="rs-tag">示例</span></td>
         <td class="num">${esc(k.pre)}…</td><td>${esc(k.at)}</td><td>${esc(k.last)}</td>
-        <td><button class="lnk" type="button" data-mvrevoke="${esc(k.id)}">停用</button></td>
+        <td><button class="lnk" type="button" data-mvrevoke="${esc(k.id)}" disabled
+          title="接入后才能停用">停用</button></td>
       </tr>`).join('')}</tbody></table></div>
     <p class="t-sm">完整的 key 只在新建时显示一次，之后只看得到前缀。</p>
   </div>
@@ -29277,7 +29389,8 @@ function mvSchedRows(){
    <p class="mv-bt-n">${esc(t.content||'')}</p>
    <div class="row" style="gap:var(--s2);align-items:center">
      <span class="mv-bt-n grow">${esc((ST_PERIODS[t.period]||t.period)+' '+t.time)}</span>
-     <button class="lnk" type="button" data-mvrun="${esc(t.id)}">立即触发</button>
+     <button class="lnk" type="button" data-mvrun="${esc(t.id)}" disabled
+       title="接入后才能手动触发">立即触发</button>
      <button class="lnk" type="button" data-nav="schedules">编辑</button>
      <button class="lnk" type="button" data-mvdel="${esc(t.id)}">删除</button></div>
  </article>`).join('');
@@ -29286,8 +29399,7 @@ const mvOriginalWorkbench=V.workbench;
 V.workbench=()=>{
  if(!MVP)return mvOriginalWorkbench();
  return `<div class="page">
-  <div class="pg-hd"><h1>${esc(mvGreet())}</h1>
-  <p class="t-sm">批量任务和定时任务的结论都收在这里。示例数据。</p></div>
+  <div class="pg-hd"><h1>${esc(mvGreet())}</h1></div>
   <div class="mv-wb">
    <section><h2 class="mv-wb-h">批量任务进展</h2>
      <div class="mv-wb-col">${MV_BATCH.map(mvBatchCard).join('')}</div></section>
@@ -29297,7 +29409,7 @@ V.workbench=()=>{
 };
 function mvGreet(){
  const h=new Date().getHours();
- return (h<6?'夜里好':h<12?'早上好':h<18?'下午好':'晚上好')+'，张老师';
+ return h<6?'夜里好':h<12?'早上好':h<18?'下午好':'晚上好';
 }
 
 /* 科研对话右上角：全部对话。完整版那颗「历史对话」在这个布局里被收起来了
