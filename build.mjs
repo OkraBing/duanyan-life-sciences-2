@@ -27,4 +27,7 @@ await writeFile(path.join(root, 'docs/full/index.html'),
   full.replace(/(["'(])assets\//g, '$1../assets/')
       .replace(/(["'(])site-config\.js/g, '$1../site-config.js'));
 await writeFile(path.join(root, 'docs/index.html'), mvp);
+// 设计稿：改代码之前先摆出来给人看的那一份
+await mkdir(path.join(root, 'docs/design'), { recursive: true });
+await copyFile(path.join(root, 'design/structure.html'), path.join(root, 'docs/design/index.html'));
 console.log('GitHub Pages 发布文件已同步到 docs/');
