@@ -34,7 +34,9 @@ if(MVP){
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
+  NAVNAME.batchdetail='批量任务';
   NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
+  NAV_PARENT.batchdetail='batchjobs';
   if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
 }
 
@@ -69,8 +71,7 @@ function mvHintHtml(){
   const h=mvHit(t);
   const a=h.tools.length?'会用到：'+h.tools.map(x=>esc(x.n)).join('、'):'';
   const b=h.guess?'按关键词判断：'+esc(h.guess.n):'';
-  const s=[b,a].filter(Boolean).join('，');
-  return s?'<p class="mv-hint" id="mvhint">'+s+'</p>':'<p class="mv-hint" id="mvhint"></p>';
+  return [b,a].filter(Boolean).join('，');
 }
 
 /* 把完整版的「研究方向 Agent」标签换成专家下拉 */
@@ -160,10 +161,15 @@ function mvBind(root){
   const q=(s,f)=>root.querySelectorAll(s).forEach(f);
   mvSeedDemo();
   mvApiNav();
+  mvHintLine();
   try{mvPaintPills()}catch(e){}
+  try{mvPaintCalls()}catch(e){}
   q('[data-mvapi]',b=>{b.onclick=()=>go('apikey');
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false')});
   q('[data-mvgo]',b=>b.onclick=()=>go(b.dataset.mvgo));
+  q('[data-mvbatch]',b=>b.onclick=()=>{MV_PICK=b.dataset.mvbatch;go('batchdetail')});
+  q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
+  q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
   q('[data-mvpill]',b=>b.onclick=()=>{
     MV_LFILT[b.dataset.mvroute]=b.dataset.mvpill;render()});
   q('[data-mvdel]',b=>b.onclick=()=>{
@@ -326,7 +332,7 @@ function mvBatchCard(b){
    +'<i style="width:'+pct+'%"></i></div>'
   +'<div class="row" style="gap:var(--s2);align-items:center">'
    +'<span class="mv-bt-n num grow">'+b.done+' / '+b.all+'</span>'
-   +'<button class="btn" type="button" data-mvgo="batchjobs">进入</button></div>'
+   +'<button class="btn" type="button" data-mvbatch="'+esc(b.id)+'">进入</button></div>'
   +'</article>';
 }
 
@@ -355,8 +361,7 @@ V.apikey=()=>`<div class="page">
   <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
     <div class="row" style="align-items:center;gap:var(--s2)">
       <strong class="grow">我的 key</strong>
-      <button class="btn" type="button" data-mvnewkey disabled
-        title="接入后才能发 key">新建 key</button></div>
+      <button class="btn" type="button" data-mvnewkey>新建 key</button></div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th><th><span class="sr">操作</span></th></tr></thead>
       <tbody>${MV_KEYS.map(k=>`<tr><td>${esc(k.n)} <span class="rs-tag">示例</span></td>
@@ -382,7 +387,7 @@ function mvSchedRows(){
      <span class="mv-bt-n grow">${esc((ST_PERIODS[t.period]||t.period)+' '+t.time)}</span>
      <button class="lnk" type="button" data-mvrun="${esc(t.id)}" disabled
        title="接入后才能手动触发">立即触发</button>
-     <button class="lnk" type="button" data-nav="schedules">编辑</button>
+     <button class="lnk" type="button" data-mvsched="${esc(t.id)}">编辑</button>
      <button class="lnk" type="button" data-mvdel="${esc(t.id)}">删除</button></div>
  </article>`).join('');
 }
@@ -413,3 +418,160 @@ researchChatHome=function(){
     '<button class="btn mv-allchats" type="button" data-go="chats">全部对话</button>'
     +'<div class="land">');
 };
+
+/* ── 这一句叫起了谁 ─────────────────────────────────────
+   用完整版自己的卡片壳（.kard），挂在每一条用户消息下面。
+   不改发送管线：卡片是渲染完之后按这句话的内容补上去的，
+   内容只由这句话决定，刷新也是同一张。 */
+function mvCallCard(txt){
+ const h=mvHit(txt);
+ const picked=(mvCallCard.pick&&mvCallCard.pick[txt])||[];
+ const all=picked.concat(h.tools.filter(t=>picked.indexOf(t)<0));
+ if(!all.length)return '';
+ const e=expertBy(MV_EXPERT)||h.guess;
+ const why=[e?(MV_EXPERT?e.n:'按关键词判断：'+e.n):'通用',
+   picked.length?'@ 指定 '+picked.length+' 个':'',
+   h.tools.length?'关键词命中 '+h.tools.length+' 个':''].filter(Boolean).join(' · ');
+ return '<section class="kard mv-call"><div class="kard-h">'
+  +'<strong>叫起 '+all.length+' 个工具</strong><span class="grow"></span>'
+  +'<span class="t-xs mut2">'+esc(why)+'</span></div>'
+  +'<div class="kard-b col" style="gap:var(--s2)">'
+  +all.map(a=>'<div class="mv-call-r">'
+    +'<span class="mv-bt-st'+(a.wired?' is-run':'')+'">'+(a.wired?'可调用':'未接入')+'</span>'
+    +'<span class="mv-call-n">'+esc(a.n)+'</span>'
+    +'<span class="mv-call-d">'+esc(a.kind==='agent'?'多步，自己会调下面那些工具':a.outs)+'</span>'
+    +(a.slow?'<span class="t-xs mut2">慢</span>':'')
+    +'</div>').join('')
+  +'</div></section>';
+}
+/* 输入框底下那一行：判断成了哪个方向、会用到哪些工具。
+   完整版的输入框里没有这一行，所以渲染完补一个空壳，内容由打字时更新。 */
+function mvHintLine(){
+  const box=document.querySelector('.ask .ask-b');
+  if(!box)return;
+  let h=document.getElementById('mvhint');
+  if(!h){h=document.createElement('p');h.className='mv-hint';h.id='mvhint';
+    h.setAttribute('aria-live','polite');box.appendChild(h)}
+  h.innerHTML=mvHintHtml().replace(/^<p[^>]*>|<\/p>$/g,'');
+}
+
+/* 把卡片补到每一条用户消息后面 */
+function mvPaintCalls(){
+ if(S.route!=='chat')return;
+ document.querySelectorAll('.chat-flow .turn-me').forEach(t=>{
+  if(t.nextElementSibling&&t.nextElementSibling.classList.contains('mv-call-w'))return;
+  const b=t.querySelector('.turn-b');if(!b)return;
+  const html=mvCallCard(b.textContent||'');
+  if(!html)return;
+  const w=document.createElement('div');
+  w.className='turn turn-ai mv-call-w';
+  w.innerHTML='<span class="turn-g" aria-hidden="true"></span><div class="turn-b">'+html+'</div>';
+  t.parentNode.insertBefore(w,t.nextSibling);
+ });
+}
+
+/* ── @ 挂工具：把这个方向的工具并进完整版那张工具清单 ── */
+const mvOriginalToolMenu=toolMenu;
+toolMenu=function(btn){
+ if(!MVP)return mvOriginalToolMenu(btn);
+ const mine=mvAgentsFor(MV_EXPERT);
+ const row=a=>'<button class="menu-i" type="button" data-pick="mv:'+esc(a.k)+'">'
+   +'<span class="ck"></span><span><span class="nm">'+esc(a.n)+'</span>'
+   +'<span class="sb">'+esc(a.kind==='agent'?'多步 agent':a.outs)+'</span></span></button>';
+ const html='<div class="menu-l">'+esc(expertName(MV_EXPERT))+'的工具</div>'
+   +mine.map(row).join('')
+   +'<div class="menu-sep"></div>'
+   +'<button class="menu-i" type="button" data-pick="mv:__exp"><span class="ck"></span>'
+   +'<span><span class="nm">换一个专家</span><span class="sb">工具跟着换</span></span></button>';
+ menu(btn,html,v=>{
+  const k=v.slice(3);
+  if(k==='__exp'){const sel=document.getElementById('mvexp');if(sel)sel.focus();return}
+  const a=agentBy(k);if(!a)return;
+  S.useTools=(S.useTools||[]).concat((S.useTools||[]).indexOf(a.n)>=0?[]:[a.n]);
+  /* 记下这一句是 @ 指定的，发出去之后卡片才说得出「@ 指定」 */
+  mvCallCard.pick=mvCallCard.pick||{};
+  mvCallCard.pending=(mvCallCard.pending||[]).concat([a]);
+  render();
+ });
+};
+
+/* 发出去之前记一下这一句挂了哪些工具，卡片才说得出「@ 指定」 */
+const mvOriginalAgentSend=agentSend;
+agentSend=function(){
+ if(MVP){
+  try{
+   const ta=document.getElementById('ask');
+   const txt=((ta&&ta.value)||S.ask||'').trim();
+   const picked=(S.useTools||[]).map(n=>AGENTS.find(a=>a.n===n)).filter(Boolean);
+   if(txt&&picked.length){mvCallCard.pick=mvCallCard.pick||{};mvCallCard.pick[txt]=picked}
+  }catch(e){}
+ }
+ return mvOriginalAgentSend();
+};
+
+/* ── 批量任务详情 ───────────────────────────────────────
+   每一条单独算、单独记，所以详情页就是这一批里每一条的状态。
+   条目是按 done/all 推出来的，不是另编一份数。 */
+function mvBatchBy(id){return MV_BATCH.find(b=>b.id===id)}
+function mvBatchRows(b){
+ const K=(MODES.find(m=>m.k===b.k)||{}).cand;
+ const pre=(typeof CANDKIND!=='undefined'&&CANDKIND[K]&&CANDKIND[K].pre)||'ITEM';
+ const n=Math.min(b.all,60);
+ return Array.from({length:n},(_,i)=>({
+  id:pre+'-'+String(i+1).padStart(3,'0'),
+  st:i<b.done?'done':(b.st==='running'&&i===b.done?'running':b.st==='blocked'?'blocked':'queued')
+ }));
+}
+V.batchdetail=()=>{
+ const b=mvBatchBy(MV_PICK);
+ if(!b)return '<div class="page"><div class="pg-hd"><h1>批量任务</h1></div>'
+   +'<p class="t-sm">这个任务不在了。</p></div>';
+ const rows=mvBatchRows(b), s=MV_BST[b.st]||MV_BST.queued;
+ const pct=b.all?Math.round(b.done/b.all*100):0;
+ return `<div class="page">
+  <div class="pg-hd">
+    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 批量任务</button>
+    <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
+      <div class="col grow" style="gap:4px;min-width:0">
+        <h1>${esc(b.n)}</h1>
+        <p class="t-sm">${esc(mvModeName(b.k))} · ${esc(b.note)}</p></div>
+      <span class="rs-tag">示例</span>
+      <span class="mv-bt-st ${s[1]}">${s[0]}</span>
+    </div>
+  </div>
+  <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
+    <div class="row" style="align-items:center;gap:var(--s2)">
+      <strong class="grow">进度</strong>
+      <span class="num t-sm">${b.done} / ${b.all}（${pct}%）</span></div>
+    <div class="mv-bar"><i style="width:${pct}%"></i></div>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>编号</th><th>状态</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td class="num">${esc(r.id)}</td>
+      <td>${esc(({done:'已完成',running:'进行中',queued:'排队中',blocked:'缺数据'})[r.st])}</td>
+    </tr>`).join('')}</tbody></table></div>
+  ${b.all>rows.length?`<p class="t-sm">只列了前 ${rows.length} 条，共 ${b.all} 条。</p>`:''}
+</div>`;
+};
+let MV_PICK=null;
+
+/* 新建 key：完整的 key 只在这里出现一次，关掉就只看得到前缀。
+   这一版没有后端，所以生成的是一串示例值，弹窗里写明了。 */
+function mvNewKey(){
+ const rnd=[...crypto.getRandomValues(new Uint8Array(16))]
+   .map(x=>x.toString(16).padStart(2,'0')).join('');
+ const key='dy_live_'+rnd;
+ const d=document.createElement('dialog');
+ d.className='dlg';
+ d.innerHTML='<div class="dlg-b col" style="gap:var(--s4);padding:var(--s5);max-width:30rem">'
+  +'<strong>新的 key</strong>'
+  +'<code class="mv-code">'+esc(key)+'</code>'
+  +'<p class="t-sm">只显示这一次。关掉之后只看得到前缀 '+esc(key.slice(0,11))+'…</p>'
+  +'<p class="t-sm">这一版没有后端，这串值不能真的调用。</p>'
+  +'<div class="row" style="gap:var(--s2);justify-content:flex-end">'
+  +'<button class="btn btn-pri" type="button" data-mvclose>知道了</button></div></div>';
+ document.body.appendChild(d);
+ d.querySelector('[data-mvclose]').onclick=()=>{d.close();d.remove()};
+ d.addEventListener('close',()=>d.remove());
+ d.showModal();
+}

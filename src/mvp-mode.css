@@ -34,3 +34,14 @@
 .mv-pills .pill{white-space:nowrap}
 /* 定时任务那一栏窄，筛选 pill 收一收 */
 .st-list .mv-pills .pill{font-size:12px;padding:3px 10px}
+/* 这一句叫起了谁 */
+.mv-call .kard-b{padding:var(--s3) var(--s4)}
+.mv-call-r{display:flex;align-items:center;gap:var(--s3);font-size:.8125rem;min-width:0}
+.mv-call-n{flex:0 0 7rem;color:var(--ink-2)}
+.mv-call-d{flex:1 1 auto;min-width:0;color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){
+  .mv-call-r{flex-wrap:wrap;gap:var(--s2)}
+  .mv-call-n{flex:0 0 auto}
+  .mv-call-d{flex:1 0 100%;white-space:normal}
+}
