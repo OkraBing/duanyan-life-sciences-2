@@ -6083,29 +6083,41 @@ body:has(.chat-history[hidden]) .mv-histfilt{display:none}
 /* 菜单里每行带图标 */
 .mv-emi{flex:0 0 auto;display:grid;place-items:center;width:1.75rem;height:1.75rem;
   border-radius:var(--r1);background:var(--surface-2);color:var(--ink-2)}
-/* 案例卡：缩略图 + 标题 + 描述 */
-.mv-ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));
-  gap:var(--s3);width:100%}
-.mv-cc{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);
+/* 案例卡：图在上，标题和描述在下 */
+.mv-ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));
+  gap:var(--s4);width:100%}
+.mv-cc{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;
   border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);
   cursor:pointer;text-align:left;min-width:0}
-.mv-cc:hover{border-color:var(--ink-4);background:var(--surface-2)}
-.mv-cc-th{flex:0 0 auto;display:grid;place-items:center;width:4rem;height:3.25rem;
-  border-radius:var(--r1);background:var(--surface-2);color:var(--ink-3);
-  border:1px solid var(--line-2)}
-.mv-cc:hover .mv-cc-th{color:var(--ink-2);background:var(--surface-3)}
-.mv-cc-ic{width:3rem;height:2rem}
-.mv-cc-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
-.mv-cc-t{font-size:.8125rem;font-weight:600;color:var(--ink);line-height:1.5;
+.mv-cc:hover{border-color:var(--ink-4);box-shadow:0 2px 10px rgba(16,24,40,.06)}
+.mv-cc-th{position:relative;flex:0 0 auto;width:100%;aspect-ratio:16/9;
+  background:var(--surface-3);overflow:hidden;padding:0;border:0;border-radius:0;
+  display:block}
+.mv-cc-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
+.mv-cc:hover .mv-cc-img{transform:scale(1.03)}
+.mv-cc-img{transition:transform .25s ease}
+@media(prefers-reduced-motion:reduce){.mv-cc-img{transition:none}
+  .mv-cc:hover .mv-cc-img{transform:none}}
+.mv-cc-ic{width:70%;height:70%;margin:15%;color:var(--ink-4)}
+.mv-cc-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;
+  padding:var(--s3) var(--s4) var(--s4)}
+.mv-cc-t{font-size:.875rem;font-weight:600;color:var(--ink);line-height:1.5;
   overflow-wrap:anywhere}
-.mv-cc-d{font-size:.75rem;color:var(--ink-4);line-height:1.6;
+.mv-cc-d{font-size:.75rem;color:var(--ink-4);line-height:1.7;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mv-cc-tag{position:absolute;right:6px;bottom:5px;font-size:.5625rem;line-height:1;
+  padding:2px 5px;border-radius:3px;background:rgba(255,255,255,.86);color:var(--ink-3)}
 @media(max-width:640px){.mv-ccs{grid-template-columns:1fr}}
 /* 真图和示意图要分得开：示意图角上标一下 */
 .mv-cc-th{position:relative}
 .mv-cc-tag{position:absolute;right:2px;bottom:1px;font-size:.5625rem;line-height:1;
   padding:1px 3px;border-radius:3px;background:var(--surface-3);color:var(--ink-4)}
 .mv-cc-ic.is-real{color:var(--ink-2)}
+/* 案例卡的照片 */
+.mv-cc-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:var(--r1)}
+.mv-cc-th{overflow:hidden;background:var(--surface-3);padding:0}
+.mv-cc:hover .mv-cc-img{opacity:.92}
+.mv-credit{width:100%;margin:var(--s2) 0 0;font-size:.6875rem;color:var(--ink-4);line-height:1.7}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -29902,16 +29914,40 @@ function mvShape(k,expertK){
   +(real||MV_SHAPE[k]||MV_SHAPE.table)+'</svg>'
   +(real?'':'<span class="mv-cc-tag">示意</span>');
 }
+/* 案例卡上的照片。
+   真实照片，全部取自 Wikimedia Commons，可商用许可，
+   作者和许可逐张记在 assets/cases/CREDITS.md。
+
+   说清楚一件事：这些是**说明这个方向在研究什么**的示例图片，
+   不是任何一次真实分析的产出。所以卡片上不写图注，
+   也不会出现「这是你的数据」这种暗示。 */
+const MV_PHOTO={
+ protein:['p1','p2','p3'],
+ darkvirome:['d1','d3','d2'],
+ vcell:['v2','v1','v3'],
+ resist:['r3','r1'],
+ sleep:['s3','s2']
+};
+function mvPhoto(k,i){
+ const L=MV_PHOTO[k];
+ if(!L||!L.length)return '';
+ return '../assets/cases/'+L[i%L.length]+'.jpg';
+}
+
 const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
   /* 案例从一行字换成卡片：缩略图说明它处理什么形状的数据，
      标题是真会打出来的那句话，描述说这一下会得到什么。 */
+  let ci=0;
   const card=a=>{
     const q=a.q||a, d=a.d||'', sh=a.s||'table';
+    const ph=mvPhoto(MV_EXPERT,ci++);
     return '<button class="mv-cc" type="button" data-research-prompt="'+esc(q)+'">'
-     +'<span class="mv-cc-th">'+mvShape(sh,MV_EXPERT)+'</span>'
+     +'<span class="mv-cc-th">'
+     +(ph?'<img class="mv-cc-img" src="'+esc(ph)+'" alt="" loading="lazy">'
+         :mvShape(sh,MV_EXPERT))+'</span>'
      +'<span class="mv-cc-b"><span class="mv-cc-t">'+esc(q)+'</span>'
      +(d?'<span class="mv-cc-d">'+esc(d)+'</span>':'')+'</span></button>';
   };
@@ -29927,8 +29963,12 @@ researchPromptButtons=function(){
     ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
       +'<div class="mv-ccs">'+list.map(card).join('')+'</div></div>'
     : '';
+  const credit=mvPhoto(MV_EXPERT,0)
+   ? '<p class="mv-credit">卡片配图为示例，说明这个方向在研究什么，不是分析产出。'
+     +'图片来自 Wikimedia Commons，署名与许可见 assets/cases/CREDITS.md。</p>'
+   : '';
   return '<div class="mv-acts">'+acts+'</div>'
-   +grp('看这批数据',see)+grp('挑下一批',pick);
+   +grp('看这批数据',see)+grp('挑下一批',pick)+credit;
 };
 
 /* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────

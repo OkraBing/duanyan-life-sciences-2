@@ -12,6 +12,7 @@ await copyFile(path.join(root, 'assets/research-chat-bg.jpg'), path.join(root, '
 await cp(path.join(root, 'assets/device-photos'), path.join(root, 'docs/assets/device-photos'), { recursive: true });
 await cp(path.join(root, 'assets/tasks'), path.join(root, 'docs/assets/tasks'), { recursive: true });
 await cp(path.join(root, 'assets/fonts'), path.join(root, 'docs/assets/fonts'), { recursive: true });
+await cp(path.join(root, 'assets/cases'), path.join(root, 'docs/assets/cases'), { recursive: true });
 // MVP 版。和完整版同一份产物，只在 body 开头注入一个标志：
 // 侧栏去掉工作台与课题项目、输入框多一个专家选择、历史对话可按方向筛。
 // 外壳、logo、科研对话页全部沿用完整版。

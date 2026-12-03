@@ -338,16 +338,40 @@ function mvShape(k,expertK){
   +(real||MV_SHAPE[k]||MV_SHAPE.table)+'</svg>'
   +(real?'':'<span class="mv-cc-tag">示意</span>');
 }
+/* 案例卡上的照片。
+   真实照片，全部取自 Wikimedia Commons，可商用许可，
+   作者和许可逐张记在 assets/cases/CREDITS.md。
+
+   说清楚一件事：这些是**说明这个方向在研究什么**的示例图片，
+   不是任何一次真实分析的产出。所以卡片上不写图注，
+   也不会出现「这是你的数据」这种暗示。 */
+const MV_PHOTO={
+ protein:['p1','p2','p3'],
+ darkvirome:['d1','d3','d2'],
+ vcell:['v2','v1','v3'],
+ resist:['r3','r1'],
+ sleep:['s3','s2']
+};
+function mvPhoto(k,i){
+ const L=MV_PHOTO[k];
+ if(!L||!L.length)return '';
+ return 'assets/cases/'+L[i%L.length]+'.jpg';
+}
+
 const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
   /* 案例从一行字换成卡片：缩略图说明它处理什么形状的数据，
      标题是真会打出来的那句话，描述说这一下会得到什么。 */
+  let ci=0;
   const card=a=>{
     const q=a.q||a, d=a.d||'', sh=a.s||'table';
+    const ph=mvPhoto(MV_EXPERT,ci++);
     return '<button class="mv-cc" type="button" data-research-prompt="'+esc(q)+'">'
-     +'<span class="mv-cc-th">'+mvShape(sh,MV_EXPERT)+'</span>'
+     +'<span class="mv-cc-th">'
+     +(ph?'<img class="mv-cc-img" src="'+esc(ph)+'" alt="" loading="lazy">'
+         :mvShape(sh,MV_EXPERT))+'</span>'
      +'<span class="mv-cc-b"><span class="mv-cc-t">'+esc(q)+'</span>'
      +(d?'<span class="mv-cc-d">'+esc(d)+'</span>':'')+'</span></button>';
   };
@@ -363,8 +387,12 @@ researchPromptButtons=function(){
     ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
       +'<div class="mv-ccs">'+list.map(card).join('')+'</div></div>'
     : '';
+  const credit=mvPhoto(MV_EXPERT,0)
+   ? '<p class="mv-credit">卡片配图为示例，说明这个方向在研究什么，不是分析产出。'
+     +'图片来自 Wikimedia Commons，署名与许可见 assets/cases/CREDITS.md。</p>'
+   : '';
   return '<div class="mv-acts">'+acts+'</div>'
-   +grp('看这批数据',see)+grp('挑下一批',pick);
+   +grp('看这批数据',see)+grp('挑下一批',pick)+credit;
 };
 
 /* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────

@@ -1,0 +1,57 @@
+# 案例卡示例图片的来源与许可
+
+这些是示例图片，用来说明研究方向，**不是**任何一次真实分析的产出。
+全部取自 Wikimedia Commons，均为可商用许可，下面逐张列出作者、许可和原始页面。
+
+- `p1.jpg` — Lysozyme Protein Crystal in Hanging-Drop Crystallization.jpg
+  - 作者：Rohit Sharma
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg
+- `p3.jpg` — Agarose gel electrophoresis in UV light.jpg
+  - 作者：YTEDG72.k
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Agarose_gel_electrophoresis_in_UV_light.jpg
+- `d1.jpg` — Colorized transmission electron micrograph of monkeypox virus particles (green).jpg
+  - 作者：National Institute of Allergy and Infectious Diseases (NIAID
+  - 许可：CC BY 2.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Colorized_transmission_electron_micrograph_of_monkeypox_virus_particles_(green).jpg
+- `d2.jpg` — CDC Gravid Trap for Mosquito Surveillance and Captured Culex Mosquito.jpg
+  - 作者：NIAID
+  - 许可：CC BY 2.0
+  - 来源：https://commons.wikimedia.org/wiki/File:CDC_Gravid_Trap_for_Mosquito_Surveillance_and_Captured_Culex_Mosquito.jpg
+- `v1.jpg` — Cultivo de células HEK-293 fluorescencia amarilla.jpg
+  - 作者：Brandon Antonio Segura Torres &amp; Priscilla Vieto Bonilla
+  - 许可：CC BY-SA 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Cultivo_de_c%C3%A9lulas_HEK-293_fluorescencia_amarilla.jpg
+- `v2.jpg` — DAPI-stained nuclei of HeLa cells.jpg
+  - 作者：DrBib
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg
+- `v3.jpg` — HD.17.103 (11967276006).jpg
+  - 作者：ENERGY.GOV
+  - 许可：Public domain
+  - 来源：https://commons.wikimedia.org/wiki/File:HD.17.103_(11967276006).jpg
+- `r3.jpg` — "Feathering" symptom on taro leaf - 15186016866.jpg
+  - 作者：Plant pests and diseases
+  - 许可：CC0
+  - 来源：https://commons.wikimedia.org/wiki/File:%22Feathering%22_symptom_on_taro_leaf_-_15186016866.jpg
+- `d3.jpg` — Bacteriophage.jpg
+  - 作者：AFADadcADSasd
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Bacteriophage.jpg
+- `s3.jpg` — Brain-computer interface experiment.jpg
+  - 作者：Laurens R. Krol
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg
+- `r1.jpg` — Dülmen, Kirchspiel, Dernekamp, Getreide bei Sonnenaufgang -- 2021 -- 8812.jpg
+  - 作者：Dietmar Rabich
+  - 许可：CC BY-SA 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Dernekamp,_Getreide_bei_Sonnenaufgang_--_2021_--_8812.jpg
+- `s2.jpg` — Iss030e116908.jpg
+  - 作者：NASA
+  - 许可：Public domain
+  - 来源：https://commons.wikimedia.org/wiki/File:Iss030e116908.jpg
+- `p2.jpg` — Pipettes.jpg
+  - 作者：Steinsky at English Wikipedia
+  - 许可：Public domain
+  - 来源：https://commons.wikimedia.org/wiki/File:Pipettes.jpg
