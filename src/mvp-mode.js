@@ -20,7 +20,8 @@ const MVP=!!window.DY_MVP;
 const MV_IC={
   sched:'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5v5l3.3 1.9',
   batch:'M12 3.5 20.5 8 12 12.5 3.5 8zM3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16',
-  key:'M14.2 9.8a3.3 3.3 0 1 1 .8 3.4l-1.3 1.3H12v1.6h-1.7v1.6H7.5v-2.4l5.4-5.4M16.3 8.6h.01'
+  key:'M15.4 4.9a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2M12.6 11.3 5 18.9M8.1 15.8l2 2M6.1 17.8l1.7 1.7',
+  down:'M7 10l5 5 5-5'
 };
 /* 皮肤：石墨。只换 token，logo 和结构一个字都不动。 */
 if(MVP)document.documentElement.setAttribute('data-mvp-skin','graphite');
@@ -54,14 +55,46 @@ if(MVP){
    不选就按关键词猜方向——界面上写明是猜的，因为这一版确实没有意图模型。 */
 let MV_EXPERT=null;
 
+/* 每个专家一个图标。造型语言跟 logo 走：由圆和圆头笔画构成，
+   并且各留一颗「脱出的点」——logo 那颗跑出环外的小圆就是这个意思。 */
+function mvSvg(d,n){
+ return '<svg width="'+(n||16)+'" height="'+(n||16)+'" viewBox="0 0 24 24" fill="none"'
+  +' aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"'
+  +' stroke-linejoin="round"><path d="'+d+'"/></svg>';
+}
+const MV_EIC={
+ protein:['M6.5 16.8c1.6-3.4 3.4-5.2 5.5-5.2s3.9-1.8 5.5-5.2','M7.5 9.2h9M7.5 14.8h9','M19.6 18.4h.01'],
+ darkvirome:['M12 5.2 17.4 8.3v6.2L12 17.8 6.6 14.5V8.3z','M12 9.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8','M19.8 5.6h.01'],
+ vcell:['M12 4.6a7.4 7.4 0 1 0 0 14.8 7.4 7.4 0 0 0 0-14.8','M12 9.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2','M19.9 18.6h.01'],
+ resist:['M5 12h4.2M14.8 12H19','M9.2 8.4h5.6v7.2H9.2z','M11 10.4h2M11 13.6h2','M20 6.2h.01'],
+ sleep:['M4.6 13.6c1.8-3.6 3.1-3.6 4.9 0s3.1 3.6 4.9 0 3.1-3.6 4.9 0','M19.8 7.2h.01']
+};
+function mvEIcon(k,n){
+ const ps=MV_EIC[k];
+ const d=ps?ps.map(x=>'<path d="'+x+'"/>').join(''):'<circle cx="12" cy="12" r="6.6"/>';
+ return '<svg width="'+(n||16)+'" height="'+(n||16)+'" viewBox="0 0 24 24" fill="none"'
+  +' aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"'
+  +' stroke-linejoin="round">'+d+'</svg>';
+}
+/* 名字上屏时带「专家」：选的是人，不是一个方向标签 */
+function expertLabel(k){const e=expertBy(k);return e?e.n+'专家':'通用'}
+
 function mvExpertSel(){
-  const opt=(v,n)=>'<option value="'+esc(v)+'"'+(MV_EXPERT===(v||null)?' selected':'')
-    +'>'+esc(n)+'</option>';
-  return '<span class="ctl ctl-sel ctl-mdl mv-expsel">'
-   +'<select id="mvexp" aria-label="这一句交给哪个方向的专家" data-ic="model">'
-   +opt('','通用')
-   +EXPERTS.map(e=>opt(e.k,e.n)).join('')
-   +'</select><span class="car" aria-hidden="true"></span></span>';
+ const e=expertBy(MV_EXPERT);
+ return '<button class="ctl mv-expb'+(e?' is-set':'')+'" type="button" data-mvexpb'
+  +' aria-haspopup="menu" aria-expanded="false">'
+  +(e?mvEIcon(e.k):mvSvg('M12 5.4a6.6 6.6 0 1 0 0 13.2 6.6 6.6 0 0 0 0-13.2M18.9 6.1h.01'))
+  +'<span class="mv-expb-t">'+esc(expertLabel(MV_EXPERT))+'</span>'
+  +mvSvg(MV_IC.down,12)+'</button>';
+}
+function mvExpertMenu(btn){
+ const row=(k,n,sub)=>'<button class="menu-i" type="button" data-pick="'+esc(k)+'">'
+   +'<span class="mv-emi">'+(k?mvEIcon(k,18):mvSvg('M12 5.4a6.6 6.6 0 1 0 0 13.2 6.6 6.6 0 0 0 0-13.2M18.9 6.1h.01',18))+'</span>'
+   +'<span><span class="nm">'+esc(n)+'</span><span class="sb">'+esc(sub)+'</span></span></button>';
+ const html=row('','通用','不指定方向，按内容判断')
+   +'<div class="menu-sep"></div>'
+   +EXPERTS.map(e=>row(e.k,e.n+'专家',e.who)).join('');
+ menu(btn,html,v=>{MV_EXPERT=v||null;S.useTools=[];render()});
 }
 
 /* 这一句会叫起哪些工具。只按词命中，不假装有意图模型。 */
@@ -140,7 +173,7 @@ const mvOriginalHist=researchHistoryList;
 researchHistoryList=function(){
   mvOriginalHist();
   if(!MVP)return;
-  try{mvHistFilterUI();mvHistApply()}catch(e){}
+  try{mvHistApply()}catch(e){}
 };
 
 /* ── 绑定 ── */
@@ -208,7 +241,7 @@ function mvBind(root){
     const left=ST.items.filter(t=>t.id!==b.dataset.mvdel);
     if(typeof stPersist==='function'&&stPersist(left))render();
   });
-  q('#mvexp',el=>el.onchange=()=>{MV_EXPERT=el.value||null;render()});
+  q('[data-mvexpb]',b=>b.onclick=ev=>{ev.stopPropagation();mvExpertMenu(b)});
   q('[data-mvfilt]',el=>el.onclick=()=>{MV_FILT=el.dataset.mvfilt;render()});
   /* 打字时只换提示那一行，不重画页面——重画会把输入法正在拼的字吞掉 */
   const t=root.querySelector('#ask');
@@ -224,16 +257,39 @@ function mvBind(root){
 /* ── 输入框下面的卡片：跟着专家换 ──────────────────────────
    卡片说的是「这个工具什么时候用得上」，不是工具清单本身——
    工具清单在工具页。没选专家时沿用完整版那几张。 */
+/* 案例卡的缩略图：画的是这件事会处理的「数据形状」——
+   表、曲线、矩阵、序列、树、清单、结构、位点。
+   不放照片也不放 emoji：这里没有真实截图，画一张假的就是编。
+   数据形状是真的，它由这条案例自己决定。 */
+const MV_SHAPE={
+ table:'<rect x="3" y="5" width="26" height="4" rx="1"/><rect x="3" y="11" width="26" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/>',
+ grid:'<rect x="3" y="4" width="7" height="7" rx="1"/><rect x="12" y="4" width="7" height="7" rx="1"/><rect x="21" y="4" width="7" height="7" rx="1"/><rect x="3" y="13" width="7" height="7" rx="1"/><rect x="12" y="13" width="7" height="7" rx="1"/>',
+ curve:'<path d="M3 19c4 0 5-11 9-11s5 8 9 8 4-6 7-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ seq:'<path d="M3 12h26" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="12" r="2.6"/><circle cx="16" cy="12" r="2.6"/><circle cx="24" cy="12" r="2.6"/>',
+ tree:'<path d="M5 20V9h9M14 9h9v5M14 9V5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="21" r="2"/><circle cx="23" cy="15" r="2"/><circle cx="14" cy="4" r="2"/>',
+ list:'<circle cx="5" cy="7" r="2"/><rect x="10" y="5" width="19" height="4" rx="1"/><circle cx="5" cy="15" r="2"/><rect x="10" y="13" width="14" height="4" rx="1"/>',
+ struct:'<path d="M6 19c3-7 6-10 10-10s7-3 10-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="26" cy="19" r="2.4"/>',
+ site:'<path d="M3 12h26" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="12" r="4"/><circle cx="7" cy="12" r="1.8"/><circle cx="25" cy="12" r="1.8"/>'
+};
+function mvShape(k){
+ return '<svg class="mv-cc-ic" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true">'
+  +(MV_SHAPE[k]||MV_SHAPE.table)+'</svg>';
+}
 const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
-  const chip=q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
-    +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>';
+  /* 案例从一行字换成卡片：缩略图说明它处理什么形状的数据，
+     标题是真会打出来的那句话，描述说这一下会得到什么。 */
+  const card=a=>{
+    const q=a.q||a, d=a.d||'', sh=a.s||'table';
+    return '<button class="mv-cc" type="button" data-research-prompt="'+esc(q)+'">'
+     +'<span class="mv-cc-th">'+mvShape(sh)+'</span>'
+     +'<span class="mv-cc-b"><span class="mv-cc-t">'+esc(q)+'</span>'
+     +(d?'<span class="mv-cc-d">'+esc(d)+'</span>':'')+'</span></button>';
+  };
   const n=e.pickAt||e.asks.length;
   const see=e.asks.slice(0,n), pick=e.asks.slice(n);
-  /* 动作和案例是两类东西：案例点了就发出去，动作点了是打开一张表或一个流程。
-     所以动作单独一行，放在案例上面，并且长得不一样（虚线边框）。 */
   const acts=[['penew','开一轮改造',MV_EXPERT==='protein'],
               ['__batch','建一个批量任务',true],
               ['data','挑一份数据',true]]
@@ -242,7 +298,7 @@ researchPromptButtons=function(){
       +'<span class="qk-ic">'+researchIcon('des')+'</span>'+esc(n2)+'</button>').join('');
   const grp=(t,list)=>list.length
     ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
-      +'<div class="mv-qg-b">'+list.map(chip).join('')+'</div></div>'
+      +'<div class="mv-ccs">'+list.map(card).join('')+'</div></div>'
     : '';
   return '<div class="mv-acts">'+acts+'</div>'
    +grp('看这批数据',see)+grp('挑下一批',pick);
@@ -779,7 +835,7 @@ toolMenu=function(btn){
    +'<span><span class="nm">换一个专家</span><span class="sb">工具跟着换</span></span></button>';
  menu(btn,html,v=>{
   const k=v.slice(3);
-  if(k==='__exp'){const sel=document.getElementById('mvexp');if(sel)sel.focus();return}
+  if(k==='__exp'){const b2=document.querySelector('[data-mvexpb]');if(b2)mvExpertMenu(b2);return}
   const a=agentBy(k);if(!a)return;
   S.useTools=(S.useTools||[]).concat((S.useTools||[]).indexOf(a.n)>=0?[]:[a.n]);
   /* 记下这一句是 @ 指定的，发出去之后卡片才说得出「@ 指定」 */

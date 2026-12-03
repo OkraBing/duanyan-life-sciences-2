@@ -291,3 +291,40 @@ dl.mv-meta dd{margin:0;font-size:.8125rem;color:var(--ink-2)}
 .mv-wbr-t{flex:1 1 auto;min-width:0;font-size:.875rem;font-weight:600;color:var(--ink-2);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mv-wbr-c{flex:0 0 auto;font-size:.8125rem;color:var(--ink-3);white-space:nowrap}
+
+/* 顶部那一行：历史面板收起时，方向筛选筛的是看不见的列表，所以收起来 */
+body:has(.chat-history.is-collapsed) .mv-histfilt,
+body:has(.chat-history[hidden]) .mv-histfilt{display:none}
+.chat-history-head{gap:var(--s2)}
+/* 「全部对话」从右上角飘着改成跟在标题后面 */
+.mv-allchats{position:static;margin-left:var(--s2);padding:3px 10px;min-height:0;
+  font-size:.75rem;align-self:center}
+.research-home .research-top{display:flex;align-items:center;gap:var(--s2)}
+/* 输入框里的专家按钮 */
+.mv-expb{display:inline-flex;align-items:center;gap:6px;height:2rem;padding:0 var(--s2) 0 var(--s3);
+  border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;
+  font-size:.8125rem;color:var(--ink-3)}
+.mv-expb:hover{border-color:var(--ink-4);color:var(--ink)}
+.mv-expb.is-set{background:var(--surface-2);border-color:var(--line-2);color:var(--ink-2)}
+.mv-expb svg{flex:0 0 auto}
+.mv-expb-t{white-space:nowrap}
+/* 菜单里每行带图标 */
+.mv-emi{flex:0 0 auto;display:grid;place-items:center;width:1.75rem;height:1.75rem;
+  border-radius:var(--r1);background:var(--surface-2);color:var(--ink-2)}
+/* 案例卡：缩略图 + 标题 + 描述 */
+.mv-ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));
+  gap:var(--s3);width:100%}
+.mv-cc{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3);
+  border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);
+  cursor:pointer;text-align:left;min-width:0}
+.mv-cc:hover{border-color:var(--ink-4);background:var(--surface-2)}
+.mv-cc-th{flex:0 0 auto;display:grid;place-items:center;width:3rem;height:2.5rem;
+  border-radius:var(--r1);background:var(--surface-2);color:var(--ink-4)}
+.mv-cc:hover .mv-cc-th{color:var(--ink-3)}
+.mv-cc-ic{width:1.75rem;height:1.3125rem}
+.mv-cc-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mv-cc-t{font-size:.8125rem;font-weight:600;color:var(--ink);line-height:1.5;
+  overflow-wrap:anywhere}
+.mv-cc-d{font-size:.75rem;color:var(--ink-4);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){.mv-ccs{grid-template-columns:1fr}}
