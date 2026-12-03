@@ -6086,14 +6086,15 @@ body:has(.chat-history[hidden]) .mv-histfilt{display:none}
 /* 案例卡：缩略图 + 标题 + 描述 */
 .mv-ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));
   gap:var(--s3);width:100%}
-.mv-cc{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3);
+.mv-cc{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);
   border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);
   cursor:pointer;text-align:left;min-width:0}
 .mv-cc:hover{border-color:var(--ink-4);background:var(--surface-2)}
-.mv-cc-th{flex:0 0 auto;display:grid;place-items:center;width:3rem;height:2.5rem;
-  border-radius:var(--r1);background:var(--surface-2);color:var(--ink-4)}
-.mv-cc:hover .mv-cc-th{color:var(--ink-3)}
-.mv-cc-ic{width:1.75rem;height:1.3125rem}
+.mv-cc-th{flex:0 0 auto;display:grid;place-items:center;width:4rem;height:3.25rem;
+  border-radius:var(--r1);background:var(--surface-2);color:var(--ink-3);
+  border:1px solid var(--line-2)}
+.mv-cc:hover .mv-cc-th{color:var(--ink-2);background:var(--surface-3)}
+.mv-cc-ic{width:3rem;height:2rem}
 .mv-cc-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mv-cc-t{font-size:.8125rem;font-weight:600;color:var(--ink);line-height:1.5;
   overflow-wrap:anywhere}
@@ -29671,18 +29672,77 @@ function mvBind(root){
    表、曲线、矩阵、序列、树、清单、结构、位点。
    不放照片也不放 emoji：这里没有真实截图，画一张假的就是编。
    数据形状是真的，它由这条案例自己决定。 */
+/* 案例卡的缩略图。
+   画的是这件事处理的数据形状，而且分两层：
+   浅色是这一批数据本身，深色是这一问要找的那部分——
+   所以图是有重点的，不是一个装饰图标。
+   不放照片也不放 emoji：这里没有真实截图，画一张假的就是编。 */
 const MV_SHAPE={
- table:'<rect x="3" y="5" width="26" height="4" rx="1"/><rect x="3" y="11" width="26" height="4" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/>',
- grid:'<rect x="3" y="4" width="7" height="7" rx="1"/><rect x="12" y="4" width="7" height="7" rx="1"/><rect x="21" y="4" width="7" height="7" rx="1"/><rect x="3" y="13" width="7" height="7" rx="1"/><rect x="12" y="13" width="7" height="7" rx="1"/>',
- curve:'<path d="M3 19c4 0 5-11 9-11s5 8 9 8 4-6 7-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
- seq:'<path d="M3 12h26" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="12" r="2.6"/><circle cx="16" cy="12" r="2.6"/><circle cx="24" cy="12" r="2.6"/>',
- tree:'<path d="M5 20V9h9M14 9h9v5M14 9V5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="21" r="2"/><circle cx="23" cy="15" r="2"/><circle cx="14" cy="4" r="2"/>',
- list:'<circle cx="5" cy="7" r="2"/><rect x="10" y="5" width="19" height="4" rx="1"/><circle cx="5" cy="15" r="2"/><rect x="10" y="13" width="14" height="4" rx="1"/>',
- struct:'<path d="M6 19c3-7 6-10 10-10s7-3 10-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="26" cy="19" r="2.4"/>',
- site:'<path d="M3 12h26" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="12" r="4"/><circle cx="7" cy="12" r="1.8"/><circle cx="25" cy="12" r="1.8"/>'
+ /* 组合突变：一张位点 × 位点的矩阵，深色是一起出现才变好的那几格 */
+ grid:[
+  '<g opacity=".28">'+[0,1,2,3,4].map(function(c){return [0,1,2,3].map(function(r){
+    return '<rect x="'+(3+c*8.4)+'" y="'+(4+r*6.6)+'" width="6.4" height="4.8" rx="1"/>'}).join('')}).join('')+'</g>',
+  '<rect x="11.4" y="10.6" width="6.4" height="4.8" rx="1"/>',
+  '<rect x="28.2" y="4" width="6.4" height="4.8" rx="1"/>',
+  '<rect x="19.8" y="23.8" width="6.4" height="4.8" rx="1"/>'
+ ].join(''),
+ /* 并入重排：几行里有一行被挪了位置 */
+ table:[
+  '<g opacity=".28"><rect x="3" y="4" width="42" height="4.4" rx="1.2"/>'
+  +'<rect x="3" y="11.6" width="42" height="4.4" rx="1.2"/>'
+  +'<rect x="3" y="26.8" width="30" height="4.4" rx="1.2"/></g>',
+  '<rect x="3" y="19.2" width="42" height="4.4" rx="1.2"/>',
+  '<path d="M38.4 14.4v4.2M36.6 16.9l1.8 1.9 1.8-1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+ ].join(''),
+ /* 两轮分布：浅的是上一轮，深的是这一轮，竖线是中位数 */
+ curve:[
+  '<path d="M3 29c6 0 7-16 12-16s7 11 12 11 6-9 12-9v14z" opacity=".22"/>',
+  '<path d="M3 29c7 0 8-12 14-12s7 9 13 9 7-7 15-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  '<path d="M25 6v23" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.4 2.4" opacity=".6"/>'
+ ].join(''),
+ /* 序列保守度：一排高低不等的条，深的是最保守那几个位点 */
+ seq:(function(){
+   var h=[5,9,6,14,7,5,17,8,6,12,20,7,5,10,6,8];
+   var out='',i;
+   for(i=0;i<h.length;i++){
+     var tall=h[i]>=14;
+     out+='<rect x="'+(3+i*2.7)+'" y="'+(29-h[i])+'" width="1.9" height="'+h[i]+'" rx=".9"'
+       +(tall?'':' opacity=".26"')+'/>';
+   }
+   return out;
+ })(),
+ /* 分类归属：一棵小树，深色那一支是新的 */
+ tree:[
+  '<g opacity=".3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">'
+  +'<path d="M6 27V9h14M20 9h10v7M20 9V5"/></g>',
+  '<path d="M20 9h10v7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  '<g opacity=".3"><circle cx="6" cy="28.4" r="2.1"/><circle cx="20" cy="3.6" r="2.1"/></g>',
+  '<circle cx="31" cy="16.6" r="2.8"/>'
+ ].join(''),
+ /* 送检清单：前几条深，后面浅 */
+ list:[
+  '<circle cx="6" cy="7" r="2.4"/><rect x="12" y="4.8" width="32" height="4.4" rx="1.2"/>',
+  '<circle cx="6" cy="16" r="2.4"/><rect x="12" y="13.8" width="26" height="4.4" rx="1.2"/>',
+  '<g opacity=".26"><circle cx="6" cy="25" r="2.4"/>'
+  +'<rect x="12" y="22.8" width="30" height="4.4" rx="1.2"/></g>'
+ ].join(''),
+ /* 结构比对：两条带子叠在一起，深的是比对上的那条 */
+ struct:[
+  '<path d="M5 26c4-10 9-14 15-14s11-4 15-12" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" opacity=".22"/>',
+  '<path d="M9 28c4-9 9-13 15-13s11-5 15-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  '<circle cx="39" cy="4" r="2.6"/>'
+ ].join(''),
+ /* 位点替换：一条轴上已试过的是实心，没试过的是空心 */
+ site:[
+  '<path d="M3 16.5h42" stroke="currentColor" stroke-width="1.5" opacity=".35"/>',
+  '<circle cx="9" cy="16.5" r="2.6"/><circle cx="19" cy="16.5" r="2.6"/>',
+  '<circle cx="29" cy="16.5" r="4.4"/>',
+  '<g opacity=".3"><circle cx="39" cy="16.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></g>',
+  '<path d="M29 7.4v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+ ].join('')
 };
 function mvShape(k){
- return '<svg class="mv-cc-ic" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true">'
+ return '<svg class="mv-cc-ic" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">'
   +(MV_SHAPE[k]||MV_SHAPE.table)+'</svg>';
 }
 const mvOriginalPrompts=researchPromptButtons;
