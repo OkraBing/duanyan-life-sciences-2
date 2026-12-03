@@ -45,3 +45,34 @@
   .mv-call-n{flex:0 0 auto}
   .mv-call-d{flex:1 0 100%;white-space:normal}
 }
+/* 工作台 */
+.mv-sec{margin-bottom:var(--s6)}
+.mv-need{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;
+  border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--line-2)}
+.mv-need-b{display:flex;align-items:baseline;gap:var(--s4);width:100%;
+  padding:var(--s3) var(--s4);border:0;background:var(--surface);cursor:pointer;text-align:left}
+.mv-need-b:hover{background:var(--surface-2)}
+.mv-need-t{flex:0 0 auto;font-weight:600;font-size:.875rem}
+.mv-need-d{flex:1 1 auto;min-width:0;font-size:.8125rem;color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-sched{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;
+  border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--line-2)}
+.mv-sched-b{display:grid;grid-template-columns:1fr auto;gap:2px var(--s3);width:100%;
+  padding:var(--s3) var(--s4);border:0;background:var(--surface);cursor:pointer;text-align:left}
+.mv-sched-b:hover{background:var(--surface-2)}
+.mv-sched-t{grid-column:1;grid-row:1;font-size:.875rem;font-weight:600}
+.mv-sched-m{grid-column:1;grid-row:2;font-size:.75rem;color:var(--ink-3)}
+.mv-sched-r{grid-column:2;grid-row:1/3;align-self:center;font-size:.75rem;
+  color:var(--ink-4);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 批量任务详情的概览 */
+.mv-meta{padding:var(--s4) var(--s5)}
+.mv-meta dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s5);margin:0}
+.mv-meta dt{font-size:.8125rem;color:var(--ink-4)}
+.mv-meta dd{margin:0;font-size:.8125rem;color:var(--ink-2)}
+/* 空态 */
+.mv-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);
+  padding:var(--s7) var(--s5);border:1px dashed var(--line);border-radius:var(--r3);
+  background:var(--surface)}
+.mv-empty h2{margin:0;font-size:.9375rem}
+.mv-empty p{margin:0;font-size:.8125rem;color:var(--ink-3)}
+.mv-bt{min-height:0}

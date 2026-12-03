@@ -5814,6 +5814,37 @@ body.pj-next .pjx-side-b .pjx-card+.pjx-card{margin-top:0}
   .mv-call-n{flex:0 0 auto}
   .mv-call-d{flex:1 0 100%;white-space:normal}
 }
+/* 工作台 */
+.mv-sec{margin-bottom:var(--s6)}
+.mv-need{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;
+  border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--line-2)}
+.mv-need-b{display:flex;align-items:baseline;gap:var(--s4);width:100%;
+  padding:var(--s3) var(--s4);border:0;background:var(--surface);cursor:pointer;text-align:left}
+.mv-need-b:hover{background:var(--surface-2)}
+.mv-need-t{flex:0 0 auto;font-weight:600;font-size:.875rem}
+.mv-need-d{flex:1 1 auto;min-width:0;font-size:.8125rem;color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-sched{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;
+  border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--line-2)}
+.mv-sched-b{display:grid;grid-template-columns:1fr auto;gap:2px var(--s3);width:100%;
+  padding:var(--s3) var(--s4);border:0;background:var(--surface);cursor:pointer;text-align:left}
+.mv-sched-b:hover{background:var(--surface-2)}
+.mv-sched-t{grid-column:1;grid-row:1;font-size:.875rem;font-weight:600}
+.mv-sched-m{grid-column:1;grid-row:2;font-size:.75rem;color:var(--ink-3)}
+.mv-sched-r{grid-column:2;grid-row:1/3;align-self:center;font-size:.75rem;
+  color:var(--ink-4);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 批量任务详情的概览 */
+.mv-meta{padding:var(--s4) var(--s5)}
+.mv-meta dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s5);margin:0}
+.mv-meta dt{font-size:.8125rem;color:var(--ink-4)}
+.mv-meta dd{margin:0;font-size:.8125rem;color:var(--ink-2)}
+/* 空态 */
+.mv-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);
+  padding:var(--s7) var(--s5);border:1px dashed var(--line);border-radius:var(--r3);
+  background:var(--surface)}
+.mv-empty h2{margin:0;font-size:.9375rem}
+.mv-empty p{margin:0;font-size:.8125rem;color:var(--ink-3)}
+.mv-bt{min-height:0}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -28889,7 +28920,10 @@ const EXPERTS=[
         ['struct','结构','PDB / mmCIF']],
   asks:['这 11 条实测里能不能找出组合突变',
         '从 R5 选 24 条测 ΔTm',
-        'R59 这个位点还有没有空间'],
+        'R59 这个位点还有没有空间',
+        '把 B-2409 的结果导进来，重新排个序',
+        '这一轮和上一轮比，ΔTm 的中位数动了多少',
+        '结合界面上哪几个残基最保守'],
   tools:['序列解读','结构预测','ΔΔG 预测','逆折叠设计','自洽回折校验','同源检索','文献检索'],
   gaps:[]},
 
@@ -28899,7 +28933,10 @@ const EXPERTS=[
   from:[],
   asks:['这批 vOTU 里哪些是科级新',
         '召回率比最强基线高多少',
-        '挑 200 条做 RT-PCR 验证'],
+        '挑 200 条做 RT-PCR 验证',
+        '按 90% aa identity 聚类，定到种级',
+        'RdRp 结构比对能补出多少条发散序列',
+        '新颖度分层和 ICTV 参考对一遍'],
   tools:['文献检索','证据链检索'],
   gaps:['宏转录组组装与分箱','RdRp 识别（序列筛 + 结构比对补发散序列）',
         '90% aa identity 聚类定种级，按 ICTV 参考比新颖度']},
@@ -28910,7 +28947,10 @@ const EXPERTS=[
   from:[],
   asks:['这个扰动的预测和 mean baseline 比怎么样',
         '哪些扰动模型预测得最不准',
-        '留出集是按扰动划的还是按细胞划的'],
+        '留出集是按扰动划的还是按细胞划的',
+        '把 K562 和 HepG2 的结果分开看',
+        '差异表达基因里有几个在已知通路上',
+        '换成 linear baseline 再跑一遍'],
   tools:['文献检索','证据链检索'],
   gaps:['单细胞图谱取数与细胞系／批次锁定','按扰动划留出集（按细胞划会泄漏）',
         'mean / linear 基线要能在产品里跑出来']},
@@ -28921,7 +28961,10 @@ const EXPERTS=[
   from:[],
   asks:['这个区间里有几个完整的 NB-LRR',
         '没出 HR 的那些，是不识别还是没表达',
-        '比现有注释多找到几个'],
+        '比现有注释多找到几个',
+        '把这 12 份种质的共线性对一下',
+        '效应子谱和抗性表型能不能对上',
+        '挑 8 个位点做瞬时表达验证'],
   tools:['文献检索','证据链检索'],
   gaps:['基因组区间与共线性分析','NLR 位点预测与人工策展',
         '表型记载与分级的回传格式']},
@@ -28932,7 +28975,10 @@ const EXPERTS=[
   from:[],
   asks:['N1 的一致率为什么这么低',
         '挑分歧最大的 20 段给人工复核',
-        '跟评分者间一致性比差多少'],
+        '跟评分者间一致性比差多少',
+        '把五分期混淆矩阵拉出来',
+        '哪些受试者的记录整夜都对不齐',
+        '换一个中心的数据再测一遍'],
   tools:['文献检索','证据链检索'],
   gaps:['多中心 PSG 与可穿戴取数','逐 epoch 分期与五分期混淆矩阵',
         '人工评分队列']}
@@ -29175,6 +29221,9 @@ function mvApiNav(){
    +' stroke-width="1.6" stroke-linecap="round"/></svg>'
    +'<span class="nav-tx">API Key</span></button>';
   foot.insertBefore(w,foot.firstChild);
+  /* 这颗按钮在侧栏底部，不在主视图里，而 mvBind 只扫主视图——
+     所以 handler 必须在这里挂，不能交给 mvBind。 */
+  w.querySelector('[data-mvapi]').onclick=()=>go('apikey');
 }
 
 function mvBind(root){
@@ -29184,12 +29233,22 @@ function mvBind(root){
   mvHintLine();
   try{mvPaintPills()}catch(e){}
   try{mvPaintCalls()}catch(e){}
-  q('[data-mvapi]',b=>{b.onclick=()=>go('apikey');
-    b.setAttribute('aria-current',S.route==='apikey'?'page':'false')});
+  /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
+  document.querySelectorAll('[data-mvapi]').forEach(b=>
+    b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
   q('[data-mvgo]',b=>b.onclick=()=>go(b.dataset.mvgo));
-  q('[data-mvbatch]',b=>b.onclick=()=>{MV_PICK=b.dataset.mvbatch;go('batchdetail')});
+  q('[data-mvbatch]',b=>b.onclick=()=>{MV_PICK=b.dataset.mvbatch;MV_RFILT='all';go('batchdetail')});
+  q('[data-mvopen]',b=>b.onclick=()=>{const [k,v]=b.dataset.mvopen.split(':');
+    if(k==='batch'){MV_PICK=v;MV_RFILT='all';go('batchdetail')}});
+  q('[data-mvrfilt]',b=>b.onclick=()=>{MV_RFILT=b.dataset.mvrfilt;render()});
+  q('[data-mvstop]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvstop,'stop'));
+  q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
+  q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
   q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
   q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
+  q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
+  q('[data-mvktoggle]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvktoggle,'toggle'));
+  q('[data-mvkdel]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkdel,'del'));
   q('[data-mvpill]',b=>b.onclick=()=>{
     MV_LFILT[b.dataset.mvroute]=b.dataset.mvpill;render()});
   q('[data-mvdel]',b=>b.onclick=()=>{
@@ -29326,107 +29385,308 @@ function mvSeedDemo(){
 }
 
 /* ── 批量任务 ───────────────────────────────────────────
-   示例数据，界面上标着「示例」。进度是数出来的，不是编的百分比。 */
-const MV_BATCH=[
- {id:'b1',n:'R5 候选 ΔTm 打分',k:'protein',done:184,all:240,st:'running',
-  note:'对 R5 的 240 条候选逐条打分'},
- {id:'b2',n:'Barnase 界面残基扫描',k:'protein',done:96,all:96,st:'done',
-  note:'界面上 96 个位点逐个扫一遍'},
- {id:'b3',n:'同源序列批量检索',k:'protein',done:0,all:48,st:'queued',
+   一个批量任务 = 一个工具 × 一批条目。它只有两件事值得看：
+   现在是什么状态，以及这一批里有多少条已经出结果、多少条失败了。
+
+   不画进度条：批次是提交出去的，中途拿不到「跑到百分之几」。
+   进度条会让人以为这个数是实时的，而它做不到。用状态标签 + 计数，
+   数是数出来的，状态是状态机里的，这两样都站得住。 */
+const MV_BST={
+ queued :{n:'排队中',tone:'c-mut'},
+ running:{n:'进行中',tone:'c-dry'},
+ done   :{n:'已完成',tone:'c-ok'},
+ partial:{n:'部分失败',tone:'c-err'},
+ failed :{n:'失败',tone:'c-err'},
+ stopped:{n:'已停止',tone:'c-mut'},
+ blocked:{n:'缺数据',tone:'c-mut'}
+};
+/* 状态决定能做什么，和完整版的任务状态机一个规矩：
+   跑着的不能删，要先停；没跑完的没有结果可看。 */
+const MV_BACT={
+ queued :{stop:1,del:0,retry:0,open:1},
+ running:{stop:1,del:0,retry:0,open:1},
+ done   :{stop:0,del:1,retry:0,open:1},
+ partial:{stop:0,del:1,retry:1,open:1},
+ failed :{stop:0,del:1,retry:1,open:1},
+ stopped:{stop:0,del:1,retry:1,open:1},
+ blocked:{stop:0,del:1,retry:0,open:1}
+};
+let MV_BATCH=[
+ {id:'b1',n:'R5 候选 ΔTm 打分',k:'protein',st:'running',tool:'ΔΔG 预测',
+  all:240,done:184,fail:3,at:'今天 09:40',from:'用实测数据训一个 ΔTm 打分器',
+  note:'对 R5 的候选逐条打分，结果回到候选库'},
+ {id:'b2',n:'Barnase 界面残基扫描',k:'protein',st:'done',tool:'结构预测',
+  all:96,done:96,fail:0,at:'昨天 14:05',from:'结合界面上哪几个残基最保守',
+  note:'界面上每个位点各跑一次'},
+ {id:'b3',n:'同源序列批量检索',k:'protein',st:'queued',tool:'同源检索',
+  all:48,done:0,fail:0,at:'今天 11:20',from:'检索同源序列',
   note:'48 条序列各查一次同源'},
- {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',done:0,all:1260,st:'blocked',
-  note:'vOTU 表还没接进来'}
+ {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'证据链检索',
+  all:1260,done:0,fail:0,at:'11-29 15:12',from:'这批 vOTU 里哪些是科级新',
+  note:'vOTU 表还没接进来，这一批开不了'},
+ {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'证据链检索',
+  all:320,done:296,fail:24,at:'11-25 10:31',from:'这个扰动的预测和 mean baseline 比怎么样',
+  note:'24 条缺对照，没算出来'}
 ];
-const MV_BST={running:['进行中','is-run'],done:['已完成','is-done'],
-  queued:['排队中',''],blocked:['缺数据','is-blk']};
+function mvBatchBy(id){return MV_BATCH.find(b=>b.id===id)}
+function mvBTag(st){const x=MV_BST[st]||MV_BST.queued;
+ return '<span class="chip '+x.tone+'" style="flex:0 0 auto">'+esc(x.n)+'</span>'}
+/* 这一批的计数。只说数得出来的三个数。 */
+function mvBCount(b){
+ const left=b.all-b.done-b.fail;
+ return [b.all+' 条',
+   b.done?'已出 '+b.done:'',
+   b.fail?'失败 '+b.fail:'',
+   (b.st==='running'||b.st==='queued')&&left>0?'待跑 '+left:''
+ ].filter(Boolean).join(' · ');
+}
 function mvBatchCard(b){
- const pct=b.all?Math.round(b.done/b.all*100):0;
- const s=MV_BST[b.st]||MV_BST.queued;
+ const a=MV_BACT[b.st]||MV_BACT.queued;
  return '<article class="mv-bt" data-mvk="'+esc(b.k)+'">'
   +'<div class="row" style="gap:var(--s2);align-items:center">'
    +'<strong class="grow">'+esc(b.n)+'</strong>'
-   +'<span class="rs-tag">示例</span>'
-   +'<span class="mv-bt-st '+s[1]+'">'+s[0]+'</span></div>'
-  +'<p class="mv-bt-n">'+esc(b.note)+'</p>'
-  +'<div class="mv-bar" role="img" aria-label="进度 '+b.done+'/'+b.all+'">'
-   +'<i style="width:'+pct+'%"></i></div>'
-  +'<div class="row" style="gap:var(--s2);align-items:center">'
-   +'<span class="mv-bt-n num grow">'+b.done+' / '+b.all+'</span>'
-   +'<button class="btn" type="button" data-mvbatch="'+esc(b.id)+'">进入</button></div>'
+   +'<span class="rs-tag">示例</span>'+mvBTag(b.st)+'</div>'
+  +'<p class="mv-bt-n">'+esc(mvModeName(b.k))+' · '+esc(b.tool)+'<br>'
+   +'<span class="num">'+esc(mvBCount(b))+'</span></p>'
+  +'<p class="mv-bt-n">'+esc(b.at)+' 提交 · 来自「'+esc(b.from)+'」</p>'
+  +'<div class="row" style="gap:var(--s2);align-items:center;margin-top:auto">'
+   +'<span class="grow"></span>'
+   +(a.retry?'<button class="lnk" type="button" data-mvretry="'+esc(b.id)+'">重试失败的</button>':'')
+   +(a.stop?'<button class="lnk" type="button" data-mvstop="'+esc(b.id)+'">停止</button>':'')
+   +(a.del?'<button class="lnk" type="button" data-mvdelb="'+esc(b.id)+'">删除</button>':'')
+   +'<button class="btn" type="button" data-mvbatch="'+esc(b.id)+'">打开</button></div>'
   +'</article>';
 }
 
 V.batchjobs=()=>`<div class="page">
   <div class="pg-hd"><h1>批量任务</h1></div>
-  <div class="mv-bt-grid">${MV_BATCH.map(mvBatchCard).join('')}</div>
+  ${MV_BATCH.length?`<div class="mv-bt-grid">${MV_BATCH.map(mvBatchCard).join('')}</div>`
+    :`<div class="mv-empty"><h2>还没有批量任务</h2>
+       <p>在对话里说「把这一批都跑一遍」，就会在这里建一个。</p>
+       <button class="btn btn-pri" type="button" data-mvgo="chat">去对话</button></div>`}
 </div>`;
 
+/* 详情：这一批里每一条的状态。
+   计数直接来自这一批的三个数，不从样本里数——320 条只列前 50 条的话，
+   24 条失败一条都排不进来，而失败恰恰是打开这一页要看的东西。
+   所以每个状态各自取自己的前 50 条。 */
+function mvBCounts(b){
+ const left=Math.max(0,b.all-b.done-b.fail);
+ const c={done:b.done,failed:b.fail,queued:0,running:0,blocked:0,stopped:0};
+ if(b.st==='running'){c.running=Math.min(1,left);c.queued=left-c.running}
+ else if(b.st==='queued')c.queued=left;
+ else if(b.st==='blocked')c.blocked=left;
+ else if(b.st==='stopped')c.stopped=left;
+ else c.queued=left;
+ return c;
+}
+const MV_RST={done:'已出结果',failed:'失败',running:'进行中',queued:'待跑',
+  blocked:'缺数据',stopped:'已停止'};
+const MV_RWHY={failed:'缺对照，没算出来',blocked:'上游数据没接进来',stopped:'批次停了'};
+function mvBatchRows(b,st){
+ const K=(MODES.find(m=>m.k===b.k)||{}).cand;
+ const pre=(typeof CANDKIND!=='undefined'&&CANDKIND[K]&&CANDKIND[K].pre)||'ITEM';
+ const c=mvBCounts(b);
+ const order=['failed','running','queued','blocked','stopped','done'];
+ const want=st==='all'?order:[st];
+ const out=[];let seq=0;
+ order.forEach(k=>{
+  for(let i=0;i<(c[k]||0);i++){
+   seq++;
+   if(want.indexOf(k)>=0&&out.length<50)out.push({id:pre+'-'+String(seq).padStart(3,'0'),st:k});
+  }
+ });
+ return out;
+}
+let MV_PICK=null, MV_RFILT='all';
+V.batchdetail=()=>{
+ const b=mvBatchBy(MV_PICK);
+ if(!b)return `<div class="page"><div class="pg-hd">
+   <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 批量任务</button>
+   <h1>批量任务</h1></div>
+   <div class="mv-empty"><h2>这个任务不在了</h2><p>可能已经删掉。</p></div></div>`;
+ const a=MV_BACT[b.st]||MV_BACT.queued;
+ const rows=mvBatchRows(b,MV_RFILT);
+ const c=mvBCounts(b);
+ const tabs=[['all','全部',b.all],['failed','失败',c.failed],['done','已出结果',c.done],
+   ['queued','待跑',c.queued],['blocked','缺数据',c.blocked],['stopped','已停止',c.stopped]]
+   .filter(([k,,n])=>k==='all'||n>0);
+ return `<div class="page">
+  <div class="pg-hd">
+    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 批量任务</button>
+    <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
+      <div class="col grow" style="gap:6px;min-width:0">
+        <div class="row" style="gap:var(--s2);align-items:center">
+          <h1 style="margin:0">${esc(b.n)}</h1>
+          <span class="rs-tag">示例</span>${mvBTag(b.st)}</div>
+        <p class="t-sm">${esc(b.note)}</p></div>
+      ${a.retry?'<button class="btn" type="button" data-mvretry="'+esc(b.id)+'">重试失败的</button>':''}
+      ${a.stop?'<button class="btn" type="button" data-mvstop="'+esc(b.id)+'">停止</button>':''}
+      ${a.del?'<button class="btn" type="button" data-mvdelb="'+esc(b.id)+'">删除</button>':''}
+    </div>
+  </div>
+  <div class="card mv-meta">
+    <dl>
+      <dt>方向</dt><dd>${esc(mvModeName(b.k))}</dd>
+      <dt>用的工具</dt><dd>${esc(b.tool)}<span class="chip c-mut" style="margin-left:6px">未接入</span></dd>
+      <dt>来自</dt><dd><button class="lnk" type="button" data-mvgo="chat">${esc(b.from)}</button></dd>
+      <dt>提交</dt><dd>${esc(b.at)}</dd>
+      <dt>条目</dt><dd class="num">${esc(mvBCount(b))}</dd>
+    </dl>
+  </div>
+  <div class="mv-pills" role="group" aria-label="按条目状态筛">
+    ${tabs.map(([k,n,num])=>`<button type="button" class="pill${MV_RFILT===k?' on':''}"
+      data-mvrfilt="${k}" aria-pressed="${MV_RFILT===k}">${esc(n)} <small>${num}</small></button>`).join('')}
+  </div>
+  ${rows.length?`<div class="tbl-wrap"><table>
+    <thead><tr><th>编号</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td class="num">${esc(r.id)}</td>
+      <td>${esc(MV_RST[r.st]||r.st)}</td>
+      <td class="t-sm">${esc(MV_RWHY[r.st]||'')}</td>
+    </tr>`).join('')}</tbody></table></div>
+   ${rows.length>=50?`<p class="t-sm">只列了前 50 条。</p>`:''}`
+  :`<div class="mv-empty"><h2>这个筛选下没有条目</h2></div>`}
+</div>`;
+};
+
 /* ── API Key ───────────────────────────────────────────
-   让别人用 API key 调这个产品。密钥只在新建时显示一次。 */
-const MV_KEYS=[
- {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28 创建',last:'今天 09:12'},
- {id:'k2',n:'本地调试',pre:'dy_test_a41',at:'11-14 创建',last:'11-30 17:40'}
+   这一页要回答三件事：怎么调、能调什么、我的 key 现在什么情况。
+   key 可以改名、可以停用；不能改的是 key 本身——完整值只在新建时出现一次。 */
+let MV_KEYS=[
+ {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28',last:'今天 09:12',calls:1284,on:true},
+ {id:'k2',n:'本地调试',pre:'dy_test_a41',at:'11-14',last:'11-30 17:40',calls:96,on:true},
+ {id:'k3',n:'离职同学的 key',pre:'dy_live_0b9',at:'10-02',last:'11-02 08:21',calls:0,on:false}
 ];
 V.apikey=()=>`<div class="page">
   <div class="pg-hd"><h1>API Key</h1></div>
-  <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
-    <strong>接口地址</strong>
-    <code class="mv-code">POST https://duanyan.example/v1/chat</code>
-    <strong>调用示例</strong>
-    <pre class="mv-code mv-pre">curl https://duanyan.example/v1/chat \\
-  -H "Authorization: Bearer $DUANYAN_API_KEY" \\
-  -d '{"expert":"protein","input":"从 R5 选 24 条测 ΔTm"}'</pre>
-    <p class="t-sm">expert 可以不传，不传就按内容分发。可选值：${MODES.map(m=>esc(m.k)).join(' / ')}</p>
-  </div>
-  <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
-    <div class="row" style="align-items:center;gap:var(--s2)">
-      <strong class="grow">我的 key</strong>
-      <button class="btn" type="button" data-mvnewkey>新建 key</button></div>
+
+  <section class="mv-sec">
+    <h2 class="mv-wb-h">怎么调</h2>
+    <div class="card mv-meta" style="display:flex;flex-direction:column;gap:var(--s3)">
+      <code class="mv-code">POST https://duanyan.example/v1/chat</code>
+      <pre class="mv-code mv-pre">${esc([
+        'curl https://duanyan.example/v1/chat \\',
+        '  -H "Authorization: Bearer $DUANYAN_API_KEY" \\',
+        '  -d \'{"expert":"protein","input":"从 R5 选 24 条测 ΔTm"}\''
+      ].join('\n'))}</pre>
+      <p class="t-sm">expert 不传就按内容分发，和界面上「通用」是同一套判断。</p>
+    </div>
+  </section>
+
+  <section class="mv-sec">
+    <h2 class="mv-wb-h">能调什么</h2>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th><th><span class="sr">操作</span></th></tr></thead>
-      <tbody>${MV_KEYS.map(k=>`<tr><td>${esc(k.n)} <span class="rs-tag">示例</span></td>
-        <td class="num">${esc(k.pre)}…</td><td>${esc(k.at)}</td><td>${esc(k.last)}</td>
-        <td><button class="lnk" type="button" data-mvrevoke="${esc(k.id)}" disabled
-          title="接入后才能停用">停用</button></td>
+      <thead><tr><th>expert</th><th>方向</th><th>这个方向的工具</th></tr></thead>
+      <tbody>${EXPERTS.map(e=>`<tr>
+        <td class="num">${esc(e.k)}</td>
+        <td>${esc(e.n)}</td>
+        <td class="t-sm">${mvAgentsFor(e.k).map(a=>esc(a.n)).join('、')}</td>
       </tr>`).join('')}</tbody></table></div>
-    <p class="t-sm">完整的 key 只在新建时显示一次，之后只看得到前缀。</p>
-  </div>
+    <p class="t-sm">工具都还没接进来，调用会排队。</p>
+  </section>
+
+  <section class="mv-sec">
+    <div class="row" style="align-items:baseline;gap:var(--s2)">
+      <h2 class="mv-wb-h grow">我的 key</h2>
+      <button class="btn" type="button" data-mvnewkey>新建 key</button></div>
+    ${MV_KEYS.length?`<div class="tbl-wrap"><table>
+      <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th>
+        <th>近 30 天</th><th>状态</th><th><span class="sr">操作</span></th></tr></thead>
+      <tbody>${MV_KEYS.map(k=>`<tr>
+        <td>${esc(k.n)} <span class="rs-tag">示例</span></td>
+        <td class="num">${esc(k.pre)}…</td>
+        <td class="num">${esc(k.at)}</td>
+        <td class="num">${esc(k.last)}</td>
+        <td class="num">${k.calls}</td>
+        <td>${k.on?'<span class="chip c-ok">已启用</span>':'<span class="chip c-mut">已停用</span>'}</td>
+        <td><button class="lnk" type="button" data-mvkrename="${esc(k.id)}">改名</button>
+          <button class="lnk" type="button" data-mvktoggle="${esc(k.id)}">${k.on?'停用':'启用'}</button>
+          <button class="lnk" type="button" data-mvkdel="${esc(k.id)}">删除</button></td>
+      </tr>`).join('')}</tbody></table></div>
+      <p class="t-sm">完整的 key 只在新建时显示一次，之后只看得到前缀。停用是立刻生效的，删了不能恢复。</p>`
+    :`<div class="mv-empty"><h2>还没有 key</h2>
+       <p>建一个，就能在界面之外调这些能力。</p>
+       <button class="btn btn-pri" type="button" data-mvnewkey>新建 key</button></div>`}
+  </section>
 </div>`;
 
-/* ── 工作台：看两种任务的结论 ───────────────────────────── */
+function mvKeyAct(id,act){
+ const k=MV_KEYS.find(x=>x.id===id);if(!k)return;
+ if(act==='rename'){
+  const n=prompt('这个 key 叫什么？',k.n);
+  if(n&&n.trim()){k.n=n.trim();render();toast('已改名')}
+  return}
+ if(act==='toggle'){k.on=!k.on;render();toast(k.on?'已启用':'已停用');return}
+ if(act==='del'){
+  if(!confirm('删除「'+k.n+'」？用它的调用会立刻失败，删了不能恢复。'))return;
+  MV_KEYS=MV_KEYS.filter(x=>x.id!==id);render();toast('已删除');return}
+}
+
+/* ── 工作台 ─────────────────────────────────────────────
+   打开产品第一眼要回答三件事：有没有事等我处理、什么在跑、今天会自动发生什么。
+   所以这一页只展示状态和结论，不在这里做管理——改名、删除、开关都在各自那一页，
+   否则工作台会慢慢变成第二个任务管理页。 */
+function mvNeedsYou(){
+ const out=[];
+ MV_BATCH.forEach(b=>{
+  if(b.st==='partial'||b.st==='failed')
+   out.push({t:b.n,d:b.fail+' 条失败，可以重试',go:'batch:'+b.id});
+  else if(b.st==='blocked')
+   out.push({t:b.n,d:b.note,go:'batch:'+b.id});
+  else if(b.st==='done')
+   out.push({t:b.n,d:'已完成，'+b.done+' 条结果可以看',go:'batch:'+b.id});
+ });
+ return out;
+}
 function mvSchedRows(){
  if(typeof stLoad==='function')stLoad();
- const items=(typeof ST!=='undefined'&&ST.items)||[];
- if(!items.length)return '<p class="t-sm">还没有定时任务。</p>';
- return items.map(t=>`<article class="mv-sc">
-   <div class="row" style="gap:var(--s2);align-items:center">
-     <strong class="grow">${esc(t.name)}</strong>
-     <span class="mv-bt-st${t.enabled?' is-run':''}">${t.enabled?'已启用':'已停用'}</span></div>
-   <p class="mv-bt-n">${esc(t.content||'')}</p>
-   <div class="row" style="gap:var(--s2);align-items:center">
-     <span class="mv-bt-n grow">${esc((ST_PERIODS[t.period]||t.period)+' '+t.time)}</span>
-     <button class="lnk" type="button" data-mvrun="${esc(t.id)}" disabled
-       title="接入后才能手动触发">立即触发</button>
-     <button class="lnk" type="button" data-mvsched="${esc(t.id)}">编辑</button>
-     <button class="lnk" type="button" data-mvdel="${esc(t.id)}">删除</button></div>
- </article>`).join('');
+ const items=((typeof ST!=='undefined'&&ST.items)||[]).filter(t=>t.enabled);
+ if(!items.length)return '<div class="mv-empty"><h2>没有开着的定时任务</h2>'
+  +'<p>开一个，它会按计划自己跑。</p>'
+  +'<button class="btn" type="button" data-mvgo="schedules">去定时任务</button></div>';
+ return '<ul class="mv-sched">'+items.map(t=>{
+  const next=(typeof stNext==='function'&&typeof stWhen==='function')
+    ?stWhen(stNext(t),t.zone):'';
+  return '<li><button class="mv-sched-b" type="button" data-mvsched="'+esc(t.id)+'">'
+   +'<span class="mv-sched-t">'+esc(t.name)+'</span>'
+   +'<span class="mv-sched-m">'+esc(mvModeName(MV_DIR[t.id]))
+   +(next?' · 下次 '+esc(next):'')+'</span>'
+   +'<span class="mv-sched-r">'+esc((ST_PERIODS[t.period]||t.period)+' '+t.time)+'</span>'
+   +'</button></li>';
+ }).join('')+'</ul>';
 }
 const mvOriginalWorkbench=V.workbench;
 V.workbench=()=>{
  if(!MVP)return mvOriginalWorkbench();
+ const need=mvNeedsYou();
+ const run=MV_BATCH.filter(b=>b.st==='running'||b.st==='queued');
+ const sch=((typeof ST!=='undefined'&&ST.items)||[]).filter(t=>t.enabled);
  return `<div class="page">
-  <div class="pg-hd"><h1>${esc(mvGreet())}</h1></div>
+  <div class="pg-hd">
+    <h1>${esc(mvGreet())}</h1>
+    <p class="t-sm">${need.length?need.length+' 件等你看':'没有等你看的'} ·
+      ${run.length} 个批量任务在跑 · ${sch.length} 个定时任务开着</p>
+  </div>
+  ${need.length?`<section class="mv-sec">
+    <h2 class="mv-wb-h">等你看</h2>
+    <ul class="mv-need">${need.map(x=>`<li>
+      <button class="mv-need-b" type="button" data-mvopen="${esc(x.go)}">
+        <span class="mv-need-t">${esc(x.t)}</span>
+        <span class="mv-need-d">${esc(x.d)}</span></button></li>`).join('')}</ul>
+  </section>`:''}
   <div class="mv-wb">
-   <section><h2 class="mv-wb-h">批量任务进展</h2>
-     <div class="mv-wb-col">${MV_BATCH.map(mvBatchCard).join('')}</div></section>
-   <section><h2 class="mv-wb-h">定时任务</h2>
-     <div class="mv-wb-col">${mvSchedRows()}</div></section>
+   <section>
+     <div class="row" style="align-items:baseline;gap:var(--s2)">
+       <h2 class="mv-wb-h grow">批量任务</h2>
+       <button class="lnk" type="button" data-mvgo="batchjobs">全部</button></div>
+     <div class="mv-wb-col">${MV_BATCH.slice(0,3).map(mvBatchCard).join('')}</div></section>
+   <section>
+     <div class="row" style="align-items:baseline;gap:var(--s2)">
+       <h2 class="mv-wb-h grow">定时任务</h2>
+       <button class="lnk" type="button" data-mvgo="schedules">全部</button></div>
+     ${mvSchedRows()}</section>
   </div></div>`;
 };
-function mvGreet(){
- const h=new Date().getHours();
- return h<6?'夜里好':h<12?'早上好':h<18?'下午好':'晚上好';
-}
 
 /* 科研对话右上角：全部对话。完整版那颗「历史对话」在这个布局里被收起来了
    （.research-top 在历史面板展开时高度压成 0），所以另给一颗，位置在页面右上。 */
@@ -29529,52 +29789,6 @@ agentSend=function(){
  return mvOriginalAgentSend();
 };
 
-/* ── 批量任务详情 ───────────────────────────────────────
-   每一条单独算、单独记，所以详情页就是这一批里每一条的状态。
-   条目是按 done/all 推出来的，不是另编一份数。 */
-function mvBatchBy(id){return MV_BATCH.find(b=>b.id===id)}
-function mvBatchRows(b){
- const K=(MODES.find(m=>m.k===b.k)||{}).cand;
- const pre=(typeof CANDKIND!=='undefined'&&CANDKIND[K]&&CANDKIND[K].pre)||'ITEM';
- const n=Math.min(b.all,60);
- return Array.from({length:n},(_,i)=>({
-  id:pre+'-'+String(i+1).padStart(3,'0'),
-  st:i<b.done?'done':(b.st==='running'&&i===b.done?'running':b.st==='blocked'?'blocked':'queued')
- }));
-}
-V.batchdetail=()=>{
- const b=mvBatchBy(MV_PICK);
- if(!b)return '<div class="page"><div class="pg-hd"><h1>批量任务</h1></div>'
-   +'<p class="t-sm">这个任务不在了。</p></div>';
- const rows=mvBatchRows(b), s=MV_BST[b.st]||MV_BST.queued;
- const pct=b.all?Math.round(b.done/b.all*100):0;
- return `<div class="page">
-  <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 批量任务</button>
-    <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
-      <div class="col grow" style="gap:4px;min-width:0">
-        <h1>${esc(b.n)}</h1>
-        <p class="t-sm">${esc(mvModeName(b.k))} · ${esc(b.note)}</p></div>
-      <span class="rs-tag">示例</span>
-      <span class="mv-bt-st ${s[1]}">${s[0]}</span>
-    </div>
-  </div>
-  <div class="card" style="padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)">
-    <div class="row" style="align-items:center;gap:var(--s2)">
-      <strong class="grow">进度</strong>
-      <span class="num t-sm">${b.done} / ${b.all}（${pct}%）</span></div>
-    <div class="mv-bar"><i style="width:${pct}%"></i></div>
-  </div>
-  <div class="tbl-wrap"><table>
-    <thead><tr><th>编号</th><th>状态</th></tr></thead>
-    <tbody>${rows.map(r=>`<tr><td class="num">${esc(r.id)}</td>
-      <td>${esc(({done:'已完成',running:'进行中',queued:'排队中',blocked:'缺数据'})[r.st])}</td>
-    </tr>`).join('')}</tbody></table></div>
-  ${b.all>rows.length?`<p class="t-sm">只列了前 ${rows.length} 条，共 ${b.all} 条。</p>`:''}
-</div>`;
-};
-let MV_PICK=null;
-
 /* 新建 key：完整的 key 只在这里出现一次，关掉就只看得到前缀。
    这一版没有后端，所以生成的是一串示例值，弹窗里写明了。 */
 function mvNewKey(){
@@ -29594,6 +29808,28 @@ function mvNewKey(){
  d.querySelector('[data-mvclose]').onclick=()=>{d.close();d.remove()};
  d.addEventListener('close',()=>d.remove());
  d.showModal();
+}
+
+function mvGreet(){
+ const h=new Date().getHours();
+ return h<6?'夜里好':h<12?'早上好':h<18?'下午好':'晚上好';
+}
+
+/* 批量任务上的动作。状态机说了算：跑着的只能停，停了才能删。
+   这一版没有后端，所以动作只改本地这份示例数据，并且说清楚。 */
+function mvBatchAct(id,act){
+ const b=mvBatchBy(id);if(!b)return;
+ const a=MV_BACT[b.st]||{};
+ if(act==='stop'&&a.stop){b.st='stopped';toast('已停止「'+b.n+'」');render();return}
+ if(act==='retry'&&a.retry){
+  b.done+=b.fail;b.fail=0;b.st=b.done>=b.all?'done':'running';
+  toast('已把失败的那些重新排进队列');render();return}
+ if(act==='del'&&a.del){
+  if(!confirm('删除「'+b.n+'」？这一批和它的结果都不再保留。'))return;
+  MV_BATCH=MV_BATCH.filter(x=>x.id!==id);
+  if(MV_PICK===id)MV_PICK=null;
+  if(S.route==='batchdetail')go('batchjobs');else render();
+  toast('已删除');return}
 }
 
 /* 收口层里 CSS 做不了的两件事——它们都取决于内容，不取决于选择器。
