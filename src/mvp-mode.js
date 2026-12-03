@@ -41,6 +41,10 @@ if(MVP){
   NAV_PARENT.cxg='data';NAV_PARENT.scp='data';NAV_PARENT.penew='chat';
   NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
   NAV_PARENT.batchdetail='batchjobs';
+  /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
+     MVP 里它是独立入口，解掉这个父子关系。 */
+  delete NAV_PARENT.schedules;delete NAV_PARENT.schedulenew;
+  NAV_PARENT.scheduledetail='schedules';
   if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
 }
 
@@ -174,6 +178,7 @@ function mvBind(root){
   try{cxgBind(root)}catch(e){}
   try{scpBind(root)}catch(e){}
   try{mvtBind(root)}catch(e){}
+  try{scBind(root)}catch(e){}
   /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
   document.querySelectorAll('[data-mvapi]').forEach(b=>
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
@@ -186,6 +191,11 @@ function mvBind(root){
   q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
   q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
   q('[data-mvnewbatch]',b=>b.onclick=()=>nbOpen());
+  q('[data-mvact]',b=>b.onclick=()=>{
+    const k=b.dataset.mvact;
+    if(k==='__batch'){nbOpen();return}
+    go(k);
+  });
   q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
   q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
   q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
@@ -218,14 +228,24 @@ const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
-  const cards=e.asks.map(q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
-    +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>').join('');
-  /* 改造是一件要填表的事，不是一句话能说清的，所以它不是案例卡，是一个入口。
-     MVP 里没有课题项目那一页，这是进改造表单的唯一一条路。 */
-  return cards+(MV_EXPERT==='protein'
-   ? '<button class="qk is-go" type="button" data-mvgo="penew">'
-     +'<span class="qk-ic">'+researchIcon('des')+'</span>开一轮改造</button>'
-   : '');
+  const chip=q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
+    +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>';
+  const n=e.pickAt||e.asks.length;
+  const see=e.asks.slice(0,n), pick=e.asks.slice(n);
+  /* 动作和案例是两类东西：案例点了就发出去，动作点了是打开一张表或一个流程。
+     所以动作单独一行，放在案例上面，并且长得不一样（虚线边框）。 */
+  const acts=[['penew','开一轮改造',MV_EXPERT==='protein'],
+              ['__batch','建一个批量任务',true],
+              ['data','挑一份数据',true]]
+    .filter(x=>x[2])
+    .map(([k,n2])=>'<button class="qk is-go" type="button" data-mvact="'+esc(k)+'">'
+      +'<span class="qk-ic">'+researchIcon('des')+'</span>'+esc(n2)+'</button>').join('');
+  const grp=(t,list)=>list.length
+    ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
+      +'<div class="mv-qg-b">'+list.map(chip).join('')+'</div></div>'
+    : '';
+  return '<div class="mv-acts">'+acts+'</div>'
+   +grp('看这批数据',see)+grp('挑下一批',pick);
 };
 
 /* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────

@@ -140,31 +140,56 @@ function cxgCopy(id){
   else prompt('复制这个链接：',r.u);
 }
 
-/* 数据库那一页上，把这个源作为一张卡插进去 */
-function cxgSourceCard(){
-  const host=document.querySelector('.page .pg-hd');
-  if(!host||document.querySelector('.cxg-src'))return;
-  const d=document.createElement('section');
-  d.className='mv-sec cxg-src';
-  d.innerHTML='<h2 class="mv-wb-h">已接进来的公共数据源</h2>'
-   +'<article class="mv-bt" style="max-width:34rem">'
-   +'<div class="row" style="gap:var(--s2);align-items:center">'
-     +'<strong class="grow">CZ CELLxGENE Discover</strong>'
-     +'<span class="chip c-ok">已接入</span></div>'
-   +'<p class="mv-bt-n">单细胞图谱 · 虚拟细胞方向<br>'
-     +'<span class="num">'+cxgFmtN(CXG.total)+' 个数据集 · '+cxgFmtN(CXG.cells)+' 个细胞</span></p>'
-   +'<p class="mv-bt-n">带扰动标注的只有 '+CXG.perturb+' 个，做不了扰动预测。</p>'
-   +'<div class="row" style="gap:var(--s2);margin-top:auto">'
-     +'<span class="grow"></span>'
-     +'<button class="btn" type="button" data-cxgopen>打开</button></div>'
-   +'</article>';
-  host.parentNode.insertBefore(d,host.nextSibling);
-  d.querySelector('[data-cxgopen]').onclick=()=>go('cxg');
+/* 数据库这一页做成两个页签：公共数据源 / 我的数据集。
+   原先是我的源卡叠在完整版那张资源页上面，两层东西挤在一起，中间也没有分界。
+   现在公共源是这一页自己的内容，完整版那一页收进第二个页签。 */
+const DBT={tab:'pub'};
+function dbSrcCard(o){
+ return '<article class="mv-bt db-card">'
+  +'<div class="row" style="gap:var(--s2);align-items:center">'
+   +'<strong class="grow">'+esc(o.n)+'</strong>'
+   +'<span class="chip c-ok">已接入</span></div>'
+  +'<p class="mv-bt-n">'+esc(o.sub)+'</p>'
+  +'<div class="db-stats">'+o.stats.map(([k,v])=>
+    '<div class="db-st"><span class="db-st-k">'+esc(k)+'</span>'
+    +'<b class="db-st-v num">'+esc(v)+'</b></div>').join('')+'</div>'
+  +'<p class="mv-bt-n">'+o.note+'</p>'
+  +'<div class="row" style="gap:var(--s2);margin-top:auto">'
+   +'<span class="grow"></span>'
+   +'<button class="btn" type="button" data-dbopen="'+esc(o.go)+'">打开</button></div>'
+  +'</article>';
 }
+function dbFmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function dbPubPage(){
+ const a={n:'CZ CELLxGENE Discover',sub:'单细胞图谱',go:'cxg',
+  stats:[['数据集',dbFmt(CXG.total)],['细胞',(CXG.cells/1e8).toFixed(2)+' 亿'],
+         ['空间转录组',CXG.spatial]],
+  note:'带扰动标注的只有 <b class="num">'+CXG.perturb+'</b> 个，不足以支撑扰动预测'};
+ const b={n:'scPerturb',sub:'带扰动标注的单细胞数据',go:'scp',
+  stats:[['研究',SCP.studies],['文件',SCP.files],['体积',(SCP.bytes/1e9).toFixed(1)+' GB']],
+  note:SCP_BRANCH.map(([k,n])=>esc(n)+' <b class="num">'+scpCount(k)+'</b>').join(' · ')
+    +'，另有 <b class="num">'+SCP.comb+'</b> 个组合扰动'};
+ return '<div class="mv-srcs">'+dbSrcCard(a)+dbSrcCard(b)+'</div>'
+  +'<p class="t-sm db-foot">快照于 '+esc(CXG.at)+' · 两个源的接口都不发跨域头，页面内无法实时拉取</p>';
+}
+const dbOriginalData=V.data;
+V.data=()=>{
+ if(!MVP)return dbOriginalData();
+ const tabs=[['pub','公共数据源'],['mine','我的数据集']];
+ const head='<div class="pg-hd"><h1>数据库</h1></div>'
+  +'<div class="db-tabs" role="tablist">'+tabs.map(([k,n])=>
+    '<button type="button" class="db-tab'+(DBT.tab===k?' on':'')+'" data-dbtab="'+k+'"'
+    +' role="tab" aria-selected="'+(DBT.tab===k)+'">'+esc(n)+'</button>').join('')+'</div>';
+ if(DBT.tab==='pub')return '<div class="page">'+head+dbPubPage()+'</div>';
+ /* 「我的数据集」就是完整版那一页，原样搬进来，只是把它自己的页头去掉 */
+ const inner=dbOriginalData().replace(/^<div class="page[^"]*">/,'').replace(/<\/div>\s*$/,'');
+ return '<div class="page db-mine">'+head+inner+'</div>';
+};
 
 function cxgBind(root){
   const q=(s,f)=>root.querySelectorAll(s).forEach(f);
-  if(S.route==='data')cxgSourceCard();
+  q('[data-dbtab]',b=>b.onclick=()=>{DBT.tab=b.dataset.dbtab;render()});
+  q('[data-dbopen]',b=>b.onclick=()=>go(b.dataset.dbopen));
   q('[data-cxg]',el=>el.onchange=()=>{CXGS[el.dataset.cxg]=el.value;CXGS.page=1;render()});
   q('[data-cxgkind]',b=>b.onclick=()=>{CXGS.kind=b.dataset.cxgkind;CXGS.page=1;render()});
   q('[data-cxgpage]',b=>b.onclick=()=>{CXGS.page=Number(b.dataset.cxgpage)||1;render()});

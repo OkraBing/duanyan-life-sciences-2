@@ -211,3 +211,74 @@ dialog.nb::backdrop{background:rgba(20,24,28,.28)}
   .nb-step{flex:0 0 auto}
   .nb-sub{padding-left:0}
 }
+/* 对话页：动作行在上，案例卡分组在下 */
+.mv-acts{display:flex;flex-wrap:wrap;gap:var(--s2);width:100%;margin-bottom:var(--s4)}
+.mv-qg{width:100%;margin-bottom:var(--s3)}
+.mv-qg-t{margin:0 0 6px;font-size:.75rem;color:var(--ink-4)}
+.mv-qg-b{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.qks:has(.mv-acts){flex-direction:column;align-items:flex-start}
+/* 数据库：两个页签 */
+.db-tabs{display:flex;gap:var(--s5);margin:0 0 var(--s5);border-bottom:1px solid var(--line)}
+.db-tab{position:relative;padding:0 0 var(--s3);border:0;background:none;cursor:pointer;
+  font-size:.875rem;color:var(--ink-3)}
+.db-tab:hover{color:var(--ink)}
+.db-tab.on{color:var(--ink);font-weight:600}
+.db-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--ink);border-radius:1px}
+.db-card{padding:var(--s5)}
+.db-stats{display:flex;gap:var(--s6);flex-wrap:wrap;margin:var(--s2) 0}
+.db-st{display:flex;flex-direction:column;gap:2px;min-width:0}
+.db-st-k{font-size:.6875rem;color:var(--ink-4)}
+.db-st-v{font-size:1.375rem;line-height:1.2;letter-spacing:-.01em}
+.db-foot{color:var(--ink-4)}
+.db-mine .pg-hd+.db-tabs+*{margin-top:0}
+/* ── 定时任务：左列表右详情 ── */
+.sc-page{display:grid;grid-template-columns:17rem 1fr;gap:0;padding:0!important;
+  min-height:0;align-items:stretch}
+.sc-list{display:flex;flex-direction:column;gap:1px;padding:var(--s4) var(--s3);
+  border-right:1px solid var(--line);background:var(--paper);min-width:0}
+.sc-list-h{display:flex;align-items:center;gap:var(--s2);padding:0 var(--s2) var(--s3)}
+.sc-list-h strong{flex:1 1 auto;font-size:.9375rem}
+.sc-new{padding:3px 10px;font-size:.75rem;min-height:0}
+.sc-cap{margin:var(--s3) var(--s2) 4px;font-size:.6875rem;color:var(--ink-4)}
+.sc-row{display:flex;flex-direction:column;gap:2px;width:100%;padding:var(--s2) var(--s3);
+  border:0;border-radius:var(--r1);background:none;cursor:pointer;text-align:left;position:relative}
+.sc-row:hover{background:var(--surface-2)}
+.sc-row.on{background:var(--surface-3)}
+.sc-row.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:1.25rem;border-radius:1px;background:var(--ink)}
+.sc-row.off .sc-row-t{color:var(--ink-4)}
+.sc-row-t{font-size:.8125rem;font-weight:600;color:var(--ink-2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-row-m{font-size:.6875rem;color:var(--ink-4);font-variant-numeric:tabular-nums;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-main{padding:var(--s6) var(--s6);min-width:0;overflow:auto}
+.sc-d{display:flex;flex-direction:column;gap:var(--s5);max-width:44rem}
+.sc-d-t{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.sc-dl{padding:var(--s4) var(--s5)}
+.sc-chips{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.sc-runs{display:flex;flex-direction:column;gap:1px}
+.sc-run{display:flex;align-items:center;gap:var(--s4);padding:var(--s3) 0;
+  border-top:1px solid var(--line-2);font-size:.8125rem}
+.sc-run-at{flex:0 0 5.5rem;color:var(--ink-4)}
+/* 新建表单里那个仿对话的输入框 */
+.sc-ask{border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);
+  padding:var(--s2)}
+.sc-ask:focus-within{border-color:var(--ink-4)}
+.sc-ta{width:100%;border:0!important;background:none!important;resize:none;
+  padding:var(--s2)!important;min-height:4.5rem}
+.sc-ask-bar{display:flex;gap:var(--s2);flex-wrap:wrap;padding-top:var(--s2)}
+.sc-when{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.sc-time{width:7rem;height:2rem;min-height:2rem}
+.sc-chk{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);font-size:.8125rem}
+@media(max-width:860px){
+  .sc-page{grid-template-columns:1fr}
+  .sc-list{border-right:0;border-bottom:1px solid var(--line)}
+  .sc-main{padding:var(--s5)}
+}
+/* dl 本身就是 .mv-meta 时，上面那条 .mv-meta dl 选不中 */
+dl.mv-meta{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s5);margin:0;
+  padding:var(--s4) var(--s5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r3)}
+dl.mv-meta dt{font-size:.8125rem;color:var(--ink-4);white-space:nowrap}
+dl.mv-meta dd{margin:0;font-size:.8125rem;color:var(--ink-2)}

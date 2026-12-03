@@ -155,7 +155,7 @@ function scpSourceCard(){
 
 function scpBind(root){
  const q=(s,f)=>root.querySelectorAll(s).forEach(f);
- if(S.route==='data')scpSourceCard();
+
  q('[data-scppt]',b=>b.onclick=()=>{SCPS.pt=b.dataset.scppt;SCPS.page=1;render()});
  q('[data-scpcomb]',b=>b.onclick=()=>{SCPS.comb=SCPS.comb==='y'?'all':'y';SCPS.page=1;render()});
  q('[data-scppage]',b=>b.onclick=()=>{SCPS.page=Number(b.dataset.scppage)||1;render()});

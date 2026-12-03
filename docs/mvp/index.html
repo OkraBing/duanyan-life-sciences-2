@@ -5983,6 +5983,77 @@ dialog.nb::backdrop{background:rgba(20,24,28,.28)}
   .nb-step{flex:0 0 auto}
   .nb-sub{padding-left:0}
 }
+/* 对话页：动作行在上，案例卡分组在下 */
+.mv-acts{display:flex;flex-wrap:wrap;gap:var(--s2);width:100%;margin-bottom:var(--s4)}
+.mv-qg{width:100%;margin-bottom:var(--s3)}
+.mv-qg-t{margin:0 0 6px;font-size:.75rem;color:var(--ink-4)}
+.mv-qg-b{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.qks:has(.mv-acts){flex-direction:column;align-items:flex-start}
+/* 数据库：两个页签 */
+.db-tabs{display:flex;gap:var(--s5);margin:0 0 var(--s5);border-bottom:1px solid var(--line)}
+.db-tab{position:relative;padding:0 0 var(--s3);border:0;background:none;cursor:pointer;
+  font-size:.875rem;color:var(--ink-3)}
+.db-tab:hover{color:var(--ink)}
+.db-tab.on{color:var(--ink);font-weight:600}
+.db-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--ink);border-radius:1px}
+.db-card{padding:var(--s5)}
+.db-stats{display:flex;gap:var(--s6);flex-wrap:wrap;margin:var(--s2) 0}
+.db-st{display:flex;flex-direction:column;gap:2px;min-width:0}
+.db-st-k{font-size:.6875rem;color:var(--ink-4)}
+.db-st-v{font-size:1.375rem;line-height:1.2;letter-spacing:-.01em}
+.db-foot{color:var(--ink-4)}
+.db-mine .pg-hd+.db-tabs+*{margin-top:0}
+/* ── 定时任务：左列表右详情 ── */
+.sc-page{display:grid;grid-template-columns:17rem 1fr;gap:0;padding:0!important;
+  min-height:0;align-items:stretch}
+.sc-list{display:flex;flex-direction:column;gap:1px;padding:var(--s4) var(--s3);
+  border-right:1px solid var(--line);background:var(--paper);min-width:0}
+.sc-list-h{display:flex;align-items:center;gap:var(--s2);padding:0 var(--s2) var(--s3)}
+.sc-list-h strong{flex:1 1 auto;font-size:.9375rem}
+.sc-new{padding:3px 10px;font-size:.75rem;min-height:0}
+.sc-cap{margin:var(--s3) var(--s2) 4px;font-size:.6875rem;color:var(--ink-4)}
+.sc-row{display:flex;flex-direction:column;gap:2px;width:100%;padding:var(--s2) var(--s3);
+  border:0;border-radius:var(--r1);background:none;cursor:pointer;text-align:left;position:relative}
+.sc-row:hover{background:var(--surface-2)}
+.sc-row.on{background:var(--surface-3)}
+.sc-row.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:1.25rem;border-radius:1px;background:var(--ink)}
+.sc-row.off .sc-row-t{color:var(--ink-4)}
+.sc-row-t{font-size:.8125rem;font-weight:600;color:var(--ink-2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-row-m{font-size:.6875rem;color:var(--ink-4);font-variant-numeric:tabular-nums;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-main{padding:var(--s6) var(--s6);min-width:0;overflow:auto}
+.sc-d{display:flex;flex-direction:column;gap:var(--s5);max-width:44rem}
+.sc-d-t{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.sc-dl{padding:var(--s4) var(--s5)}
+.sc-chips{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.sc-runs{display:flex;flex-direction:column;gap:1px}
+.sc-run{display:flex;align-items:center;gap:var(--s4);padding:var(--s3) 0;
+  border-top:1px solid var(--line-2);font-size:.8125rem}
+.sc-run-at{flex:0 0 5.5rem;color:var(--ink-4)}
+/* 新建表单里那个仿对话的输入框 */
+.sc-ask{border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);
+  padding:var(--s2)}
+.sc-ask:focus-within{border-color:var(--ink-4)}
+.sc-ta{width:100%;border:0!important;background:none!important;resize:none;
+  padding:var(--s2)!important;min-height:4.5rem}
+.sc-ask-bar{display:flex;gap:var(--s2);flex-wrap:wrap;padding-top:var(--s2)}
+.sc-when{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.sc-time{width:7rem;height:2rem;min-height:2rem}
+.sc-chk{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);font-size:.8125rem}
+@media(max-width:860px){
+  .sc-page{grid-template-columns:1fr}
+  .sc-list{border-right:0;border-bottom:1px solid var(--line)}
+  .sc-main{padding:var(--s5)}
+}
+/* dl 本身就是 .mv-meta 时，上面那条 .mv-meta dl 选不中 */
+dl.mv-meta{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s5);margin:0;
+  padding:var(--s4) var(--s5);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r3)}
+dl.mv-meta dt{font-size:.8125rem;color:var(--ink-4);white-space:nowrap}
+dl.mv-meta dd{margin:0;font-size:.8125rem;color:var(--ink-2)}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -29111,11 +29182,12 @@ const EXPERTS=[
         ['seq','序列','FASTA'],
         ['struct','结构','PDB / mmCIF']],
   asks:['这 11 条实测里能不能找出组合突变',
-        '从 R5 选 24 条测 ΔTm',
-        'R59 这个位点还有没有空间',
         '把 B-2409 的结果导进来，重新排个序',
         '这一轮和上一轮比，ΔTm 的中位数动了多少',
-        '结合界面上哪几个残基最保守'],
+        '结合界面上哪几个残基最保守',
+        '从 R5 选 24 条测 ΔTm',
+        'R59 这个位点还有没有空间'],
+  pickAt:4,
   tools:['序列解读','结构预测','ΔΔG 预测','逆折叠设计','自洽回折校验','同源检索','文献检索'],
   gaps:[]},
 
@@ -29125,10 +29197,11 @@ const EXPERTS=[
   from:[],
   asks:['这批 vOTU 里哪些是科级新',
         '召回率比最强基线高多少',
-        '挑 200 条做 RT-PCR 验证',
         '按 90% aa identity 聚类，定到种级',
         'RdRp 结构比对能补出多少条发散序列',
-        '新颖度分层和 ICTV 参考对一遍'],
+        '新颖度分层和 ICTV 参考对一遍',
+        '挑 200 条做 RT-PCR 验证'],
+  pickAt:5,
   tools:['文献检索','证据链检索'],
   gaps:['宏转录组组装与分箱','RdRp 识别（序列筛 + 结构比对补发散序列）',
         '90% aa identity 聚类定种级，按 ICTV 参考比新颖度']},
@@ -29143,6 +29216,7 @@ const EXPERTS=[
         '把 K562 和 HepG2 的结果分开看',
         '差异表达基因里有几个在已知通路上',
         '换成 linear baseline 再跑一遍'],
+  pickAt:5,
   tools:['文献检索','证据链检索'],
   gaps:['单细胞图谱取数与细胞系／批次锁定','按扰动划留出集（按细胞划会泄漏）',
         'mean / linear 基线要能在产品里跑出来']},
@@ -29157,6 +29231,7 @@ const EXPERTS=[
         '把这 12 份种质的共线性对一下',
         '效应子谱和抗性表型能不能对上',
         '挑 8 个位点做瞬时表达验证'],
+  pickAt:5,
   tools:['文献检索','证据链检索'],
   gaps:['基因组区间与共线性分析','NLR 位点预测与人工策展',
         '表型记载与分级的回传格式']},
@@ -29166,11 +29241,12 @@ const EXPERTS=[
   eats:'PSG 记录、分期标注、评分者信息',
   from:[],
   asks:['N1 的一致率为什么这么低',
-        '挑分歧最大的 20 段给人工复核',
         '跟评分者间一致性比差多少',
         '把五分期混淆矩阵拉出来',
         '哪些受试者的记录整夜都对不齐',
+        '挑分歧最大的 20 段给人工复核',
         '换一个中心的数据再测一遍'],
+  pickAt:4,
   tools:['文献检索','证据链检索'],
   gaps:['多中心 PSG 与可穿戴取数','逐 epoch 分期与五分期混淆矩阵',
         '人工评分队列']}
@@ -29329,6 +29405,10 @@ if(MVP){
   NAV_PARENT.cxg='data';NAV_PARENT.scp='data';NAV_PARENT.penew='chat';
   NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
   NAV_PARENT.batchdetail='batchjobs';
+  /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
+     MVP 里它是独立入口，解掉这个父子关系。 */
+  delete NAV_PARENT.schedules;delete NAV_PARENT.schedulenew;
+  NAV_PARENT.scheduledetail='schedules';
   if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
 }
 
@@ -29462,6 +29542,7 @@ function mvBind(root){
   try{cxgBind(root)}catch(e){}
   try{scpBind(root)}catch(e){}
   try{mvtBind(root)}catch(e){}
+  try{scBind(root)}catch(e){}
   /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
   document.querySelectorAll('[data-mvapi]').forEach(b=>
     b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
@@ -29474,6 +29555,11 @@ function mvBind(root){
   q('[data-mvretry]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvretry,'retry'));
   q('[data-mvdelb]',b=>b.onclick=()=>mvBatchAct(b.dataset.mvdelb,'del'));
   q('[data-mvnewbatch]',b=>b.onclick=()=>nbOpen());
+  q('[data-mvact]',b=>b.onclick=()=>{
+    const k=b.dataset.mvact;
+    if(k==='__batch'){nbOpen();return}
+    go(k);
+  });
   q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
   q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
   q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
@@ -29506,14 +29592,24 @@ const mvOriginalPrompts=researchPromptButtons;
 researchPromptButtons=function(){
   const e=MVP&&expertBy(MV_EXPERT);
   if(!e)return mvOriginalPrompts();
-  const cards=e.asks.map(q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
-    +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>').join('');
-  /* 改造是一件要填表的事，不是一句话能说清的，所以它不是案例卡，是一个入口。
-     MVP 里没有课题项目那一页，这是进改造表单的唯一一条路。 */
-  return cards+(MV_EXPERT==='protein'
-   ? '<button class="qk is-go" type="button" data-mvgo="penew">'
-     +'<span class="qk-ic">'+researchIcon('des')+'</span>开一轮改造</button>'
-   : '');
+  const chip=q=>'<button class="qk" type="button" data-research-prompt="'+esc(q)+'">'
+    +'<span class="qk-ic">'+researchIcon('model')+'</span>'+esc(q)+'</button>';
+  const n=e.pickAt||e.asks.length;
+  const see=e.asks.slice(0,n), pick=e.asks.slice(n);
+  /* 动作和案例是两类东西：案例点了就发出去，动作点了是打开一张表或一个流程。
+     所以动作单独一行，放在案例上面，并且长得不一样（虚线边框）。 */
+  const acts=[['penew','开一轮改造',MV_EXPERT==='protein'],
+              ['__batch','建一个批量任务',true],
+              ['data','挑一份数据',true]]
+    .filter(x=>x[2])
+    .map(([k,n2])=>'<button class="qk is-go" type="button" data-mvact="'+esc(k)+'">'
+      +'<span class="qk-ic">'+researchIcon('des')+'</span>'+esc(n2)+'</button>').join('');
+  const grp=(t,list)=>list.length
+    ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
+      +'<div class="mv-qg-b">'+list.map(chip).join('')+'</div></div>'
+    : '';
+  return '<div class="mv-acts">'+acts+'</div>'
+   +grp('看这批数据',see)+grp('挑下一批',pick);
 };
 
 /* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────
@@ -30405,6 +30501,240 @@ function nbOpen(){
  nbRender();
 }
 
+/* 定时任务（MVP）
+
+   原先这一页是完整版那张：左边一条窄列表，右边整片是「新建」用的模板网格——
+   主区被创建入口占满了，一个已有任务的结果都看不见。
+
+   定时任务的本质是「到点发一句话」：任务 Query ＋ @工具 ＋ 专家 ＋ 时间。
+   它和对话的输入是同一套，所以新建表单就是一个输入框加时间，不另发明一套。
+   主区留给已有任务：这一条做什么、什么时候跑、上几次跑出了什么。
+
+   这一版没有接通执行，所以「最近几次」是示例，界面上标着。 */
+
+const SC={pick:'', open:false, form:null};
+
+function scItems(){
+ if(typeof stLoad==='function')stLoad();
+ return (typeof ST!=='undefined'&&ST.items)||[];
+}
+function scCur(){
+ const L=scItems();
+ return L.find(x=>x.id===SC.pick)||L[0]||null;
+}
+function scWhen(t){
+ try{
+  if(typeof stNext==='function'&&typeof stWhen==='function')return stWhen(stNext(t),t.zone);
+ }catch(e){}
+ return '';
+}
+function scCadence(t){
+ return ((typeof ST_PERIODS!=='undefined'&&ST_PERIODS[t.period])||t.period)+' '+t.time;
+}
+/* 最近几次。示例数据，按任务 id 稳定地取，刷新不会变。 */
+const SC_RUNS=[
+ ['没有新增数据','is-mut'],['汇总了 12 条','is-ok'],['汇总了 3 条','is-ok'],
+ ['数据源没响应','is-err'],['没有新论文','is-mut']
+];
+function scRuns(t){
+ const seed=String(t.id).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+ const out=[];
+ for(let i=0;i<3;i++){
+  const r=SC_RUNS[(seed+i)%SC_RUNS.length];
+  const d=new Date();d.setDate(d.getDate()-(i+1)*(t.period==='weekly'?7:1));
+  out.push({at:(d.getMonth()+1)+'/'+d.getDate()+' '+t.time, say:r[0], k:r[1]});
+ }
+ return out;
+}
+
+function scRow(t){
+ const on=t.enabled, nx=scWhen(t);
+ return '<button type="button" class="sc-row'+(SC.pick===t.id?' on':'')+(on?'':' off')+'"'
+  +' data-scpick="'+esc(t.id)+'" aria-current="'+(SC.pick===t.id)+'">'
+  +'<span class="sc-row-t">'+esc(t.name)+'</span>'
+  +'<span class="sc-row-m">'+esc(scCadence(t))+(on&&nx?' · 下次 '+esc(nx):'')+'</span>'
+  +'</button>';
+}
+
+function scDetail(t){
+ if(!t)return '<div class="mv-empty"><h2>还没有定时任务</h2>'
+  +'<p>到点自动问一句话，结果存成一条对话。</p>'
+  +'<button class="btn btn-pri" type="button" data-scnew>＋ 新建</button></div>';
+ const nx=scWhen(t), runs=scRuns(t);
+ const dir=mvModeName(MV_DIR[t.id]);
+ return '<div class="sc-d">'
+  +'<div class="row wrap" style="gap:var(--s3);align-items:center">'
+   +'<h2 class="grow sc-d-t">'+esc(t.name)+'</h2>'
+   +'<span class="mv-st2 '+(t.enabled?'is-run':'is-mut')+'">'+(t.enabled?'已启用':'已暂停')+'</span>'
+   +'<button class="lnk" type="button" data-sctoggle="'+esc(t.id)+'">'
+     +(t.enabled?'暂停':'启用')+'</button>'
+   +'<button class="lnk" type="button" data-scedit="'+esc(t.id)+'">编辑</button>'
+   +'<button class="lnk" type="button" data-scdel="'+esc(t.id)+'">删除</button></div>'
+  +'<dl class="mv-meta sc-dl">'
+   +'<dt>要做什么</dt><dd>'+esc(t.content||'')
+     +'<div class="sc-chips"><span class="rs-tag">'+esc(dir)+'</span>'
+     +(t.sources?'<span class="rs-tag">'+esc(String(t.sources).split(' · ')[0])+'</span>':'')
+     +'</div></dd>'
+   +'<dt>周期</dt><dd>'+esc(scCadence(t))+'</dd>'
+   +'<dt>时区</dt><dd>'+esc(t.zone||'')+'</dd>'
+   +'<dt>下次触发</dt><dd>'+(t.enabled?esc(nx||'—'):'已暂停')+'</dd>'
+   +'<dt>结果去向</dt><dd>存成一条对话'+(t.notify?'，有结论时通知我':'')+'</dd>'
+  +'</dl>'
+  +'<div class="sc-runs"><div class="row" style="align-items:baseline;gap:var(--s2)">'
+   +'<h3 class="mv-wb-h grow">最近几次</h3><span class="rs-tag">示例</span></div>'
+   +runs.map(r=>'<div class="sc-run">'
+     +'<span class="num sc-run-at">'+esc(r.at)+'</span>'
+     +'<span class="mv-st2 '+r.k+'">'+esc(r.say)+'</span>'
+     +'<span class="grow"></span>'
+     +'<button class="lnk" type="button" data-scview>查看</button></div>').join('')
+  +'</div></div>';
+}
+
+const scOriginalSchedules=V.schedules;
+V.schedules=()=>{
+ if(!MVP)return scOriginalSchedules();
+ const L=scItems();
+ if(L.length&&!L.some(x=>x.id===SC.pick))SC.pick=L[0].id;
+ const on=L.filter(x=>x.enabled), off=L.filter(x=>!x.enabled);
+ return `<div class="page sc-page">
+  <aside class="sc-list">
+    <div class="sc-list-h"><strong>定时任务</strong>
+      <button class="btn btn-pri sc-new" type="button" data-scnew>＋ 新建</button></div>
+    ${on.length?'<p class="sc-cap">已启用 <span class="num">'+on.length+'</span></p>'
+      +on.map(scRow).join(''):''}
+    ${off.length?'<p class="sc-cap">已暂停 <span class="num">'+off.length+'</span></p>'
+      +off.map(scRow).join(''):''}
+    ${L.length?'':'<p class="sc-cap">一个都还没有</p>'}
+  </aside>
+  <main class="sc-main">${scDetail(scCur())}</main>
+ </div>`;
+};
+V.scheduledetail=()=>V.schedules();
+
+/* ── 新建 / 编辑：一个输入框加时间 ──────────────────────────
+   刻意和对话的输入长得一样——定时任务就是到点发这一句话。 */
+function scBlank(){
+ return {id:'',name:'',content:'',expert:MV_EXPERT||'protein',tool:'',
+   period:'daily',time:'08:30',zone:'Asia/Shanghai',notify:true};
+}
+function scFormBody(){
+ const f=SC.form;
+ const periods=(typeof ST_PERIODS!=='undefined')?ST_PERIODS
+   :{daily:'每天',weekdays:'工作日',weekly:'每周',monthly:'每月',once:'仅一次'};
+ const tools=mvAgentsFor(f.expert);
+ return '<label class="nb-f"><span>任务名称</span>'
+   +'<input class="input" id="sc-name" value="'+esc(f.name)+'" placeholder="从下面这句话自动取"></label>'
+  +'<p class="nb-lab" style="margin-top:var(--s4)">要做什么</p>'
+  +'<div class="sc-ask">'
+   +'<textarea class="input sc-ta" id="sc-content" rows="3"'
+   +' placeholder="例如：每天把 PubMed 上 RdRp 的新论文汇总给我">'+esc(f.content)+'</textarea>'
+   +'<div class="sc-ask-bar">'
+    +'<span class="ctl ctl-sel"><select id="sc-expert" aria-label="哪个专家">'
+     +EXPERTS.map(e=>'<option value="'+esc(e.k)+'"'+(f.expert===e.k?' selected':'')+'>'
+       +esc(e.n)+'</option>').join('')+'</select><span class="car"></span></span>'
+    +'<span class="ctl ctl-sel"><select id="sc-tool" aria-label="指定工具">'
+     +'<option value="">不指定工具</option>'
+     +tools.map(a=>'<option value="'+esc(a.k)+'"'+(f.tool===a.k?' selected':'')+'>@'
+       +esc(a.n)+'</option>').join('')+'</select><span class="car"></span></span>'
+   +'</div></div>'
+  +'<p class="nb-lab" style="margin-top:var(--s4)">什么时候</p>'
+  +'<div class="sc-when">'
+   +'<span class="ctl ctl-sel"><select id="sc-period" aria-label="周期">'
+    +Object.keys(periods).map(k=>'<option value="'+k+'"'+(f.period===k?' selected':'')+'>'
+      +esc(periods[k])+'</option>').join('')+'</select><span class="car"></span></span>'
+   +'<input class="input num sc-time" id="sc-time" type="time" value="'+esc(f.time)+'" aria-label="时间">'
+   +'<span class="ctl ctl-sel"><select id="sc-zone" aria-label="时区">'
+    +['Asia/Shanghai','UTC','America/New_York'].map(z=>'<option value="'+z+'"'
+      +(f.zone===z?' selected':'')+'>'+z+'</option>').join('')+'</select><span class="car"></span></span>'
+  +'</div>'
+  +'<p class="nb-hint">'+esc(scPreview(f))+'</p>'
+  +'<label class="sc-chk"><input type="checkbox" id="sc-notify"'+(f.notify?' checked':'')+'>'
+   +'<span>有结论时通知我</span></label>';
+}
+function scPreview(f){
+ const p={daily:'每天',weekdays:'工作日',weekly:'每周',monthly:'每月',once:'仅一次'}[f.period]||f.period;
+ return '会在 '+p+' '+f.time+'（'+f.zone+'）问这一句，结果存成一条对话。';
+}
+function scFormRender(){
+ const d=document.getElementById('scdlg');if(!d)return;
+ d.querySelector('.nb-body').innerHTML=scFormBody();
+ d.querySelector('[data-scsave]').disabled=!(SC.form.content||'').trim();
+ scFormBind(d);
+}
+function scFormBind(d){
+ const g=id=>d.querySelector(id);
+ const set=(id,k,fn)=>{const el=g(id);if(!el)return;
+   el.oninput=el.onchange=()=>{SC.form[k]=fn?fn(el):el.value;
+     const b=d.querySelector('[data-scsave]');if(b)b.disabled=!(SC.form.content||'').trim();
+     if(k==='expert'||k==='period'||k==='time'||k==='zone')scFormRender();}};
+ set('#sc-name','name');
+ set('#sc-content','content');
+ set('#sc-expert','expert');
+ set('#sc-tool','tool');
+ set('#sc-period','period');
+ set('#sc-time','time');
+ set('#sc-zone','zone');
+ const nt=g('#sc-notify');if(nt)nt.onchange=()=>{SC.form.notify=nt.checked};
+}
+function scOpen(id){
+ const L=scItems();
+ const cur=id&&L.find(x=>x.id===id);
+ SC.form=cur?{id:cur.id,name:cur.name,content:cur.content,expert:MV_DIR[cur.id]||'protein',
+   tool:'',period:cur.period,time:cur.time,zone:cur.zone,notify:cur.notify!==false}:scBlank();
+ const d=document.createElement('dialog');
+ d.id='scdlg';d.className='dlg nb';
+ d.innerHTML='<div class="nb-w"><div class="nb-hd"><strong>'
+  +(cur?'编辑定时任务':'新建定时任务')+'</strong>'
+  +'<button class="nb-x" type="button" data-scclose aria-label="关闭">✕</button></div>'
+  +'<div class="nb-body"></div>'
+  +'<div class="nb-ft"><span class="grow"></span>'
+  +'<button class="lnk" type="button" data-scclose>取消</button>'
+  +'<button class="btn btn-pri" type="button" data-scsave>'+(cur?'保存':'创建')+'</button></div></div>';
+ document.body.appendChild(d);
+ d.querySelectorAll('[data-scclose]').forEach(b=>b.onclick=()=>{d.close();d.remove()});
+ d.querySelector('[data-scsave]').onclick=scSave;
+ d.addEventListener('close',()=>d.remove());
+ d.showModal();scFormRender();
+}
+function scSave(){
+ const f=SC.form, L=scItems();
+ const name=(f.name||'').trim()||(f.content||'').trim().slice(0,14);
+ const tool=f.tool?agentBy(f.tool):null;
+ const rec={
+  id:f.id||('sc'+Date.now()), name,
+  content:(f.content||'').trim()+(tool?'（@'+tool.n+'）':''),
+  pid:'', sources:'', period:f.period, time:f.time, zone:f.zone,
+  weekday:5, monthday:1, date:'', destination:'chat',
+  notify:!!f.notify, enabled:true
+ };
+ const i=L.findIndex(x=>x.id===rec.id);
+ if(i>=0)L[i]=Object.assign({},L[i],rec); else L.unshift(rec);
+ MV_DIR[rec.id]=f.expert;
+ if(typeof stPersist==='function')stPersist(L); else ST.items=L;
+ SC.pick=rec.id;
+ const d=document.getElementById('scdlg');if(d){d.close();d.remove()}
+ render();toast(i>=0?'已保存':'已创建，到点会自己跑');
+}
+function scBind(root){
+ if(!MVP)return;
+ const q=(s,f)=>root.querySelectorAll(s).forEach(f);
+ q('[data-scpick]',b=>b.onclick=()=>{SC.pick=b.dataset.scpick;render()});
+ q('[data-scnew]',b=>b.onclick=()=>scOpen(''));
+ q('[data-scedit]',b=>b.onclick=()=>scOpen(b.dataset.scedit));
+ q('[data-sctoggle]',b=>b.onclick=()=>{
+   const L=scItems(),t=L.find(x=>x.id===b.dataset.sctoggle);if(!t)return;
+   t.enabled=!t.enabled;
+   if(typeof stPersist==='function')stPersist(L);
+   render();toast(t.enabled?'已启用':'已暂停')});
+ q('[data-scdel]',b=>b.onclick=()=>{
+   const L=scItems(),t=L.find(x=>x.id===b.dataset.scdel);if(!t)return;
+   if(!confirm('删除「'+t.name+'」？它不会再自动跑了。'))return;
+   const left=L.filter(x=>x.id!==t.id);
+   if(typeof stPersist==='function')stPersist(left); else ST.items=left;
+   SC.pick='';render();toast('已删除')});
+ q('[data-scview]',b=>b.onclick=()=>toast('执行还没接进来，没有可看的记录。'));
+}
+
 /* 数据库 → CZ CELLxGENE Discover
 
    数据库那一页列的是「有哪些源」，所以 cellxgene 在那一页是一张卡；
@@ -30547,31 +30877,56 @@ function cxgCopy(id){
   else prompt('复制这个链接：',r.u);
 }
 
-/* 数据库那一页上，把这个源作为一张卡插进去 */
-function cxgSourceCard(){
-  const host=document.querySelector('.page .pg-hd');
-  if(!host||document.querySelector('.cxg-src'))return;
-  const d=document.createElement('section');
-  d.className='mv-sec cxg-src';
-  d.innerHTML='<h2 class="mv-wb-h">已接进来的公共数据源</h2>'
-   +'<article class="mv-bt" style="max-width:34rem">'
-   +'<div class="row" style="gap:var(--s2);align-items:center">'
-     +'<strong class="grow">CZ CELLxGENE Discover</strong>'
-     +'<span class="chip c-ok">已接入</span></div>'
-   +'<p class="mv-bt-n">单细胞图谱 · 虚拟细胞方向<br>'
-     +'<span class="num">'+cxgFmtN(CXG.total)+' 个数据集 · '+cxgFmtN(CXG.cells)+' 个细胞</span></p>'
-   +'<p class="mv-bt-n">带扰动标注的只有 '+CXG.perturb+' 个，做不了扰动预测。</p>'
-   +'<div class="row" style="gap:var(--s2);margin-top:auto">'
-     +'<span class="grow"></span>'
-     +'<button class="btn" type="button" data-cxgopen>打开</button></div>'
-   +'</article>';
-  host.parentNode.insertBefore(d,host.nextSibling);
-  d.querySelector('[data-cxgopen]').onclick=()=>go('cxg');
+/* 数据库这一页做成两个页签：公共数据源 / 我的数据集。
+   原先是我的源卡叠在完整版那张资源页上面，两层东西挤在一起，中间也没有分界。
+   现在公共源是这一页自己的内容，完整版那一页收进第二个页签。 */
+const DBT={tab:'pub'};
+function dbSrcCard(o){
+ return '<article class="mv-bt db-card">'
+  +'<div class="row" style="gap:var(--s2);align-items:center">'
+   +'<strong class="grow">'+esc(o.n)+'</strong>'
+   +'<span class="chip c-ok">已接入</span></div>'
+  +'<p class="mv-bt-n">'+esc(o.sub)+'</p>'
+  +'<div class="db-stats">'+o.stats.map(([k,v])=>
+    '<div class="db-st"><span class="db-st-k">'+esc(k)+'</span>'
+    +'<b class="db-st-v num">'+esc(v)+'</b></div>').join('')+'</div>'
+  +'<p class="mv-bt-n">'+o.note+'</p>'
+  +'<div class="row" style="gap:var(--s2);margin-top:auto">'
+   +'<span class="grow"></span>'
+   +'<button class="btn" type="button" data-dbopen="'+esc(o.go)+'">打开</button></div>'
+  +'</article>';
 }
+function dbFmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function dbPubPage(){
+ const a={n:'CZ CELLxGENE Discover',sub:'单细胞图谱',go:'cxg',
+  stats:[['数据集',dbFmt(CXG.total)],['细胞',(CXG.cells/1e8).toFixed(2)+' 亿'],
+         ['空间转录组',CXG.spatial]],
+  note:'带扰动标注的只有 <b class="num">'+CXG.perturb+'</b> 个，不足以支撑扰动预测'};
+ const b={n:'scPerturb',sub:'带扰动标注的单细胞数据',go:'scp',
+  stats:[['研究',SCP.studies],['文件',SCP.files],['体积',(SCP.bytes/1e9).toFixed(1)+' GB']],
+  note:SCP_BRANCH.map(([k,n])=>esc(n)+' <b class="num">'+scpCount(k)+'</b>').join(' · ')
+    +'，另有 <b class="num">'+SCP.comb+'</b> 个组合扰动'};
+ return '<div class="mv-srcs">'+dbSrcCard(a)+dbSrcCard(b)+'</div>'
+  +'<p class="t-sm db-foot">快照于 '+esc(CXG.at)+' · 两个源的接口都不发跨域头，页面内无法实时拉取</p>';
+}
+const dbOriginalData=V.data;
+V.data=()=>{
+ if(!MVP)return dbOriginalData();
+ const tabs=[['pub','公共数据源'],['mine','我的数据集']];
+ const head='<div class="pg-hd"><h1>数据库</h1></div>'
+  +'<div class="db-tabs" role="tablist">'+tabs.map(([k,n])=>
+    '<button type="button" class="db-tab'+(DBT.tab===k?' on':'')+'" data-dbtab="'+k+'"'
+    +' role="tab" aria-selected="'+(DBT.tab===k)+'">'+esc(n)+'</button>').join('')+'</div>';
+ if(DBT.tab==='pub')return '<div class="page">'+head+dbPubPage()+'</div>';
+ /* 「我的数据集」就是完整版那一页，原样搬进来，只是把它自己的页头去掉 */
+ const inner=dbOriginalData().replace(/^<div class="page[^"]*">/,'').replace(/<\/div>\s*$/,'');
+ return '<div class="page db-mine">'+head+inner+'</div>';
+};
 
 function cxgBind(root){
   const q=(s,f)=>root.querySelectorAll(s).forEach(f);
-  if(S.route==='data')cxgSourceCard();
+  q('[data-dbtab]',b=>b.onclick=()=>{DBT.tab=b.dataset.dbtab;render()});
+  q('[data-dbopen]',b=>b.onclick=()=>go(b.dataset.dbopen));
   q('[data-cxg]',el=>el.onchange=()=>{CXGS[el.dataset.cxg]=el.value;CXGS.page=1;render()});
   q('[data-cxgkind]',b=>b.onclick=()=>{CXGS.kind=b.dataset.cxgkind;CXGS.page=1;render()});
   q('[data-cxgpage]',b=>b.onclick=()=>{CXGS.page=Number(b.dataset.cxgpage)||1;render()});
@@ -30746,7 +31101,7 @@ function scpSourceCard(){
 
 function scpBind(root){
  const q=(s,f)=>root.querySelectorAll(s).forEach(f);
- if(S.route==='data')scpSourceCard();
+
  q('[data-scppt]',b=>b.onclick=()=>{SCPS.pt=b.dataset.scppt;SCPS.page=1;render()});
  q('[data-scpcomb]',b=>b.onclick=()=>{SCPS.comb=SCPS.comb==='y'?'all':'y';SCPS.page=1;render()});
  q('[data-scppage]',b=>b.onclick=()=>{SCPS.page=Number(b.dataset.scppage)||1;render()});
