@@ -21,7 +21,7 @@ function mvtGroups(){
  const g=EXPERTS.map(e=>({k:e.k,n:e.n,items:AGENTS.filter(a=>a.expert===e.k)}))
    .filter(x=>x.items.length);
  const any=AGENTS.filter(a=>a.expert==='*');
- if(any.length)g.push({k:'*',n:'哪个方向都能用',items:any});
+ if(any.length)g.push({k:'*',n:'通用工具',items:any});
  return g;
 }
 /* 这个工具能做的事。改造要填表，所以它有自己的入口；

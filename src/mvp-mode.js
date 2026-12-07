@@ -31,9 +31,10 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[pick('workbench'),pick('chat','新建对话'),
-    ['schedules','定时任务',MV_IC.sched,'按计划跑的任务'],
-    ['batchjobs','批量任务',MV_IC.batch,'一次跑一批']].filter(Boolean);
+  const A=[pick('chat','新建对话'),['tasklist','任务',MV_IC.batch,'任务']].filter(Boolean);
+  GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
+  Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
+  NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
   const C=[pick('data'),pick('shelf','工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
@@ -45,8 +46,8 @@ if(MVP){
   /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
      MVP 里它是独立入口，解掉这个父子关系。 */
   delete NAV_PARENT.schedules;delete NAV_PARENT.schedulenew;
-  NAV_PARENT.scheduledetail='schedules';
-  if(['projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
+  NAV_PARENT.scheduledetail='tasklist';NAV_PARENT.batchdetail='tasklist';
+  if(['workbench','projects','lab','labdet','labnew'].includes(S.route))S.route='chat';
 }
 
 /* ── 2 专家 ──────────────────────────────────────────────
@@ -149,7 +150,7 @@ function mvHistFilterUI(){
   head.appendChild(w);
   const sel=w.querySelector('select');
   sel.value=MV_FILT;
-  sel.onchange=()=>{MV_FILT=sel.value;mvHistApply()};
+  sel.onchange=()=>{MV_FILT=sel.value;researchHistoryList()};
 }
 function mvHistApply(){
   const host=document.querySelector('.history-list');if(!host)return;
@@ -157,9 +158,6 @@ function mvHistApply(){
     const b=it.querySelector('[data-history-open]');
     const x=b&&SESSIONS.find(s=>s.id===b.dataset.historyOpen);
     const k=mvSessMode(x);
-    /* 元信息里本来写课题名，MVP 没有课题，写方向 */
-    const nm=it.querySelector('.history-meta-name');
-    if(nm)nm.textContent=mvModeName(k);
     it.style.display=(MV_FILT==='all'||k===MV_FILT)?'':'none';
   });
   /* 整组都筛掉了就不留那个标题 */
@@ -174,6 +172,7 @@ researchHistoryList=function(){
   mvOriginalHist();
   if(!MVP)return;
   try{mvHistApply()}catch(e){}
+  paintChatGroups();
 };
 
 /* ── 绑定 ── */
@@ -183,38 +182,17 @@ wbBind=function(root){
   if(!MVP)return;
   try{mvBind(root)}catch(e){}
 };
-/* API Key 挂在侧栏底部，账户上面一行 */
-function mvApiNav(){
-  const foot=document.getElementById('navAcct');
-  if(!foot||foot.querySelector('[data-mvapi]'))return;
-  const w=document.createElement('div');
-  w.className='nav-group mv-apinav';
-  w.innerHTML='<button class="nav" type="button" data-mvapi data-navid="apikey"'
-   +(S.route==='apikey'?' aria-current="page"':'')+'>'
-   +'<svg width="16" height="16" style="width:1.0625rem;height:1.0625rem" viewBox="0 0 24 24"'
-   +' fill="none" aria-hidden="true"><path d="'+MV_IC.key+'" stroke="currentColor"'
-   +' stroke-width="1.6" stroke-linecap="round"/></svg>'
-   +'<span class="nav-tx">API Key</span></button>';
-  foot.insertBefore(w,foot.firstChild);
-  /* 这颗按钮在侧栏底部，不在主视图里，而 mvBind 只扫主视图——
-     所以 handler 必须在这里挂，不能交给 mvBind。 */
-  w.querySelector('[data-mvapi]').onclick=()=>go('apikey');
-}
-
 function mvBind(root){
   const q=(s,f)=>root.querySelectorAll(s).forEach(f);
   mvSeedDemo();
-  mvApiNav();
+  bindTaskList(root);
+  q('[data-schedule-detail]',b=>b.onclick=()=>{SC.pick=b.dataset.scheduleDetail;go('scheduledetail')});
   mvHintLine();
-  try{mvPaintPills()}catch(e){}
   try{mvPaintCalls()}catch(e){}
   try{cxgBind(root)}catch(e){}
   try{scpBind(root)}catch(e){}
   try{mvtBind(root)}catch(e){}
   try{scBind(root)}catch(e){}
-  /* 侧栏那颗 API Key 的 handler 在 mvApiNav 里挂，这里只更新选中态 */
-  document.querySelectorAll('[data-mvapi]').forEach(b=>
-    b.setAttribute('aria-current',S.route==='apikey'?'page':'false'));
   q('[data-mvgo]',b=>b.onclick=()=>go(b.dataset.mvgo));
   q('[data-mvbatch]',b=>b.onclick=()=>{MV_PICK=b.dataset.mvbatch;MV_RFILT='all';go('batchdetail')});
   q('[data-mvopen]',b=>b.onclick=()=>{const [k,v]=b.dataset.mvopen.split(':');
@@ -244,8 +222,6 @@ function mvBind(root){
   q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
   q('[data-mvktoggle]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvktoggle,'toggle'));
   q('[data-mvkdel]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkdel,'del'));
-  q('[data-mvpill]',b=>b.onclick=()=>{
-    MV_LFILT[b.dataset.mvroute]=b.dataset.mvpill;render()});
   q('[data-mvdel]',b=>b.onclick=()=>{
     if(typeof ST==='undefined'||!ST.items)return;
     const left=ST.items.filter(t=>t.id!==b.dataset.mvdel);
@@ -405,73 +381,6 @@ researchPromptButtons=function(){
    +grp('看这批数据',see)+grp('挑下一批',pick)+credit;
 };
 
-/* ── 按方向筛：全部对话、定时任务、批量任务用同一条 ──────────
-   用完整版工具页那条 .pill 筛选栏的写法，不另造一个控件。 */
-const MV_LFILT={chats:'all',schedules:'all',batchjobs:'all'};
-function mvPillBar(route){
-  const cur=MV_LFILT[route]||'all';
-  return '<div class="mv-pills" role="group" aria-label="按方向筛选">'
-   +[['all','全部']].concat(MODES.map(m=>[m.k,m.n])).map(([k,n])=>
-     '<button type="button" class="pill'+(cur===k?' on':'')+'" data-mvpill="'+esc(k)+'"'
-     +' data-mvroute="'+esc(route)+'" aria-pressed="'+(cur===k)+'">'+esc(n)+'</button>').join('')
-   +'</div>';
-}
-/* 把筛选栏挂上去，并按方向收起不匹配的行。
-   行本身是完整版画的，这里只加一条栏、只改 display。 */
-function mvPaintPills(){
-  const r=S.route;
-  if(r==='chats')mvPills('chats','.chcard','[data-sopen]',
-    el=>mvSessMode(SESSIONS.find(x=>x.id===el.getAttribute('data-sopen'))));
-  /* 方向只在对话里成立，所以定时任务和批量任务这两页不再按方向筛。
-     留下的是全部对话和侧栏历史——对话本来就属于某个方向。 */
-  if(false)mvPills('schedules','.st-row','[data-st-pick]',
-    el=>{const id=el.getAttribute('data-st-pick');
-      if(MV_DIR[id])return MV_DIR[id];
-      const t=(ST.items||[]).find(x=>x.id===id);
-      if(!t)return null;const pr=DB.projects.find(p=>p.id===t.pid);
-      const m=pr&&modeOf(pr);return m?m.k:null});
-
-  if(r==='chats')mvChatsTidy();
-}
-/* 全部对话这一页是完整版的，MVP 没有课题：
-   那个「全部课题」下拉去掉，条数跟着筛选走，否则上面写 14 下面只有 2 条。 */
-function mvChatsTidy(){
-  const sel=document.getElementById('cproj');
-  if(sel){const w=sel.closest('label,.ctl,.ctl-sel');(w||sel).style.display='none'}
-  const n=[...document.querySelectorAll('.chcard')].filter(e=>e.style.display!=='none').length;
-  const lbl=[...document.querySelectorAll('.lbl')].find(e=>/^最近\s/.test(e.textContent||''));
-  if(lbl)lbl.textContent='最近 '+n;
-  document.querySelectorAll('.chcard .chip.c-mut').forEach(c=>{c.style.display='none'});
-}
-function mvPills(route,rowSel,idSel,keyOf){
-  const rows=[...document.querySelectorAll(rowSel)];
-  const host=rows.length?rows[0].parentNode
-    :(document.querySelector('.st-list')||document.querySelector('.page'));
-  if(!host)return;
-  const anchor=route==='schedules'?document.querySelector('.st-list-head'):null;
-  if(!host.querySelector('.mv-pills')&&!(anchor&&anchor.parentNode.querySelector('.mv-pills'))){
-    const w=document.createElement('div');w.innerHTML=mvPillBar(route);
-    const bar=w.firstChild;
-    if(anchor)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
-    else host.parentNode.insertBefore(bar,host);
-  }
-  const cur=MV_LFILT[route]||'all';
-  rows.forEach(el=>{
-    const t=el.matches(idSel)?el:el.querySelector(idSel);
-    const k=t?keyOf(t):null;
-    el.style.display=(cur==='all'||k===cur)?'':'none';
-  });
-  /* 整组都收起来了就不留那个小标题（定时任务的「已开启／已暂停」） */
-  if(route==='schedules'){
-    const list=document.querySelector('.st-list');if(!list)return;
-    let any=false;
-    [...list.children].reverse().forEach(el=>{
-      if(el.tagName==='H2'){el.style.display=any?'':'none';any=false}
-      else if(el.classList.contains('st-row')&&el.style.display!=='none')any=true;
-    });
-  }
-}
-
 /* 示例数据里的对话和定时任务原本都挂在蛋白质那一个课题下，
    五个方向的筛选就看不出效果。这里给另外四个方向各补几条示例——
    和完整版里那些一样是示例，界面上都带「示例」标。 */
@@ -588,6 +497,82 @@ function mvBatchCard(b){
   +'</article>';
 }
 
+let mvTaskType='定时任务';
+let mvTaskStatus='全部';
+let mvTaskQuery='';
+let mvManaging=false;
+function selectTaskTab(tab){
+  mvTaskType=tab;mvTaskStatus='全部';mvTaskQuery='';mvManaging=false;
+}
+function taskCardsData(){
+  if(mvTaskType==='批量任务')return MV_BATCH.map(b=>({
+    id:b.id,name:b.n,description:b.note||b.tool,status:MV_BST[b.st]?.n||b.st,
+    left:b.tool,right:'已完成 '+b.done+' / '+b.all,attr:'data-mvbatch'
+  }));
+  return scItems().map(t=>({
+    id:t.id,name:t.name,description:t.content,status:t.enabled?'进行中':'已暂停',
+    left:scCadence(t),right:t.enabled?'下次 '+(scWhen(t)||'待定'):'已暂停',
+    attr:'data-schedule-detail',enabled:t.enabled
+  }));
+}
+function taskCard(t){
+  const id=esc(t.id);
+  const control=mvTaskType==='定时任务'
+    ? '<button type="button" class="task-switch" data-sctoggle="'+id+'" role="switch" aria-checked="'+!!t.enabled+'" aria-label="'+esc(t.name)+'开关"></button>'
+    : '<span class="task-status">'+esc(t.status)+'</span>';
+  return '<article class="task-card" data-task-text="'+esc(t.name+' '+t.description)+'">'+
+    '<div class="task-card-head">'+(mvManaging?'<input type="checkbox" aria-label="选择 '+esc(t.name)+'" data-task-select="'+id+'">':'')+
+    '<button type="button" class="task-title" '+t.attr+'="'+id+'" title="'+esc(t.name)+'">'+esc(t.name)+'</button>'+control+'</div>'+
+    '<p>'+esc(t.description)+'</p><footer><span>'+esc(t.left)+'</span><span>'+esc(t.right)+'</span></footer></article>';
+}
+V.tasklist=()=>{
+  mvSeedDemo();
+  const tabs=['定时任务','批量任务','运行记录'];
+  const toolbar='<header class="task-toolbar"><div class="task-tabs">'+tabs.map(tab=>'<button aria-pressed="'+(tab===mvTaskType)+'" data-task-tab="'+tab+'">'+tab+'</button>').join('')+'</div>'+
+    '<div class="task-actions"><input class="input" type="search" placeholder="搜索任务" aria-label="搜索任务" data-task-search value="'+esc(mvTaskQuery)+'">'+
+    (mvTaskType==='定时任务'?'<button class="btn" data-task-manage>'+(mvManaging?'退出管理':'批量管理')+'</button>':'')+
+    '<button class="btn btn-pri" data-task-new>新建 ▾</button></div></header>';
+  let body;
+  if(mvTaskType==='运行记录'){
+    const records=scItems().flatMap(t=>scRuns(t).map(r=>({t,r}))).sort((a,b)=>b.r.at.localeCompare(a.r.at,undefined,{numeric:true}));
+    body='<h2 class="task-record-label">定时任务运行记录 · 示例</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
+  }else{
+    const items=taskCardsData();
+    const statuses=mvTaskType==='定时任务'?['进行中','已暂停']:[...new Set(items.map(t=>t.status))];
+    const visible=items.filter(t=>mvTaskStatus==='全部'||t.status===mvTaskStatus);
+    body='<div class="task-status-tabs">'+['全部',...statuses].map(s=>'<button aria-pressed="'+(mvTaskStatus===s)+'" data-task-status="'+s+'">'+s+' ('+(s==='全部'?items.length:items.filter(t=>t.status===s).length)+')</button>').join('')+'</div>'+
+      (mvManaging?'<div class="task-actions task-bulk"><button class="btn" data-task-enable="1">启用所选</button><button class="btn" data-task-enable="0">暂停所选</button></div>':'')+
+      '<div class="task-grid">'+visible.map(taskCard).join('')+'</div>';
+  }
+  return '<div class="page task-page">'+toolbar+body+'<p class="mut" data-task-empty hidden>没有匹配的任务</p></div>';
+};
+function bindTaskList(root){
+  const page=root.querySelector('.task-page');if(!page)return;
+  const search=page.querySelector('[data-task-search]');
+  function filter(){
+    mvTaskQuery=search.value;
+    let count=0;
+    for(const row of page.querySelectorAll('[data-task-text]')){
+      row.hidden=!row.dataset.taskText.toLowerCase().includes(mvTaskQuery.trim().toLowerCase());
+      if(!row.hidden)count++;
+      else{const check=row.querySelector('[data-task-select]');if(check)check.checked=false}
+    }
+    page.querySelector('[data-task-empty]').hidden=!!count;
+  }
+  search.oninput=filter;filter();
+  page.querySelectorAll('[data-task-tab]').forEach(b=>b.onclick=()=>{selectTaskTab(b.dataset.taskTab);render()});
+  page.querySelectorAll('[data-task-status]').forEach(b=>b.onclick=()=>{mvTaskStatus=b.dataset.taskStatus;render()});
+  const add=page.querySelector('[data-task-new]');
+  add.onclick=()=>menu(add,'<button class="menu-i" data-pick="schedule">新建定时任务</button><button class="menu-i" data-pick="batch">新建批量任务</button>',k=>k==='schedule'?scOpen(''):nbOpen());
+  const manage=page.querySelector('[data-task-manage]');
+  if(manage)manage.onclick=()=>{mvManaging=!mvManaging;render()};
+  page.querySelectorAll('[data-task-enable]').forEach(b=>b.onclick=()=>{
+    const ids=new Set([...page.querySelectorAll('[data-task-select]:checked')].map(c=>c.dataset.taskSelect));
+    if(!ids.size){toast('请先选择任务');return}
+    const items=scItems().map(t=>ids.has(t.id)?{...t,enabled:b.dataset.taskEnable==='1'}:t);
+    if(stPersist(items)){mvManaging=false;render()}
+  });
+}
 function mvBatchRow(b){
  const a=MV_BACT[b.st]||MV_BACT.queued;
  const left=Math.max(0,b.all-b.done-b.fail);
@@ -657,7 +642,7 @@ let MV_PICK=null, MV_RFILT='all';
 V.batchdetail=()=>{
  const b=mvBatchBy(MV_PICK);
  if(!b)return `<div class="page"><div class="pg-hd">
-   <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 批量任务</button>
+   <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 任务</button>
    <h1>批量任务</h1></div>
    <div class="mv-empty"><h2>这个任务不在了</h2><p>可能已经删掉。</p></div></div>`;
  const a=MV_BACT[b.st]||MV_BACT.queued;
@@ -668,7 +653,7 @@ V.batchdetail=()=>{
    .filter(([k,,n])=>k==='all'||n>0);
  return `<div class="page">
   <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 批量任务</button>
+    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 任务</button>
     <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:6px;min-width:0">
         <div class="row" style="gap:var(--s2);align-items:center">
@@ -857,17 +842,6 @@ V.workbench=()=>{
        <button class="lnk" type="button" data-mvgo="schedules">全部</button></div>
      ${mvSchedRows()}</section>
   </div></div>`;
-};
-
-/* 科研对话右上角：全部对话。完整版那颗「历史对话」在这个布局里被收起来了
-   （.research-top 在历史面板展开时高度压成 0），所以另给一颗，位置在页面右上。 */
-const mvOriginalChatHome=researchChatHome;
-researchChatHome=function(){
-  const h=mvOriginalChatHome();
-  if(!MVP)return h;
-  return h.replace('<div class="land">',
-    '<button class="btn mv-allchats" type="button" data-go="chats">全部对话</button>'
-    +'<div class="land">');
 };
 
 /* ── 这一句叫起了谁 ─────────────────────────────────────

@@ -288,7 +288,7 @@ function pjConvTab(p){
   +'<span class="col grow" style="gap:1px;min-width:0">'
   +'<span class="pjx-f-n">'+esc(s.title)+'</span>'
   +'<span class="t-xs mut2">'+esc(s.at)+'</span></span></button>').join('')
-  +'<button class="stp-all" type="button" data-go="chats">全部对话</button></div>';
+  +(window.DY_MVP?'':'<button class="stp-all" type="button" data-go="chats">全部对话</button>')+'</div>';
 }
 document.addEventListener('click',function(e){
  const el=e.target.closest&&e.target.closest('[data-pjconv-new],[data-pjconv-pick]');

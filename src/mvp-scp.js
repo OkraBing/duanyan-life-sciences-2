@@ -95,7 +95,7 @@ V.scp=()=>{
       <td class="num">${esc(r.np)}</td>
       <td class="num">${(r.sz/1e9>=1?(r.sz/1e9).toFixed(1)+' GB':Math.round(r.sz/1e6)+' MB')}</td>
       <td class="cxg-a">
-        <button class="lnk" type="button" data-scpask="${esc(r.f)}">带进对话</button>
+        <button class="lnk" type="button" data-scpask="${esc(r.f)}">引用到当前对话</button>
         <button class="lnk" type="button" data-scpcopy="${esc(r.f)}">复制链接</button>
         ${r.doi?'<a class="lnk" href="'+esc(r.doi)+'" target="_blank" rel="noopener">原文</a>':''}
       </td></tr>`).join('')}</tbody></table></div>
@@ -136,14 +136,14 @@ function scpSourceCard(){
  a.className='mv-bt scp-card';
  a.style.maxWidth='34rem';
  a.innerHTML='<div class="row" style="gap:var(--s2);align-items:center">'
-  +'<strong class="grow">scPerturb</strong><span class="chip c-ok">已接入</span></div>'
+  +'<strong class="grow">scPerturb</strong><span class="chip c-ok">目录快照 · 可引用链接</span></div>'
   +'<p class="mv-bt-n">带扰动标注的单细胞数据 · 虚拟细胞方向<br>'
    +'<span class="num">'+SCP.studies+' 个研究 · '+SCP.files+' 个 h5ad · '
    +(SCP.bytes/1e9).toFixed(1)+' GB</span></p>'
   +'<p class="mv-bt-n">'+SCP_BRANCH.map(([k,n])=>esc(n)+' '+scpCount(k)+' 个').join('、')+'</p>'
   +'<div class="row" style="gap:var(--s2);margin-top:auto">'
    +'<span class="grow"></span>'
-   +'<button class="btn" type="button" data-scpopen>打开</button></div>';
+   +'<button class="btn" type="button" data-scpopen>浏览数据集</button></div>';
  /* 和 cellxgene 那张并排 */
  const wrap=sec.querySelector('.mv-srcs')||(()=>{
    const w=document.createElement('div');w.className='mv-srcs';

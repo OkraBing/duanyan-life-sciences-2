@@ -69,7 +69,7 @@ V.cxg=()=>{
         要做扰动预测得另找数据源。</p>
      <p class="t-sm">${esc(CXG.at)} 的快照，共收了 ${CXG.rows.length} 条：
         全部 ${CXG.perturb} 个带扰动的，加上细胞数最多的 ${CXG.rows.length-CXG.perturb} 个。
-        它的接口不发跨域头，页面里拉不到，所以这里是快照不是实时。</p>
+        可引用目录中的数据链接，分析前需准备对应的文件。</p>
    </div>
 
    <div class="row wrap" style="gap:var(--s3);align-items:flex-end">
@@ -104,7 +104,7 @@ V.cxg=()=>{
        <td class="num">${cxgFmtN(r.n)}</td>
        <td class="num">${cxgSize(r.sz)}</td>
        <td class="cxg-a">
-         <button class="lnk" type="button" data-cxgask="${esc(r.id)}">带进对话</button>
+         <button class="lnk" type="button" data-cxgask="${esc(r.id)}">引用到当前对话</button>
          <button class="lnk" type="button" data-cxgcopy="${esc(r.id)}">复制链接</button>
          ${r.ex?'<a class="lnk" href="'+esc(r.ex)+'" target="_blank" rel="noopener">查看</a>':''}
        </td></tr>`).join('')}</tbody></table></div>
@@ -148,7 +148,7 @@ function dbSrcCard(o){
  return '<article class="mv-bt db-card">'
   +'<div class="row" style="gap:var(--s2);align-items:center">'
    +'<strong class="grow">'+esc(o.n)+'</strong>'
-   +'<span class="chip c-ok">已接入</span></div>'
+   +'<span class="chip c-ok">目录快照 · 可引用链接</span></div>'
   +'<p class="mv-bt-n">'+esc(o.sub)+'</p>'
   +'<div class="db-stats">'+o.stats.map(([k,v])=>
     '<div class="db-st"><span class="db-st-k">'+esc(k)+'</span>'
@@ -156,7 +156,7 @@ function dbSrcCard(o){
   +'<p class="mv-bt-n">'+o.note+'</p>'
   +'<div class="row" style="gap:var(--s2);margin-top:auto">'
    +'<span class="grow"></span>'
-   +'<button class="btn" type="button" data-dbopen="'+esc(o.go)+'">打开</button></div>'
+   +'<button class="btn" type="button" data-dbopen="'+esc(o.go)+'">浏览数据集</button></div>'
   +'</article>';
 }
 function dbFmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
@@ -170,7 +170,7 @@ function dbPubPage(){
   note:SCP_BRANCH.map(([k,n])=>esc(n)+' <b class="num">'+scpCount(k)+'</b>').join(' · ')
     +'，另有 <b class="num">'+SCP.comb+'</b> 个组合扰动'};
  return '<div class="mv-srcs">'+dbSrcCard(a)+dbSrcCard(b)+'</div>'
-  +'<p class="t-sm db-foot">快照于 '+esc(CXG.at)+' · 两个源的接口都不发跨域头，页面内无法实时拉取</p>';
+  +'<p class="t-sm db-foot">快照于 '+esc(CXG.at)+' · 目录可浏览、链接可引用。计算需要已就绪的输入文件。</p>';
 }
 const dbOriginalData=V.data;
 V.data=()=>{

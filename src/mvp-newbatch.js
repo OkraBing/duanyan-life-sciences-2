@@ -173,6 +173,7 @@ function nbSubmit(){
   at:'刚刚', from:NB.from||'新建批量任务',
   note:'工具未接入，该批次将一直排队'
  });
+ selectTaskTab('批量任务');
  nbClose();go('batchjobs');
  toast('已提交：'+n+' 条，排队中');
 }

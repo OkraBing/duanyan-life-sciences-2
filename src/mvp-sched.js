@@ -106,7 +106,9 @@ V.schedules=()=>{
   <main class="sc-main">${scDetail(scCur())}</main>
  </div>`;
 };
-V.scheduledetail=()=>V.schedules();
+V.scheduledetail=()=>MVP
+ ? '<div class="page"><button type="button" class="lnk pg-back" data-mvgo="tasklist">← 任务</button>'+scDetail(scCur())+'</div>'
+ : V.schedules();
 
 /* ── 新建 / 编辑：一个输入框加时间 ──────────────────────────
    刻意和对话的输入长得一样——定时任务就是到点发这一句话。 */
@@ -218,6 +220,7 @@ function scSave(){
  MV_DIR[rec.id]=f.expert;
  if(typeof stPersist==='function')stPersist(L); else ST.items=L;
  SC.pick=rec.id;
+ if(i<0)selectTaskTab('定时任务');
  const d=document.getElementById('scdlg');if(d){d.close();d.remove()}
  render();toast(i>=0?'已保存':'已创建，到点会自己跑');
 }

@@ -199,3 +199,5 @@
 .project-update.is-mini .project-update-action:hover{border-color:var(--ink)!important}
 @media(max-width:600px){.projects-page .project-update.is-mini{margin:0 14px 14px}}
 .projects-page .project-card-wrap{display:flex;flex-direction:column}.projects-page .project-card-wrap>.pcard{flex:1 1 auto}.projects-page .project-card-wrap>.project-update,.projects-page .project-card-wrap>.project-start{flex:none}
+
+@media(max-width:860px){#side #navAcct.side-foot{display:block}}

@@ -5,6 +5,7 @@
    - 功能按名字和别称匹配；别称写在功能旁边，加功能时一起加。
    - 功能排在最前；其余按类型分组，每组最多 5 条。 */
 const GS_FEATURES=[
+ {id:'apikey',grp:'资源',name:'平台访问密钥',where:'系统设置',alias:['API Key','apikey','密钥'],go:()=>go('apikey')},
  {id:'workbench',grp:'研究',name:'工作台',where:'研究',alias:['首页','待处理','研究动态','主页'],go:()=>go('workbench')},
  {id:'chat',grp:'研究',name:'科研对话',where:'研究',alias:['对话','提问','助手','新对话','聊天'],go:()=>go('chat')},
  {id:'projects',grp:'研究',name:'课题项目',where:'研究',alias:['课题','项目','我的课题'],go:()=>go('projects')},
@@ -18,7 +19,7 @@ const GS_FEATURES=[
  {id:'dsets',grp:'资源',name:'数据集',where:'模型制备 · 数据集页签',alias:['训练数据','训练集','数据集列表'],go:()=>go('dsets')},
  {id:'tools',grp:'资源',name:'我的工具',where:'科研工具 · 我的',alias:['自建工具','接入工具','管理工具'],go:()=>go('tools')},
  {id:'mydata',grp:'资源',name:'我的数据库',where:'数据库 · 我的',alias:['自建数据库','接入数据库'],go:()=>{RS.marketTab='mine';go('data')}},
- {id:'set',grp:'资源',name:'模型接入',where:'模型制备右上 · 账户设置',alias:['密钥','API Key','apikey','key','模型配置','接入模型','大模型','凭证'],go:()=>go('set')},
+ {id:'set',grp:'资源',name:'模型服务接入',where:'系统设置',alias:['模型接入','模型服务商密钥','模型配置','接入模型','大模型','凭证'],go:()=>go('set')},
  {id:'settings',grp:'账户',name:'设置',where:'账户',alias:['偏好','系统设置'],go:()=>go('settings')},
  {id:'me',grp:'账户',name:'个人中心',where:'账户',alias:['账户','账号','我的信息'],go:()=>go('me')},
  {id:'shared',grp:'研究',name:'共享课题',where:'课题详情 · 资料空间「与你共享」',alias:['共享','协作','申请','审批','共享给我'],go:()=>go('shared')},
@@ -81,7 +82,7 @@ function gsIndex(){
  try{workbenchData().tasks.forEach(t=>add(t.kind==='experiment'?'实验':'模型任务','t:'+t.key,t.name,[t.projectName,t.statusText].filter(Boolean).join(' · '),()=>workbenchOpenTask(t.key)));}catch(e){}
  try{(typeof ALL_DSETS==='function'?ALL_DSETS():[]).forEach(d=>add('数据集','d:'+d.id,d.n||d.name||d.id,d.id,()=>{S.dsPick=d.id;go('dsets')}));}catch(e){}
  try{if(typeof stLoad==='function')stLoad();(ST.items||[]).forEach(t=>{const p=DB.projects.find(p=>p.id===t.pid);
-  add('定时任务','st:'+t.id,t.name,[p?.name||'课题已删除',typeof stPlan==='function'?stPlan(t):'',typeof stState==='function'?stState(t).label:(t.enabled?'已开启':'已暂停')].filter(Boolean).join(' · '),()=>{ST.pick=t.id;LS.set('scheduled_pick',t.id);go('scheduledetail')},[t.content||'']);});}catch(e){}
+  add('定时任务','st:'+t.id,t.name,[p?.name||'课题已删除',typeof stPlan==='function'?stPlan(t):'',typeof stState==='function'?stState(t).label:(t.enabled?'已开启':'已暂停')].filter(Boolean).join(' · '),()=>{ST.pick=t.id;if(window.DY_MVP)SC.pick=t.id;LS.set('scheduled_pick',t.id);go('scheduledetail')},[t.content||'']);});}catch(e){}
  try{if(typeof materialsRows==='function')materialsRows().forEach(x=>{const p=DB.projects.find(p=>p.id===x.pid);
   add('资料','m:'+x.id,x.name,p?.name||'公共资料',()=>{Object.assign(MATERIALS,{tab:'all',space:'',type:'all',query:x.name});go('materials',{keepTab:1})});});}catch(e){}
  return out;
@@ -162,7 +163,7 @@ function gsOpen(){
  let d=document.getElementById('gs-dlg');
  if(!d){
   d=document.createElement('dialog');d.id='gs-dlg';d.className='gs-dlg';d.setAttribute('aria-label','搜索');
-  d.innerHTML='<div class="gs-box"><div class="gs-bar">'+gsIcon('搜索')+'<input class="gs-input" type="text" role="combobox" aria-expanded="true" aria-controls="gs-list" aria-autocomplete="list" placeholder="搜索功能、课题、对话、任务、资料…" autocomplete="off" spellcheck="false"><button type="button" class="gs-close" data-gs-close aria-label="关闭搜索" title="关闭（esc）">esc</button></div><div class="gs-list" id="gs-list" role="listbox" aria-label="搜索结果"></div><div class="gs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span></div></div>';
+  d.innerHTML='<div class="gs-box"><div class="gs-bar">'+gsIcon('搜索')+'<input class="gs-input" type="text" role="combobox" aria-expanded="true" aria-controls="gs-list" aria-autocomplete="list" placeholder="'+(window.DY_MVP?'搜索入口、对话、任务和数据…':'搜索功能、课题、对话、任务、资料…')+'" autocomplete="off" spellcheck="false"><button type="button" class="gs-close" data-gs-close aria-label="关闭搜索" title="关闭（esc）">esc</button></div><div class="gs-list" id="gs-list" role="listbox" aria-label="搜索结果"></div><div class="gs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span></div></div>';
   document.body.appendChild(d);
   const input=d.querySelector('.gs-input');
   input.addEventListener('input',()=>{GS.q=input.value;GS.i=0;gsPaint()});

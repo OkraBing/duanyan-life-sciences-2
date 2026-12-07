@@ -125,7 +125,7 @@ function navigationProjectsPage(mode){
 };
 
 function settingsLayout(current,content){
- const items=[['settings','常规设置'],['set','模型接入']];
+ const items=[['settings','常规设置'],['set','模型服务接入'],...(MVP?[['apikey','平台访问密钥']]:[])];
  return `<div class="settings-layout">
   <nav class="settings-menu" aria-label="设置分类">
    ${items.map(([route,name])=>`<a href="#${route}" data-go="${route}"${route===current?' aria-current="page"':''}>${name}</a>`).join('')}
@@ -147,15 +147,15 @@ V.set=()=>settingsLayout('set',navigationModelSettings());
 const navigationTip=document.createElement('div');navigationTip.id='navigation-tooltip';navigationTip.className='navigation-tooltip';navigationTip.setAttribute('role','tooltip');navigationTip.hidden=true;document.body.appendChild(navigationTip);
 function navigationHideTip(){navigationTip.hidden=true;document.querySelectorAll('[aria-describedby="navigation-tooltip"]').forEach(b=>b.removeAttribute('aria-describedby'));}
 function navigationShowTip(button){
- navigationHideTip();if(!S.collapsed||matchMedia('(max-width:860px)').matches)return;
+ navigationHideTip();if(!button.matches('.acct-b')&&(!S.collapsed||matchMedia('(max-width:860px)').matches))return;
  const rect=button.getBoundingClientRect();navigationTip.textContent=button.getAttribute('aria-label')||button.textContent.trim();
  navigationTip.hidden=false;navigationTip.style.left=(rect.right+12)+'px';navigationTip.style.top=Math.max(8,Math.min(innerHeight-navigationTip.offsetHeight-8,rect.top+(rect.height-navigationTip.offsetHeight)/2))+'px';button.setAttribute('aria-describedby','navigation-tooltip');
 }
 const navigationOriginalPaint=paintNav;
 paintNav=function(force){
  navigationHideTip();navigationOriginalPaint(force);
- document.querySelectorAll('#side .nav[data-navid]').forEach(b=>{
-  const label=b.querySelector('.nav-tx')?.textContent||b.textContent.trim();b.setAttribute('aria-label',label);b.removeAttribute('title');/* 展开时标签可见，原生 title 会盖在字上；收起时由自定义 tip 负责 */
+ document.querySelectorAll('#side .nav[data-navid], #side .acct-b').forEach(b=>{
+  const label=b.getAttribute('aria-label')||b.querySelector('.nav-tx')?.textContent||b.textContent.trim();b.setAttribute('aria-label',label);b.removeAttribute('title');/* 展开时标签可见，原生 title 会盖在字上；收起时由自定义 tip 负责 */
   if(b.dataset.navigationBound)return;b.dataset.navigationBound='1';
   b.addEventListener('mouseenter',()=>navigationShowTip(b));b.addEventListener('mouseleave',navigationHideTip);
   b.addEventListener('focus',()=>navigationShowTip(b));b.addEventListener('blur',navigationHideTip);b.addEventListener('click',navigationHideTip);
