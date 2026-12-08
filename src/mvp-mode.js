@@ -373,12 +373,12 @@ researchPromptButtons=function(){
     ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
       +'<div class="mv-ccs">'+list.map(card).join('')+'</div></div>'
     : '';
-  const credit=mvPhoto(MV_EXPERT,0)
-   ? '<p class="mv-credit">卡片配图为示例，说明这个方向在研究什么，不是分析产出。'
-     +'图片来自 Wikimedia Commons，署名与许可见 assets/cases/CREDITS.md。</p>'
-   : '';
+  /* 2026-12-08 用户要求去掉卡片下面那行署名与免责。
+     CC BY 的署名义务没有消失，只是不再写在界面上——
+     assets/cases/CREDITS.md 逐张记着作者和许可，并且随站一起发布，
+     所以这个文件不能删，也不能从 docs/ 里漏掉。 */
   return '<div class="mv-acts">'+acts+'</div>'
-   +grp('看这批数据',see)+grp('挑下一批',pick)+credit;
+   +grp('看这批数据',see)+grp('挑下一批',pick);
 };
 
 /* 示例数据里的对话和定时任务原本都挂在蛋白质那一个课题下，
