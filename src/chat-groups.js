@@ -2,15 +2,15 @@
 const chatGroups=LS.get('chat_groups',[]);
 
 function seedSidebarGroups(){
-  if(LS.get('chat_groups_seeded_v1',false))return;
+  if(LS.get('chat_groups_seeded_v2',false))return;
   const byTopic={
-    '蛋白质':['S-09','S-08','S-07','S-06','S-04','S-01'],
-    '基因序列分析':['S-05','S-02'],
+    '蛋白质设计':['S-09','S-08','S-07','S-06','S-04','S-01'],
+    '抗病基因簇':['S-05','S-02'],
     '虚拟细胞':['S-03'],
-    '脑机理':[],
-    '病毒暗物质':[]
+    '睡眠状态':[],
+    '暗病毒':[]
   };
-  const topics={darkvirome:'病毒暗物质',vcell:'虚拟细胞',resist:'基因序列分析',sleep:'脑机理'};
+  const topics={protein:'蛋白质设计',darkvirome:'暗病毒',vcell:'虚拟细胞',resist:'抗病基因簇',sleep:'睡眠状态'};
   MV_DEMO_CHATS.forEach(([mode],i)=>byTopic[topics[mode]]?.push('mvdemo-'+i));
   const assigned=new Set(chatGroups.flatMap(g=>g.members));
   for(const [name,ids] of Object.entries(byTopic)){
@@ -21,7 +21,7 @@ function seedSidebarGroups(){
     else chatGroups.push({id:crypto.randomUUID(),name,members,folded:true,pinned:false});
   }
   LS.set('chat_groups',chatGroups);
-  LS.set('chat_groups_seeded_v1',true);
+  LS.set('chat_groups_seeded_v2',true);
 }
 
 function saveChatGroups(){

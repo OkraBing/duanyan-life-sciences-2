@@ -6332,6 +6332,245 @@ html[data-mvp-skin] .chat-flow .turn-ai .turn-p{text-align:justify;white-space:p
 .reply-feedback [role=status]:empty{display:none}
 .reply-feedback footer{justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--rw-line)}
 
+/* ── v5 视觉层 ─────────────────────────────────────────────
+   2026-12-08 用户看了 v4 的发丝线稿：「好丑好old school」。
+   老派的根源不是配色，是形式语言——描边表格、12px 灰字、小圆角，
+   那是 2012 年的后台。这一层换三件事：
+
+     1 去描边。容器改成软填充 + 大圆角，侧栏和主区靠色调分界。
+     2 字号抬上去。正文 14→15px，标题 28→30px，行高放宽。
+     3 表格改成列表。行与行之间不画线，靠行高和悬停底色分开。
+
+   整层都挂在 [data-mvp-skin="graphite"] 下，完整版一个像素不受影响。
+   logo 不在这一层里，它的 .brand / .brand-mark 规则一条都没碰——
+   用户说过三次要保留原 logo。 */
+
+:root[data-mvp-skin="graphite"]:not([data-theme="dark"]){
+  /* 软填充面，不再是「白底 + 线」 */
+  --fill:#F6F7F9;--fill-2:#EDEEF1;--rail:#F7F8FA;
+  /* 圆角整体放大一档 */
+  --r1:.5rem;--r2:.75rem;--r3:.875rem;--r4:.875rem;
+  --line:#ECEEF1;--line-2:#F2F4F6;
+  --paper:#FFFFFF;--surface:#FFFFFF;--surface-2:#F6F7F9;--surface-3:#EDEEF1;
+  --ink:#101114;--ink-2:#2B3038;--ink-3:#5C636E;--ink-4:#767C86;
+}
+
+/* ── 1 字号与留白 ─────────────────────────────────────── */
+html[data-mvp-skin="graphite"] body{font-size:.9375rem;line-height:1.62}
+html[data-mvp-skin="graphite"] h1{font-size:1.875rem;letter-spacing:-.028em;font-weight:600}
+html[data-mvp-skin="graphite"] h2{font-size:1.0625rem;letter-spacing:-.012em}
+html[data-mvp-skin="graphite"] .t-sm{font-size:.8125rem}
+html[data-mvp-skin="graphite"] .page{gap:var(--s6);padding-top:var(--s7);max-width:68rem}
+html[data-mvp-skin="graphite"] #view{padding-inline:2.5rem}
+html[data-mvp-skin="graphite"] .pg-hd{gap:var(--s4);padding-bottom:var(--s4)}
+
+/* ── 2 去描边：卡片、输入框、代码块都改软填充 ──────────── */
+html[data-mvp-skin="graphite"] .card,
+html[data-mvp-skin="graphite"] .mv-bt,
+html[data-mvp-skin="graphite"] .mv-note,
+html[data-mvp-skin="graphite"] .mv-call,
+html[data-mvp-skin="graphite"] .kard{
+  background:var(--fill);border:0;border-radius:var(--r3);box-shadow:none}
+
+html[data-mvp-skin="graphite"] .input,
+html[data-mvp-skin="graphite"] .sel,
+html[data-mvp-skin="graphite"] textarea.input{
+  background:var(--fill);border:0;border-radius:var(--r2);box-shadow:none}
+html[data-mvp-skin="graphite"] .input:focus-visible,
+html[data-mvp-skin="graphite"] .sel:focus-visible{
+  outline:2px solid var(--ink);outline-offset:1px;background:var(--surface)}
+
+/* 次级按钮同样去边，主按钮保持深色实心 */
+html[data-mvp-skin="graphite"] .btn{border-radius:var(--r1);border:0;background:var(--fill-2);
+  box-shadow:none;font-weight:500}
+html[data-mvp-skin="graphite"] .btn:hover{background:#E4E6EA}
+html[data-mvp-skin="graphite"] .btn.is-go,
+html[data-mvp-skin="graphite"] .btn[data-primary]{background:var(--ink);color:#fff}
+html[data-mvp-skin="graphite"] .btn.is-go:hover{background:#25282E}
+
+/* 侧栏：和主区靠色调分界，不画竖线 */
+html[data-mvp-skin="graphite"] #side{background:var(--rail);border-right:0}
+html[data-mvp-skin="graphite"] #side .nav{border-radius:var(--r2);min-height:2.25rem}
+html[data-mvp-skin="graphite"] #side .nav[aria-current="page"]{background:var(--fill-2)}
+
+/* 分组标题：低对比小字，不是一条线 */
+html[data-mvp-skin="graphite"] .nav-g{font-size:.75rem;color:var(--ink-4);
+  letter-spacing:.01em;border:0;padding-top:var(--s5)}
+
+/* ── 3 表格改列表：不画行线，靠行高和悬停底色 ───────────── */
+html[data-mvp-skin="graphite"] table{font-size:.875rem;border-spacing:0}
+html[data-mvp-skin="graphite"] table thead th{
+  border:0;background:transparent;color:var(--ink-4);
+  font-size:.75rem;font-weight:500;padding-bottom:var(--s3)}
+html[data-mvp-skin="graphite"] table tbody td{
+  border:0;padding-block:var(--s4);vertical-align:middle}
+html[data-mvp-skin="graphite"] table tbody tr:hover td{background:var(--fill)}
+html[data-mvp-skin="graphite"] table tbody tr:hover td:first-child{
+  border-radius:var(--r2) 0 0 var(--r2)}
+html[data-mvp-skin="graphite"] table tbody tr:hover td:last-child{
+  border-radius:0 var(--r2) var(--r2) 0}
+html[data-mvp-skin="graphite"] .tbl-wrap{border:0;background:transparent}
+
+/* 工作台 / 任务列表的行同样处理 */
+html[data-mvp-skin="graphite"] .mv-wbr{border:0;border-radius:var(--r2);
+  padding:var(--s4) var(--s4);min-height:4rem}
+html[data-mvp-skin="graphite"] .mv-wbr:hover{background:var(--fill)}
+
+/* 进度条：细、全圆角 */
+html[data-mvp-skin="graphite"] .bar,
+html[data-mvp-skin="graphite"] .mv-bar{height:4px;border-radius:999px;background:var(--fill-2)}
+html[data-mvp-skin="graphite"] .bar>i,
+html[data-mvp-skin="graphite"] .mv-bar>i{border-radius:999px;background:var(--ink-2)}
+
+/* ── 5 代码块与说明块 ─────────────────────────────────── */
+html[data-mvp-skin="graphite"] pre,
+html[data-mvp-skin="graphite"] .code{background:var(--fill);border:0;
+  border-radius:var(--r2);padding:var(--s4) var(--s5);font-size:.8125rem;line-height:1.7}
+
+/* 空态：不画框 */
+html[data-mvp-skin="graphite"] .mv-empty{background:transparent;border:0;
+  padding-block:var(--s8);text-align:center}
+html[data-mvp-skin="graphite"] .mv-empty h2{font-size:1rem;color:var(--ink-3);font-weight:500}
+
+/* ── 6 页签：细下划线，不是胶囊 ───────────────────────── */
+html[data-mvp-skin="graphite"] .pills .pill,
+html[data-mvp-skin="graphite"] .mv-pills .pill{
+  background:transparent;border:0;border-radius:0;color:var(--ink-4);
+  padding:0 0 var(--s2);margin-right:var(--s5);font-weight:500;
+  border-bottom:2px solid transparent}
+html[data-mvp-skin="graphite"] .pills .pill.on,
+html[data-mvp-skin="graphite"] .mv-pills .pill.on{
+  background:transparent;color:var(--ink);border-bottom-color:var(--ink)}
+
+/* ── 7 对话页（v3.5 的 rw- 那一套）─────────────────────────
+   类名是从跑起来的页面上量的，不是猜的：
+   rw-home / rw-home-inner / research-composer / rw-examples。 */
+html[data-mvp-skin="graphite"] .rw-home-inner h1{
+  font-size:2.125rem;letter-spacing:-.032em;font-weight:600;margin-bottom:var(--s5)}
+html[data-mvp-skin="graphite"] .rw-home .research-composer{
+  border:0!important;border-radius:var(--r3);box-shadow:none;
+  background:var(--fill);padding:var(--s4)}
+html[data-mvp-skin="graphite"] .rw-home .research-composer:focus-within{
+  background:var(--fill);box-shadow:0 0 0 2px var(--ink)}
+html[data-mvp-skin="graphite"] .rw-home .ask-t{background:transparent;border:0;min-height:5rem}
+html[data-mvp-skin="graphite"] .rw-home .ctl-go{background:var(--ink);border:0;border-radius:999px}
+html[data-mvp-skin="graphite"] .rw-home .ctl-go:hover{background:#25282E}
+
+/* 案例卡：图在上、标题描述在下，无描边 */
+html[data-mvp-skin="graphite"] .rw-examples.is-v5{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--s5);margin-top:var(--s6)}
+html[data-mvp-skin="graphite"] .rw-examples.is-v5 .mv-qg,
+html[data-mvp-skin="graphite"] .rw-examples.is-v5 .mv-ccs{display:contents}
+html[data-mvp-skin="graphite"] .mv-cc-b{display:block}
+html[data-mvp-skin="graphite"] .mv-qg-t{grid-column:1/-1;font-size:.8125rem;color:var(--ink-4);margin:var(--s3) 0 0}
+html[data-mvp-skin="graphite"] .mv-cc{
+  display:flex;flex-direction:column;align-items:stretch;text-align:left;
+  background:var(--fill);border:0;border-radius:var(--r3);
+  overflow:hidden;padding:0;cursor:pointer;box-shadow:none}
+html[data-mvp-skin="graphite"] .mv-cc:hover{background:var(--fill-2)}
+html[data-mvp-skin="graphite"] .mv-cc-th{display:block;width:100%;aspect-ratio:16/9;
+  overflow:hidden;background:var(--fill-2)}
+html[data-mvp-skin="graphite"] .mv-cc-th img{width:100%;height:100%;object-fit:cover;display:block}
+html[data-mvp-skin="graphite"] .mv-cc-t{display:block;padding:var(--s4) var(--s4) var(--s1);
+  font-weight:600;font-size:.9375rem;color:var(--ink);line-height:1.45}
+html[data-mvp-skin="graphite"] .mv-cc-d{display:block;padding:0 var(--s4) var(--s4);
+  font-size:.8125rem;color:var(--ink-3);line-height:1.5}
+html[data-mvp-skin="graphite"] .mv-acts{display:flex;gap:var(--s3);margin-top:var(--s5)}
+
+/* ── 8 把 v3.5 那层蓝紫换成石墨 ──────────────────────────
+   mvp-review.css 第一行把 --rw-accent 定成了 #394f91，
+   还有十来处蓝味的浅底色是写死的十六进制。都压成中性。 */
+html[data-mvp-skin]{
+  --rw-accent:#2B3038;--rw-text:#101114;--rw-muted:#767C86;
+  --rw-line:#ECEEF1;--rw-paper:#FFFFFF}
+html[data-mvp-skin] #side .nav[aria-current="page"]{
+  background:#EDEEF1;color:var(--ink)}
+html[data-mvp-skin="graphite"] .rw-btn:hover,
+html[data-mvp-skin="graphite"] .rw-tabs button:hover,
+html[data-mvp-skin="graphite"] .rw-mobile button:hover{background:#EDEEF1}
+html[data-mvp-skin="graphite"] .rw-bulk{background:#F6F7F9}
+html[data-mvp-skin="graphite"] .rw-status{background:#F1F2F5;color:var(--ink-3)}
+html[data-mvp-skin="graphite"] .rw-status[data-tone=ok]{background:#F1F2F5;color:var(--ink-2)}
+html[data-mvp-skin="graphite"] .rw-table th{background:transparent;color:var(--ink-4);
+  font-weight:500;border:0}
+html[data-mvp-skin="graphite"] .rw-table td{border-bottom:0;padding:var(--s4) var(--s4)}
+html[data-mvp-skin="graphite"] .rw-table tr[data-rw-row]:hover{background:#F6F7F9}
+html[data-mvp-skin="graphite"] .rw-settings>div{border:0;border-radius:var(--r2);
+  box-shadow:0 8px 30px rgb(16 17 20 / .10)}
+
+/* ── 9 标题字号：压过早期抛光层的 !important ────────────────
+   review-polish 那一层写了 #view h1{font-size:22px!important}，
+   22px 是上一版密排界面的尺寸。v5 要的是大标题，只能同样用
+   !important 压回去——这是整层里唯一用 !important 的地方。 */
+html[data-mvp-skin="graphite"] #view h1{font-size:1.875rem!important;
+  letter-spacing:-.028em!important;font-weight:600}
+html[data-mvp-skin="graphite"] #view .rw-home-inner h1{font-size:2.125rem!important;
+  letter-spacing:-.032em!important;margin-bottom:var(--s5)}
+
+/* ── 10 侧栏去横线 ────────────────────────────────────────
+   稿上侧栏从上到下没有一条分隔线，分组靠小标题和留白分开。 */
+html[data-mvp-skin="graphite"] #side .side-toggle-row,
+html[data-mvp-skin="graphite"] #side .nav-group.is-sep,
+html[data-mvp-skin="graphite"] #side .chat-history,
+html[data-mvp-skin="graphite"] #side .chat-history-head{border-top:0;border-bottom:0}
+html[data-mvp-skin="graphite"] #side .lbl{color:var(--ink-4);font-weight:500;
+  letter-spacing:.01em;font-size:.75rem}
+
+/* ── 11 v3.5 那一套容器：逐个去描边改软填充 ────────────────
+   类名是量出来的，不是猜的——跑一遍页面，把所有 border-width>0
+   的元素按类名统计，下面这些就是全部命中项。 */
+html[data-mvp-skin="graphite"] .rw-plan,
+html[data-mvp-skin="graphite"] .rw-panel,
+html[data-mvp-skin="graphite"] .rw-card{
+  background:var(--fill);border:0!important;border-radius:var(--r3);box-shadow:none}
+html[data-mvp-skin="graphite"] .rw-plan footer,
+html[data-mvp-skin="graphite"] .rw-panel footer{border-top:0!important;
+  padding-top:var(--s3)}
+
+/* 输入件：软填充，聚焦才给描边 */
+html[data-mvp-skin="graphite"] #view input:not([type=checkbox]):not([type=radio]),
+html[data-mvp-skin="graphite"] #view select,
+html[data-mvp-skin="graphite"] .ctl-dd,
+html[data-mvp-skin="graphite"] .car,
+html[data-mvp-skin="graphite"] .sel-raw{
+  background:var(--fill);border:0!important;border-radius:var(--r2);box-shadow:none}
+html[data-mvp-skin="graphite"] #view input:focus-visible,
+html[data-mvp-skin="graphite"] #view select:focus-visible{
+  outline:2px solid var(--ink);outline-offset:1px}
+
+html[data-mvp-skin="graphite"] .rw-btn{background:var(--fill-2);border:0!important;
+  border-radius:var(--r1);box-shadow:none}
+html[data-mvp-skin="graphite"] .rw-btn:hover{background:#E4E6EA}
+
+/* 页签：只留选中那一条下划线，容器线压到最淡 */
+html[data-mvp-skin="graphite"] .rw-tabs,
+html[data-mvp-skin="graphite"] .db-tabs{border-bottom:1px solid var(--line-2)!important}
+html[data-mvp-skin="graphite"] .db-tab{background:transparent;border:0;border-radius:0;
+  border-bottom:2px solid transparent;color:var(--ink-4);font-weight:500}
+html[data-mvp-skin="graphite"] .db-tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* 设置页左侧的二级导航是一栏，不是浮层——给投影会让它看起来飘在内容上面 */
+html[data-mvp-skin="graphite"] .settings-menu{border:0!important;
+  border-radius:var(--r2);box-shadow:none;background:transparent}
+html[data-mvp-skin="graphite"] .settings-menu a,
+html[data-mvp-skin="graphite"] .settings-menu button{border-radius:var(--r2)}
+
+/* ── 12 侧栏：最后几条横线 ──────────────────────────────── */
+html[data-mvp-skin="graphite"] #side .nav-group,
+html[data-mvp-skin="graphite"] #side .nav-group.nav-hist,
+html[data-mvp-skin="graphite"] #side .side-foot{border-top:0!important;border-bottom:0!important}
+html[data-mvp-skin="graphite"] #side .gs-trigger{background:var(--fill);border:0!important;
+  border-radius:var(--r2)}
+html[data-mvp-skin="graphite"] #side .gs-kbd{background:var(--fill-2);border:0!important}
+html[data-mvp-skin="graphite"] #side .side-toggle{border:0!important;background:transparent}
+
+/* 工具卡的标题占了 48px 高（一行字），中间空出一条带。收紧。 */
+html[data-mvp-skin="graphite"] .rw-panel h3{line-height:1.35;margin:0 0 4px;
+  font-size:1rem;min-height:0}
+html[data-mvp-skin="graphite"] .rw-panel p{margin:0 0 var(--s4)}
+html[data-mvp-skin="graphite"] .rw-discipline{color:var(--ink-4);font-size:.75rem}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -27056,15 +27295,15 @@ function openReplyFeedback(opener,message){
 const chatGroups=LS.get('chat_groups',[]);
 
 function seedSidebarGroups(){
-  if(LS.get('chat_groups_seeded_v1',false))return;
+  if(LS.get('chat_groups_seeded_v2',false))return;
   const byTopic={
-    '蛋白质':['S-09','S-08','S-07','S-06','S-04','S-01'],
-    '基因序列分析':['S-05','S-02'],
+    '蛋白质设计':['S-09','S-08','S-07','S-06','S-04','S-01'],
+    '抗病基因簇':['S-05','S-02'],
     '虚拟细胞':['S-03'],
-    '脑机理':[],
-    '病毒暗物质':[]
+    '睡眠状态':[],
+    '暗病毒':[]
   };
-  const topics={darkvirome:'病毒暗物质',vcell:'虚拟细胞',resist:'基因序列分析',sleep:'脑机理'};
+  const topics={protein:'蛋白质设计',darkvirome:'暗病毒',vcell:'虚拟细胞',resist:'抗病基因簇',sleep:'睡眠状态'};
   MV_DEMO_CHATS.forEach(([mode],i)=>byTopic[topics[mode]]?.push('mvdemo-'+i));
   const assigned=new Set(chatGroups.flatMap(g=>g.members));
   for(const [name,ids] of Object.entries(byTopic)){
@@ -27075,7 +27314,7 @@ function seedSidebarGroups(){
     else chatGroups.push({id:crypto.randomUUID(),name,members,folded:true,pinned:false});
   }
   LS.set('chat_groups',chatGroups);
-  LS.set('chat_groups_seeded_v1',true);
+  LS.set('chat_groups_seeded_v2',true);
 }
 
 function saveChatGroups(){
@@ -30651,7 +30890,7 @@ V.tasklist=()=>{
   let body;
   if(mvTaskType==='运行记录'){
     const records=scItems().flatMap(t=>scRuns(t).map(r=>({t,r}))).sort((a,b)=>b.r.at.localeCompare(a.r.at,undefined,{numeric:true}));
-    body='<h2 class="task-record-label">定时任务运行记录 · 示例</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
+    body='<h2 class="task-record-label">运行记录</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
   }else{
     const items=taskCardsData();
     const statuses=mvTaskType==='定时任务'?['进行中','已暂停']:[...new Set(items.map(t=>t.status))];
@@ -30760,7 +30999,7 @@ V.batchdetail=()=>{
  if(!b)return `<div class="page"><div class="pg-hd">
    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 任务</button>
    <h1>批量任务</h1></div>
-   <div class="mv-empty"><h2>这个任务不在了</h2><p>可能已经删掉。</p></div></div>`;
+   <div class="mv-empty"><h2>没有这个任务</h2><p>可能已经删掉。</p></div></div>`;
  const a=MV_BACT[b.st]||MV_BACT.queued;
  const rows=mvBatchRows(b,MV_RFILT);
  const c=mvBCounts(b);
@@ -30800,13 +31039,13 @@ V.batchdetail=()=>{
       <td>${esc(MV_RST[r.st]||r.st)}</td>
       <td class="t-sm">${esc(MV_RWHY[r.st]||'')}</td>
     </tr>`).join('')}</tbody></table></div>
-   ${rows.length>=50?`<p class="t-sm">只列了前 50 条。</p>`:''}`
+   ${rows.length>=50?`<p class="t-sm">先看前 50 条</p>`:''}`
   :`<div class="mv-empty"><h2>这个筛选下没有条目</h2></div>`}
 </div>`;
 };
 
 /* ── API Key ───────────────────────────────────────────
-   这一页要回答三件事：调用方式、可用能力、我的 Key 现在什么情况。
+   这一页要回答三件事：调用方式、能调用哪些工具、我的 Key 现在什么情况。
    key 可以改名、可以停用；不能改的是 key 本身——完整值只在新建时出现一次。 */
 let MV_KEYS=[
  {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28',last:'今天 09:12',calls:1284,on:true},
@@ -30830,7 +31069,7 @@ V.apikey=()=>`<div class="page">
   </section>
 
   <section class="mv-sec">
-    <h2 class="mv-wb-h">可用能力</h2>
+    <h2 class="mv-wb-h">能调用哪些工具</h2>
     <div class="tbl-wrap"><table>
       <thead><tr><th>expert</th><th>方向</th><th>这个方向的工具</th></tr></thead>
       <tbody>${EXPERTS.map(e=>`<tr>
@@ -30838,7 +31077,7 @@ V.apikey=()=>`<div class="page">
         <td>${esc(e.n)}</td>
         <td class="t-sm">${mvAgentsFor(e.k).map(a=>esc(a.n)).join('、')}</td>
       </tr>`).join('')}</tbody></table></div>
-    <p class="t-sm">工具均未接入，调用将排队。</p>
+    <p class="t-sm">这些工具还没接上，叫起来会先排队</p>
   </section>
 
   <section class="mv-sec">
@@ -30859,8 +31098,8 @@ V.apikey=()=>`<div class="page">
           <button class="lnk" type="button" data-mvktoggle="${esc(k.id)}">${k.on?'停用':'启用'}</button>
           <button class="lnk" type="button" data-mvkdel="${esc(k.id)}">删除</button></td>
       </tr>`).join('')}</tbody></table></div>
-      <p class="t-sm">完整 Key 仅在新建时显示一次，之后只保留前缀。停用立即生效；删除不可恢复。</p>`
-    :`<div class="mv-empty"><h2>还没有 key</h2>
+      <p class="t-sm">完整 Key 只在新建时显示一次，之后只保留前缀。</p>`
+    :`<div class="mv-empty"><h2>还没有 Key</h2>
        <p>新建一个，即可在界面之外调用这些能力。</p>
        <button class="btn btn-pri" type="button" data-mvnewkey>新建 key</button></div>`}
   </section>
@@ -31102,6 +31341,10 @@ function mvBatchAct(id,act){
   toast('已删除');return}
 }
 
+/* v5 要把专家选择器装回去，这里先留一份原引用：
+   mvp-review.js 随后会把 mvExpertSel 换成 scenePicker。 */
+const mvExpertSelOrig=mvExpertSel;
+
 /* 工具页（MVP）
 
    之前这一页是完整版的模型市场（Skills / SCP / 模型），而对话里 @ 得到的
@@ -31159,8 +31402,7 @@ V.shelf=()=>{
  const n=AGENTS.length, on=AGENTS.filter(a=>a.wired).length;
  return `<div class="page">
   <div class="pg-hd"><h1>工具</h1>
-    <p class="t-sm">对话里 @ 得到的就是这些，一个不多一个不少。
-      共 ${n} 个，已接入 ${on} 个。</p></div>
+    <p class="t-sm">共 ${n} 个，已接入 ${on} 个。</p></div>
   ${gs.map(g=>`<section class="mv-sec">
     <h2 class="mv-wb-h">${esc(g.n)}<small class="t-sm"> · ${g.items.length} 个</small></h2>
     <div class="mv-bt-grid">${g.items.map(mvtCard).join('')}</div>
@@ -31739,7 +31981,7 @@ V.cxg=()=>{
 
    <div class="row wrap" style="gap:var(--s3);align-items:flex-end">
      <div class="field" style="width:auto"><label class="sr" for="cxgq">搜索</label>
-       <input id="cxgq" class="input" value="${esc(CXGS.q)}" placeholder="搜名称、组织、疾病、技术"
+       <input id="cxgq" class="input" value="${esc(CXGS.q)}" placeholder="搜索名称、组织、疾病、技术"
          style="width:16rem;height:2rem;min-height:2rem"></div>
      ${cxgSel('cxgorg','物种','org',CXGS.org,cxgOpts('org'))}
      ${cxgSel('cxgdis','疾病','dis',CXGS.dis,cxgOpts('dis').slice(0,20))}
@@ -31940,7 +32182,7 @@ V.scp=()=>{
 
   <div class="row wrap" style="gap:var(--s3);align-items:flex-end">
     <div class="field" style="width:auto"><label class="sr" for="scpq">搜索</label>
-      <input id="scpq" class="input" value="${esc(SCPS.q)}" placeholder="搜研究、扰动、物种、细胞系"
+      <input id="scpq" class="input" value="${esc(SCPS.q)}" placeholder="搜索研究、扰动、物种、细胞系"
         style="width:16rem;height:2rem;min-height:2rem"></div>
     <span class="grow"></span>
     <div class="mv-pills" style="margin:0">
@@ -32246,11 +32488,11 @@ function outputPreview(r,compact=false){
   if(!good.length)return hint('本次运行尚无可预览的产出。');
   if(r.format==='report'||r.format==='chart'){
     const isChart=r.format==='chart';
-    return '<section class="rw-output"><small>'+ (isChart?'统计图':'摘要报告')+' · 本地演示</small><h3>'+esc(outputName(r))+'</h3>'+
+    return '<section class="rw-output"><small>'+ (isChart?'统计图':'摘要报告')+'</small><h3>'+esc(outputName(r))+'</h3>'+
       (isChart?chartBody(r):'<p>'+esc(reportBody(r))+'</p>')+'<footer>'+btn('引用到对话','ref',r.id,'primary')+btn(isChart?'下载 SVG':'下载报告','download',r.id)+short(outputId(r))+'</footer></section>';
   }
   const rows=good.slice(0,compact?2:4).map(e=>tr([esc(e.name),esc(e.version),e.records??'—','通过']));
-  return '<section class="rw-output"><header><div><small>表格产物 · 本地演示</small><h3>'+esc(outputName(r))+'</h3></div><span>'+good.length+' 行 × 4 列</span></header>'+
+  return '<section class="rw-output"><header><div><small>表格产物</small><h3>'+esc(outputName(r))+'</h3></div><span>'+good.length+' 行 × 4 列</span></header>'+
     table(['文件 / 条目','输入版本','记录数（条）','检查结果'],rows)+
     '<footer>'+btn('引用到对话','ref',r.id,'primary')+btn('下载 CSV','download',r.id)+short(outputId(r))+'</footer></section>';
 }
@@ -32259,12 +32501,12 @@ function runSummary(r){
 }
 function runCard(r){
   if(!r)return hint('这次运行的本地记录暂不可用。');
-  return '<section class="rw-run-card"><small>运行 · 本地演示</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
+  return '<section class="rw-run-card"><small>运行</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
     hint(r.state==='待补充'?(r.need||'还需要一份输入文件或演示文件清单。'):runSummary(r))+
     btn('查看运行','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
 }
 CARD.reviewRun=c=>runCard(getRun(c.run));
-CARD.reviewPlan=c=>{const p=getPlan(c.plan);return '<section class="rw-run-card"><small>定时任务 · 本地演示</small><h3>'+esc(c.name)+'</h3>'+
+CARD.reviewPlan=c=>{const p=getPlan(c.plan);return '<section class="rw-run-card"><small>定时任务</small><h3>'+esc(c.name)+'</h3>'+
   hint(c.scope+' · '+stPlan(c)+' · '+c.zone)+hint('产出：文件质量汇总表（CSV） · 下次 '+scWhen(c))+
   (p?btn('查看计划','plan',p.id):btn('确认并启用计划','confirmPlan',c.id,'primary'))+'</section>';};
 function runTable(records){
@@ -32295,9 +32537,9 @@ function taskContent(){
 }
 function taskPage(){
   const isPlan=ui.tab==='定时任务',states=isPlan?['已启用','已暂停']:['排队中','运行中','待补充','已完成','部分成功','失败','已停止'];
-  return page(title('任务','本地演示 · 计划、批次与每次运行',ui.tab==='运行记录'?'':btn(isPlan?'＋ 新建计划':'＋ 新建批次',isPlan?'createPlan':'createBatch','','primary'))+
+  return page(title('任务','计划、批次与每次运行',ui.tab==='运行记录'?'':btn(isPlan?'＋ 新建计划':'＋ 新建批次',isPlan?'createPlan':'createBatch','','primary'))+
     '<nav class="rw-tabs">'+['定时任务','批量任务','运行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
-    '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+
+    '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜任务名或运行号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+
     '<select aria-label="状态" data-rw-filter="status">'+options(['全部',...states],ui.status).replace('>全部<','>全部状态<')+'</select>'+
     (ui.tab==='运行记录'?'<select aria-label="来源" data-rw-filter="source">'+options(['全部','定时执行','批量执行','对话分析','重试'],ui.source).replace('>全部<','>全部来源<')+'</select>':'')+
     (isPlan?btn(managing?'退出管理':'批量管理','manage'):'')+'</div>'+
@@ -32307,23 +32549,23 @@ function taskPage(){
 function planPage(){
   const p=getPlan(ui.plan);if(!p)return page(btn('返回任务','list')+hint('找不到该计划。'));
   const records=related('plan',p.id);
-  return page(btn('← 任务列表','list','','back')+title(p.name,p.id+' · 本地演示',tag(p.enabled?'已启用':'已暂停'))+
+  return page(btn('← 任务列表','list','','back')+title(p.name,p.id,tag(p.enabled?'已启用':'已暂停'))+
     '<section class="rw-panel"><h2>执行安排</h2>'+hint(p.content)+'<dl><dt>周期</dt><dd>'+esc(stPlan(p)+' · '+p.zone)+'</dd><dt>下次触发</dt><dd>'+esc(p.enabled?scWhen(p):'已暂停')+'</dd></dl>'+
     btn('修改计划','editPlan',p.id)+btn(p.enabled?'暂停计划':'启用计划','toggle',p.id)+'</section><h2>历次运行</h2>'+runTable(records));
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
   if(!r)return page(btn('返回任务','list')+hint('找不到该批次。'));
-  return page(btn('← 任务列表','list','','back')+title(r.name,'批次 '+r.batch+' · 本地演示')+hint(runSummary(r))+
+  return page(btn('← 任务列表','list','','back')+title(r.name,'批次 '+r.batch)+hint(runSummary(r))+
     btn('查看条目与结果','run',r.id,'primary')+'<h2>本批次的运行</h2>'+runTable(records));
 }
 function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn('返回运行记录','list')+hint('该运行在当前浏览器中不可用。'));
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
   const next=r.state==='待补充'?btn('补充演示文件','supply',r.id,'primary'):r.state==='排队中'?btn('开始演示运行','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余演示条目','finish',r.id,'primary'):'';
-  const message={'排队中':'正在等候本地演示执行位。','待补充':r.need||'缺少输入文件，可补充一份本地演示清单后继续。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':r.entries.find(e=>e.reason)?.reason+'。可重试失败项。'};
+  const message={'排队中':'正在排队等执行位','待补充':r.need||'缺少输入文件，可以补一份清单再继续','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':r.entries.find(e=>e.reason)?.reason+'。可重试失败项。'};
   return page(btn('← 返回'+(ui.origin==='chat'?'对话':ui.origin==='data'?'我的数据集':'列表'),'back','','back')+
-    title(r.name,r.id+' · '+stamp(r.at)+' · 本地演示',tag(r.state))+
+    title(r.name,r.id+' · '+stamp(r.at),tag(r.state))+
     '<section class="rw-overview"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'<div class="rw-actions">'+next+
     (failed?(child?btn('查看重试运行','run',child.id):btn('仅重试 '+failed+' 个失败项','retry',r.id,'primary')):'')+
@@ -32340,11 +32582,11 @@ function itemRows(r){
 }
 
 const sceneTools=[
-  {key:'protein',name:'蛋白质理解、设计与改造',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
-  {key:'darkvirome',name:'NexoMiner',scene:'病毒暗物质',summary:'按样本查阅已有研究报告、注释和证据来源。'},
+  {key:'protein',name:'蛋白改造与设计',scene:'蛋白质设计',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
+  {key:'darkvirome',name:'病毒挖掘',scene:'暗病毒',summary:'按样本查阅已有研究报告、注释和证据来源。'},
   {key:'vcell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较细胞扰动响应、模型评测成绩与基线结果。'},
-  {key:'resist',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
-  {key:'sleep',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
+  {key:'resist',name:'抗病基因查找',scene:'抗病基因簇',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
+  {key:'sleep',name:'睡眠分期',scene:'睡眠状态',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
   {key:'lit',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
   {key:'eviden',name:'证据链检索',summary:'从研究结论回溯到对应的任务、批次与文献。'},
   {key:'database',name:'数据库检索',summary:'按关键词查找我的数据集和公共数据库目录中的记录。'}
@@ -32357,17 +32599,17 @@ const toolTaxonomy={
     reason:'同一工具覆盖功能解读、按需求设计和已有蛋白改造，整体归入蛋白质工程。单独看功能解读，也涉及生物化学与结构生物学。'
   },
   sleep:{
-    group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],label:'脑机理（SeekBrain）',
+    group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],label:'睡眠状态',
     cross:['3. 行为与认知科学','9. 生物统计与实验设计'],
     reason:'研究神经活动、脑区或神经环路与行为的关系，并通过统计分析检验这些关系。'
   },
   resist:{
-    group:'遗传与基因组学',category:'2. 遗传学、基因组学与发育生物学',path:['基因组学与表观遗传学','功能基因组学'],label:'抗病基因簇（CENO）',
+    group:'遗传与基因组学',category:'2. 遗传学、基因组学与发育生物学',path:['基因组学与表观遗传学','功能基因组学'],label:'抗病基因簇',
     cross:['9. 生物信息学与计算生物学','7. 作物科学（面向作物抗病育种时）'],
-    reason:'CENO 分析 DNA 序列和变异效应。按当前能力归入功能基因组学；按作物抗病育种的应用场景建目录时，可归入作物科学。'
+    reason:'这个工具分析 DNA 序列和变异效应。按当前能力归入功能基因组学；按作物抗病育种的应用场景建目录时，可归入作物科学。'
   },
   darkvirome:{
-    group:'微生物与病毒学',category:'4. 微生物学、病毒学与免疫学',path:['病毒学'],label:'病毒暗物质挖掘（NexoMiner）',
+    group:'微生物与病毒学',category:'4. 微生物学、病毒学与免疫学',path:['病毒学'],label:'暗病毒',
     cross:['5. 分类与系统发育','9. 生物信息学与计算生物学'],
     reason:'研究对象是病毒，研究报告包含候选序列及其注释、评分和分类信息。'
   },
@@ -32488,7 +32730,7 @@ function toolShelf(){
 }
 
 const originalChat=V.chat, originalComposer=composer, originalSend=agentSend, originalNew=newChat;
-const directions={protein:'蛋白质',darkvirome:'病毒暗物质',vcell:'虚拟细胞',resist:'基因序列分析',sleep:'脑机理'};
+const directions={protein:'蛋白质设计',darkvirome:'暗病毒',vcell:'虚拟细胞',resist:'抗病基因簇',sleep:'睡眠状态'};
 mvModeName=k=>directions[k]||'通用';
 MV_DEMO_CHATS.forEach(([k],i)=>MV_DIR['mvdemo-'+i]=k);
 const baseOutBar=outBar;
@@ -32586,7 +32828,7 @@ agentSend=function(){
     const r=record({name:text.slice(0,36),source:'对话分析',session:sid(),entries:ready.map(x=>({name:x.name,version:x.version,status:'完成',records:null})),state:ready.length?'已完成':'待补充',scope:ready.map(x=>x.id).join('、')||'等待输入文件'});
     r.format=/报告/.test(text)?'report':/图表|画图/.test(text)?'chart':'table';
     if(/比较.*矩阵/.test(text)&&ready.length<2){r.state='待补充';r.need='需要两份矩阵文件，目前已引用 '+ready.length+' 份。';}
-    push({role:'ai',text:r.need|| (ready.length?'本地演示检查已完成。':'还需要一份输入文件。打开运行可补充演示文件继续。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
+    push({role:'ai',text:r.need|| (ready.length?'检查已完成':'还需要一份输入文件。打开运行可补充演示文件继续。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
   }
   if(refs.length){acceptMessage(text);push({role:'ai',text:'已引用 '+refs.map(x=>x.name).join('、')+'。'+(refs.some(x=>x.catalog)?'当前引用的是公共目录快照，可查看来源和版本。':'可以查看汇总、检查文件质量，或比较两次运行结果。')});save();render();return;}
   setDraft('');const t=document.getElementById('ask');if(t)t.value=text;S.ask=text;originalSend();
@@ -32610,7 +32852,7 @@ function planForm(id){
     '<div class="rw-form-row">'+field('星期','<select name="weekday">'+values([...('日一二三四五六')].map((n,i)=>[i,'周'+n]),p.weekday)+'</select>')+
     field('时间',input('time',p.time,'time'))+'</div>'+field('时区','<select name="zone">'+options(ST_ZONES,p.zone)+'</select>')+
     field('每月日期','<input name="monthday" type="number" min="1" max="31" value="'+(p.monthday||1)+'">')+
-    field('单次执行日期','<input name="date" type="date" value="'+esc(p.date||'')+'">')+hint('产出为质量汇总表。调度使用本地演示数据。'), '保存计划',v=>{
+    field('单次执行日期','<input name="date" type="date" value="'+esc(p.date||'')+'">')+hint('产出一张质量汇总表'), '保存计划',v=>{
       const next={...p,...v,weekday:Number(v.weekday),monthday:Number(v.monthday)};
       if(!persistPlan(next))return;if(!id&&next.content===weeklyText)makeWeek(next,'');save();showPlan(next.id);
     });
@@ -32619,7 +32861,7 @@ function planForm(id){
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');
-  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查（本地演示）</option></select>')+
+  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
     field('输入清单（每行一个 CSV、TSV 或 TXT 文件名）','<textarea required rows="5" name="items">'+names+'</textarea>'), '预览条目',v=>{
     const all=v.items.split(/\r?\n/).map(n=>n.trim()).filter(Boolean),seen=new Set();
     const list=all.map(n=>{const valid=/\.(csv|tsv|txt)$/i.test(n)&&!seen.has(n);seen.add(n);return {name:n,valid};}),valid=list.filter(e=>e.valid);
@@ -32628,7 +32870,7 @@ function batchWizard(thread='',text=''){
       if(thread){acceptMessage(text);}
       const r=record({name:v2.name,source:'批量执行',batch:uid('BATCH'),session:thread,entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'});
       r.tool=v.method;
-      if(thread)push({role:'ai',text:'批次已进入本地演示队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
+      if(thread)push({role:'ai',text:'批次已进队列',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
       save();if(thread)render();else showRun(r.id);
     });d.querySelector('button.primary').disabled=!valid.length;
   });
@@ -32639,7 +32881,7 @@ function showRun(id){
 }
 function showPlan(id){if(S.route==='tasklist')ui.scroll=view.scrollTop;ui.plan=id;remember();go('scheduledetail');}
 function showList(){remember();go('tasklist');view.scrollTop=ui.scroll||0;}
-function notifyPage(){return page(title('通知','本地演示 · 需要处理的运行')+runTable(runs().filter(r=>['部分成功','失败','待补充'].includes(r.state)))+'<h2>运行动态</h2>'+runTable(runs().filter(r=>r.state==='已完成'&&(r.parent||getPlan(r.plan)?.notify))));}
+function notifyPage(){return page(title('通知','需要处理的运行')+runTable(runs().filter(r=>['部分成功','失败','待补充'].includes(r.state)))+'<h2>运行动态</h2>'+runTable(runs().filter(r=>r.state==='已完成'&&(r.parent||getPlan(r.plan)?.notify))));}
 V.runview=runDetail;V.tasklist=taskPage;V.scheduledetail=planPage;V.batchdetail=batchPage;V.runnotices=notifyPage;
 NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAVNAME.runnotices='通知';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxMenu=()=>go('runnotices');
@@ -32916,6 +33158,88 @@ function installSidebarResize(){
 }
 installSidebarResize();
 seedReview();
+
+/* ── v5 行为层 ─────────────────────────────────────────────
+   2026-12-08。这一层解决一件事：v3.5（mvp-review.js）重写了整个
+   对话页，顺手关掉了 MVP 这边三样已经做好的东西——
+
+     mvExpertSel=scenePicker  → 专家选择器被换成了模型选择器
+     V.chat 自己拼 rw-examples → 带照片的案例卡从来没机会渲染
+     mvPaintCalls=()=>{}      → 调用卡被关掉
+
+   用户确认的 v5 稿上，输入块底边有专家胶囊、下面是四张照片案例卡。
+   所以这里把前两样装回去。第三样（调用卡）先不动：v3.5 的对话体
+   自己有一套运行卡，两套叠在一起会重复说同一件事。
+
+   不改 mvp-review.js 本体，只在它之后覆盖——那个文件是一整块，
+   从中间替换容易误删（之前就误删过一次 MV_DIR 那一段）。 */
+
+if(typeof MVP!=='undefined'&&MVP){
+
+ /* 1 专家选择器装回输入框底边 */
+ if(typeof mvExpertSelOrig==='function')mvExpertSel=mvExpertSelOrig;
+
+ /* 2 案例卡换掉那三颗通用 chip
+    V.chat 的返回串固定以 '<div class="rw-examples">…</div></div></div>' 收尾，
+    所以从 rw-examples 处截断再自己接上，比正则匹配可靠。 */
+ const v5PrevChat=V.chat;
+ V.chat=function(){
+  const h=v5PrevChat();
+  if(typeof researchPromptButtons!=='function')return h;
+  const i=h.indexOf('<div class="rw-examples">');
+  if(i<0)return h;                      /* 有对话内容时走的是另一条分支 */
+  return h.slice(0,i)
+    +'<div class="rw-examples is-v5">'+researchPromptButtons()+'</div></div></div>';
+ };
+
+
+ /* 2b 没选方向时也要有案例卡
+    researchPromptButtons 在 expertBy(MV_EXPERT) 为空时退回成一排纯文字 chip，
+    而落地页默认就是没选方向的通用态——于是案例卡一次也没出现过。
+    v5 稿上这一屏是四张卡，所以通用态自己凑一组：
+    五个方向各取第一句，取前四张，点哪张就把方向切到哪个。 */
+ const v5PrevPrompts=researchPromptButtons;
+ researchPromptButtons=function(){
+  const picked=typeof expertBy==='function'&&expertBy(MV_EXPERT);
+  if(picked||typeof EXPERTS==='undefined')return v5PrevPrompts();
+  const cards=EXPERTS.filter(e=>e.k&&e.asks&&e.asks.length).slice(0,4).map((e,i)=>{
+   const a=e.asks[0], q=a.q||a, d=a.d||'';
+   const ph=typeof mvPhoto==='function'?mvPhoto(e.k,0):'';
+   return '<button class="mv-cc" type="button" data-v5dir="'+esc(e.k)+'"'
+    +' data-research-prompt="'+esc(q)+'">'
+    +'<span class="mv-cc-th">'
+    +(ph?'<img class="mv-cc-img" src="'+esc(ph)+'" alt="" loading="lazy">':'')
+    +'</span><span class="mv-cc-b"><span class="mv-cc-t">'+esc(q)+'</span>'
+    +(d?'<span class="mv-cc-d">'+esc(d)+'</span>':'')+'</span></button>';
+  }).join('');
+  return cards?'<div class="mv-ccs is-v5">'+cards+'</div>':v5PrevPrompts();
+ };
+
+ /* 案例卡和动作行的点击：v3.5 的 bind 不认识这些 data 属性 */
+ const v5PrevBind=typeof mvBind==='function'?mvBind:null;
+ const v5Wire=root=>{
+  if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll('[data-research-prompt]').forEach(b=>{
+   if(b._v5)return;b._v5=1;
+   b.onclick=()=>{
+    const t=b.getAttribute('data-research-prompt')||'';
+    const dir=b.getAttribute('data-v5dir');
+    if(dir&&typeof MV_EXPERT!=='undefined')MV_EXPERT=dir;
+    if(typeof setDraft==='function')setDraft(t);
+    else{S.ask=t;save&&save();}
+    render();
+    setTimeout(()=>{const a=document.getElementById('ask');
+      if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},60);
+   };
+  });
+ };
+ if(v5PrevBind)mvBind=function(root){v5PrevBind(root);v5Wire(root)};
+
+ /* 渲染后再兜一次，覆盖那些不走 mvBind 的路径 */
+ const v5PrevRender=render;
+ render=function(){const r=v5PrevRender.apply(this,arguments);
+  v5Wire(document.getElementById('view'));return r};
+}
 
 }
 labInit();

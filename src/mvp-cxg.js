@@ -74,7 +74,7 @@ V.cxg=()=>{
 
    <div class="row wrap" style="gap:var(--s3);align-items:flex-end">
      <div class="field" style="width:auto"><label class="sr" for="cxgq">搜索</label>
-       <input id="cxgq" class="input" value="${esc(CXGS.q)}" placeholder="搜名称、组织、疾病、技术"
+       <input id="cxgq" class="input" value="${esc(CXGS.q)}" placeholder="搜索名称、组织、疾病、技术"
          style="width:16rem;height:2rem;min-height:2rem"></div>
      ${cxgSel('cxgorg','物种','org',CXGS.org,cxgOpts('org'))}
      ${cxgSel('cxgdis','疾病','dis',CXGS.dis,cxgOpts('dis').slice(0,20))}

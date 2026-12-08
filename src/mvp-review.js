@@ -1,5 +1,5 @@
 const originalChat=V.chat, originalComposer=composer, originalSend=agentSend, originalNew=newChat;
-const directions={protein:'蛋白质',darkvirome:'病毒暗物质',vcell:'虚拟细胞',resist:'基因序列分析',sleep:'脑机理'};
+const directions={protein:'蛋白质设计',darkvirome:'暗病毒',vcell:'虚拟细胞',resist:'抗病基因簇',sleep:'睡眠状态'};
 mvModeName=k=>directions[k]||'通用';
 MV_DEMO_CHATS.forEach(([k],i)=>MV_DIR['mvdemo-'+i]=k);
 const baseOutBar=outBar;
@@ -97,7 +97,7 @@ agentSend=function(){
     const r=record({name:text.slice(0,36),source:'对话分析',session:sid(),entries:ready.map(x=>({name:x.name,version:x.version,status:'完成',records:null})),state:ready.length?'已完成':'待补充',scope:ready.map(x=>x.id).join('、')||'等待输入文件'});
     r.format=/报告/.test(text)?'report':/图表|画图/.test(text)?'chart':'table';
     if(/比较.*矩阵/.test(text)&&ready.length<2){r.state='待补充';r.need='需要两份矩阵文件，目前已引用 '+ready.length+' 份。';}
-    push({role:'ai',text:r.need|| (ready.length?'本地演示检查已完成。':'还需要一份输入文件。打开运行可补充演示文件继续。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
+    push({role:'ai',text:r.need|| (ready.length?'检查已完成':'还需要一份输入文件。打开运行可补充演示文件继续。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
   }
   if(refs.length){acceptMessage(text);push({role:'ai',text:'已引用 '+refs.map(x=>x.name).join('、')+'。'+(refs.some(x=>x.catalog)?'当前引用的是公共目录快照，可查看来源和版本。':'可以查看汇总、检查文件质量，或比较两次运行结果。')});save();render();return;}
   setDraft('');const t=document.getElementById('ask');if(t)t.value=text;S.ask=text;originalSend();
@@ -121,7 +121,7 @@ function planForm(id){
     '<div class="rw-form-row">'+field('星期','<select name="weekday">'+values([...('日一二三四五六')].map((n,i)=>[i,'周'+n]),p.weekday)+'</select>')+
     field('时间',input('time',p.time,'time'))+'</div>'+field('时区','<select name="zone">'+options(ST_ZONES,p.zone)+'</select>')+
     field('每月日期','<input name="monthday" type="number" min="1" max="31" value="'+(p.monthday||1)+'">')+
-    field('单次执行日期','<input name="date" type="date" value="'+esc(p.date||'')+'">')+hint('产出为质量汇总表。调度使用本地演示数据。'), '保存计划',v=>{
+    field('单次执行日期','<input name="date" type="date" value="'+esc(p.date||'')+'">')+hint('产出一张质量汇总表'), '保存计划',v=>{
       const next={...p,...v,weekday:Number(v.weekday),monthday:Number(v.monthday)};
       if(!persistPlan(next))return;if(!id&&next.content===weeklyText)makeWeek(next,'');save();showPlan(next.id);
     });
@@ -130,7 +130,7 @@ function planForm(id){
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');
-  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查（本地演示）</option></select>')+
+  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
     field('输入清单（每行一个 CSV、TSV 或 TXT 文件名）','<textarea required rows="5" name="items">'+names+'</textarea>'), '预览条目',v=>{
     const all=v.items.split(/\r?\n/).map(n=>n.trim()).filter(Boolean),seen=new Set();
     const list=all.map(n=>{const valid=/\.(csv|tsv|txt)$/i.test(n)&&!seen.has(n);seen.add(n);return {name:n,valid};}),valid=list.filter(e=>e.valid);
@@ -139,7 +139,7 @@ function batchWizard(thread='',text=''){
       if(thread){acceptMessage(text);}
       const r=record({name:v2.name,source:'批量执行',batch:uid('BATCH'),session:thread,entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'});
       r.tool=v.method;
-      if(thread)push({role:'ai',text:'批次已进入本地演示队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
+      if(thread)push({role:'ai',text:'批次已进队列',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
       save();if(thread)render();else showRun(r.id);
     });d.querySelector('button.primary').disabled=!valid.length;
   });
@@ -150,7 +150,7 @@ function showRun(id){
 }
 function showPlan(id){if(S.route==='tasklist')ui.scroll=view.scrollTop;ui.plan=id;remember();go('scheduledetail');}
 function showList(){remember();go('tasklist');view.scrollTop=ui.scroll||0;}
-function notifyPage(){return page(title('通知','本地演示 · 需要处理的运行')+runTable(runs().filter(r=>['部分成功','失败','待补充'].includes(r.state)))+'<h2>运行动态</h2>'+runTable(runs().filter(r=>r.state==='已完成'&&(r.parent||getPlan(r.plan)?.notify))));}
+function notifyPage(){return page(title('通知','需要处理的运行')+runTable(runs().filter(r=>['部分成功','失败','待补充'].includes(r.state)))+'<h2>运行动态</h2>'+runTable(runs().filter(r=>r.state==='已完成'&&(r.parent||getPlan(r.plan)?.notify))));}
 V.runview=runDetail;V.tasklist=taskPage;V.scheduledetail=planPage;V.batchdetail=batchPage;V.runnotices=notifyPage;
 NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAVNAME.runnotices='通知';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxMenu=()=>go('runnotices');

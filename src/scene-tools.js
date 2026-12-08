@@ -1,9 +1,9 @@
 const sceneTools=[
-  {key:'protein',name:'蛋白质理解、设计与改造',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
-  {key:'darkvirome',name:'NexoMiner',scene:'病毒暗物质',summary:'按样本查阅已有研究报告、注释和证据来源。'},
+  {key:'protein',name:'蛋白改造与设计',scene:'蛋白质设计',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
+  {key:'darkvirome',name:'病毒挖掘',scene:'暗病毒',summary:'按样本查阅已有研究报告、注释和证据来源。'},
   {key:'vcell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较细胞扰动响应、模型评测成绩与基线结果。'},
-  {key:'resist',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
-  {key:'sleep',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
+  {key:'resist',name:'抗病基因查找',scene:'抗病基因簇',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
+  {key:'sleep',name:'睡眠分期',scene:'睡眠状态',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
   {key:'lit',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
   {key:'eviden',name:'证据链检索',summary:'从研究结论回溯到对应的任务、批次与文献。'},
   {key:'database',name:'数据库检索',summary:'按关键词查找我的数据集和公共数据库目录中的记录。'}
@@ -16,17 +16,17 @@ const toolTaxonomy={
     reason:'同一工具覆盖功能解读、按需求设计和已有蛋白改造，整体归入蛋白质工程。单独看功能解读，也涉及生物化学与结构生物学。'
   },
   sleep:{
-    group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],label:'脑机理（SeekBrain）',
+    group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],label:'睡眠状态',
     cross:['3. 行为与认知科学','9. 生物统计与实验设计'],
     reason:'研究神经活动、脑区或神经环路与行为的关系，并通过统计分析检验这些关系。'
   },
   resist:{
-    group:'遗传与基因组学',category:'2. 遗传学、基因组学与发育生物学',path:['基因组学与表观遗传学','功能基因组学'],label:'抗病基因簇（CENO）',
+    group:'遗传与基因组学',category:'2. 遗传学、基因组学与发育生物学',path:['基因组学与表观遗传学','功能基因组学'],label:'抗病基因簇',
     cross:['9. 生物信息学与计算生物学','7. 作物科学（面向作物抗病育种时）'],
-    reason:'CENO 分析 DNA 序列和变异效应。按当前能力归入功能基因组学；按作物抗病育种的应用场景建目录时，可归入作物科学。'
+    reason:'这个工具分析 DNA 序列和变异效应。按当前能力归入功能基因组学；按作物抗病育种的应用场景建目录时，可归入作物科学。'
   },
   darkvirome:{
-    group:'微生物与病毒学',category:'4. 微生物学、病毒学与免疫学',path:['病毒学'],label:'病毒暗物质挖掘（NexoMiner）',
+    group:'微生物与病毒学',category:'4. 微生物学、病毒学与免疫学',path:['病毒学'],label:'暗病毒',
     cross:['5. 分类与系统发育','9. 生物信息学与计算生物学'],
     reason:'研究对象是病毒，研究报告包含候选序列及其注释、评分和分类信息。'
   },
