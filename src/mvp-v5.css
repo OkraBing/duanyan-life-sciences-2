@@ -117,7 +117,7 @@ html[data-mvp-skin="graphite"] .rw-home .research-composer{
   border:0!important;border-radius:var(--r3);box-shadow:none;
   background:var(--fill);padding:var(--s4)}
 html[data-mvp-skin="graphite"] .rw-home .research-composer:focus-within{
-  background:var(--fill);box-shadow:0 0 0 2px var(--ink)}
+  background:var(--fill);box-shadow:0 0 0 1px var(--surface-3)}
 html[data-mvp-skin="graphite"] .rw-home .ask-t{background:transparent;border:0;min-height:5rem}
 html[data-mvp-skin="graphite"] .rw-home .ctl-go{background:var(--ink);border:0;border-radius:999px}
 html[data-mvp-skin="graphite"] .rw-home .ctl-go:hover{background:#25282E}
@@ -205,9 +205,37 @@ html[data-mvp-skin="graphite"] #view input:focus-visible,
 html[data-mvp-skin="graphite"] #view select:focus-visible{
   outline:2px solid var(--ink);outline-offset:1px}
 
+/* .rw-btn 同时是三样东西：真按钮、页签、表格里的链接。
+   原来一条规则全填成灰胶囊，于是页签和运行名都变成了灰块。
+   只有"真按钮"才给底色，另外两种保持透明。 */
 html[data-mvp-skin="graphite"] .rw-btn{background:var(--fill-2);border:0!important;
   border-radius:var(--r1);box-shadow:none}
 html[data-mvp-skin="graphite"] .rw-btn:hover{background:#E4E6EA}
+
+/* 页签：纯文字 + 选中那条下划线 */
+html[data-mvp-skin="graphite"] .rw-tabs .rw-btn{background:transparent;
+  border-radius:0;padding:0 0 var(--s2);margin-right:var(--s5);
+  color:var(--ink-4);font-weight:500;border-bottom:2px solid transparent!important}
+html[data-mvp-skin="graphite"] .rw-tabs .rw-btn:hover{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin="graphite"] .rw-tabs .rw-btn.active{color:var(--ink);
+  border-bottom-color:var(--ink)!important}
+
+/* 表格里的名字是链接，不是按钮 */
+html[data-mvp-skin="graphite"] .rw-btn.link{background:transparent;padding:0;
+  color:var(--ink);font-weight:500}
+html[data-mvp-skin="graphite"] .rw-btn.link:hover{background:transparent;
+  text-decoration:underline;text-underline-offset:3px}
+
+/* 状态：6px 色点 + 文字，不要灰胶囊——整屏已经够多灰块了 */
+html[data-mvp-skin="graphite"] .rw-status{background:transparent!important;
+  border-radius:0;padding:0;color:var(--ink-2)}
+
+/* 表格容器在白底上又铺一层白 + 圆角，边缘看起来像一条多余的框 */
+/* 整张表外面那圈 1px 框去掉；表头留一条发丝线就够说明这是表头了 */
+html[data-mvp-skin="graphite"] .rw-table{background:transparent;border:0!important;
+  border-radius:0}
+html[data-mvp-skin="graphite"] .rw-table thead th{
+  border-bottom:1px solid var(--line-2)!important;padding-bottom:var(--s3)}
 
 /* 页签：只留选中那一条下划线，容器线压到最淡 */
 html[data-mvp-skin="graphite"] .rw-tabs,
@@ -236,3 +264,20 @@ html[data-mvp-skin="graphite"] .rw-panel h3{line-height:1.35;margin:0 0 4px;
   font-size:1rem;min-height:0}
 html[data-mvp-skin="graphite"] .rw-panel p{margin:0 0 var(--s4)}
 html[data-mvp-skin="graphite"] .rw-discipline{color:var(--ink-4);font-size:.75rem}
+
+/* 「尚未发送的草稿」/「历史内容暂不可用」是在跟用户讲内部状态：
+   草稿的内容就在下面的输入框里，标题也是它，说了等于没说。 */
+html[data-mvp-skin="graphite"] .rw-draft-state{display:none}
+
+/* 输入块里面还套着一层白底的 .ask / .ask-b，于是灰块中间浮着一个白盒子。
+   让整个输入区是一个面。 */
+html[data-mvp-skin="graphite"] .rw-home .ask,
+html[data-mvp-skin="graphite"] .rw-home .ask-b{background:transparent!important;
+  border-radius:0;box-shadow:none!important}
+
+/* 三个动作是动作，不是待填的空位——虚线框去掉 */
+html[data-mvp-skin="graphite"] .mv-acts .qk,
+html[data-mvp-skin="graphite"] .qk.is-go{border:0;background:var(--fill-2);
+  border-radius:999px}
+html[data-mvp-skin="graphite"] .mv-acts .qk:hover,
+html[data-mvp-skin="graphite"] .qk.is-go:hover{background:#E4E6EA}
