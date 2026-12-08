@@ -1,7 +1,31 @@
 /* 分组保存在本机，只引用会话 ID，移除分组不会改动对话内容。 */
 const chatGroups=LS.get('chat_groups',[]);
 
+/* 2026-12-08 五个方向统一叫法后，光改种子不够：分组名存在本机的
+   chat_groups 里，之前开过这个站的人看到的还是旧名字。而且两个仓库
+   同在 okrabing.github.io 这一个源下，localStorage 是共用的。
+   所以先把存着的旧名字改过来，再走播种。 */
+const GROUP_RENAME={'蛋白质':'蛋白质设计','病毒暗物质':'暗病毒',
+  '基因序列分析':'抗病基因簇','脑机理':'睡眠状态'};
+function renameOldGroups(){
+  let changed=false;
+  for(const g of chatGroups){
+    const n=GROUP_RENAME[g.name];if(!n)continue;
+    /* 新名字已经存在就并过去，不留两个同义的组 */
+    const dup=chatGroups.find(x=>x!==g&&x.name===n);
+    if(dup){dup.members.push(...g.members);g.members=[];g.name='';}
+    else g.name=n;
+    changed=true;
+  }
+  if(changed){
+    const keep=chatGroups.filter(g=>g.name);
+    chatGroups.length=0;chatGroups.push(...keep);
+    LS.set('chat_groups',chatGroups);
+  }
+}
+
 function seedSidebarGroups(){
+  renameOldGroups();
   if(LS.get('chat_groups_seeded_v2',false))return;
   const byTopic={
     '蛋白质设计':['S-09','S-08','S-07','S-06','S-04','S-01'],
