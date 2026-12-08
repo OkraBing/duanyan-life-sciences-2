@@ -6616,36 +6616,26 @@ html[data-mvp-skin="graphite"] .qk.is-go{border:0;background:var(--fill-2);
 html[data-mvp-skin="graphite"] .mv-acts .qk:hover,
 html[data-mvp-skin="graphite"] .qk.is-go:hover{background:#E4E6EA}
 
-/* ── 13 工具页 ──────────────────────────────────────────── */
-html[data-mvp-skin="graphite"] .v5-tool-sec{margin-top:var(--s7)}
-html[data-mvp-skin="graphite"] .v5-tool-sec h2{display:flex;align-items:baseline;
-  gap:var(--s3);margin:0 0 var(--s2)}
-html[data-mvp-skin="graphite"] .v5-tool-note{font-size:.8125rem;color:var(--ink-4);
-  font-weight:400}
-/* 一行就十几个字，铺满 1040 会把内容挤到左边、右边空一大片。
-   收到阅读宽度，动作就落在行尾，整行读起来才有两头。 */
-html[data-mvp-skin="graphite"] .v5-tool-list{display:flex;flex-direction:column;
-  max-width:44rem}
-html[data-mvp-skin="graphite"] .v5-tool-sec h2{max-width:44rem}
-html[data-mvp-skin="graphite"] .v5-tool{display:flex;align-items:center;
-  gap:var(--s4);padding:var(--s4);border-radius:var(--r2);min-height:4rem}
-html[data-mvp-skin="graphite"] .v5-tool:hover{background:var(--fill)}
-html[data-mvp-skin="graphite"] .v5-tool-ic{flex:0 0 auto;display:grid;
-  place-items:center;width:2.25rem;height:2.25rem;border-radius:var(--r2);
-  background:var(--fill-2);color:var(--ink-2)}
-html[data-mvp-skin="graphite"] .v5-tool-ic svg{width:1.125rem;height:1.125rem}
-html[data-mvp-skin="graphite"] .v5-tool-b{flex:1 1 auto;min-width:0;display:flex;
-  flex-direction:column;gap:2px}
-html[data-mvp-skin="graphite"] .v5-tool-h{display:flex;align-items:center;gap:var(--s3)}
-html[data-mvp-skin="graphite"] .v5-tool-h strong{font-size:.9375rem;font-weight:600}
-html[data-mvp-skin="graphite"] .v5-tool-tag{font-size:.75rem;color:var(--ink-4)}
-html[data-mvp-skin="graphite"] .v5-tool-d{font-size:.8125rem;color:var(--ink-3)}
-/* 动作一直在，只是压得很淡。试过只在悬停时出现：每一行就没有了右端，
-   整列文字全挤在左边，右边空掉大半屏；而且鼠标不放上去根本看不出
-   这一页能做什么。 */
-html[data-mvp-skin="graphite"] .v5-tool-a{flex:0 0 auto}
-html[data-mvp-skin="graphite"] .v5-tool-a .rw-btn{color:var(--ink-4);font-weight:400}
-html[data-mvp-skin="graphite"] .v5-tool:hover .v5-tool-a .rw-btn{color:var(--ink)}
+/* ── 13 规范 §3「卡片不描边」的收尾 ─────────────────────────
+   自查脚本在对话页和工作台各揪出两个还带发丝边的小控件：
+   输入框旁的回形针、专家胶囊。 */
+html[data-mvp-skin="graphite"] #view .ctl{border:0!important}
+html[data-mvp-skin="graphite"] #view .ctl-ic{background:var(--fill-2)}
+html[data-mvp-skin="graphite"] #view .ctl-ic:hover{background:#E4E6EA}
+
+/* ── 14 改造表单（penew）──────────────────────────────────
+   这一页从头到尾没被换过皮，还是旧版的描边语言：
+   每个小节一个框、每个选项一个框、每个标签一个框。 */
+html[data-mvp-skin="graphite"] .pe-sec{background:var(--fill);border:0!important;
+  border-radius:var(--r3);box-shadow:none}
+html[data-mvp-skin="graphite"] .pe-opt{background:var(--surface);border:0!important;
+  border-radius:var(--r2);box-shadow:none}
+html[data-mvp-skin="graphite"] .pe-opt[aria-pressed="true"],
+html[data-mvp-skin="graphite"] .pe-opt.on{background:var(--ink);color:#fff}
+html[data-mvp-skin="graphite"] .pe-tag{background:var(--fill-2);border:0!important;
+  border-radius:999px;color:var(--ink-2)}
+html[data-mvp-skin="graphite"] .pe-say{background:var(--fill);border:0!important;
+  border-radius:var(--r2)}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -32699,17 +32689,17 @@ const toolTaxonomy={
     reason:'同一工具覆盖功能解读、按需求设计和已有蛋白改造，整体归入蛋白质工程。单独看功能解读，也涉及生物化学与结构生物学。'
   },
   sleep:{
-    group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],label:'睡眠状态',
+    group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],
     cross:['3. 行为与认知科学','9. 生物统计与实验设计'],
     reason:'研究神经活动、脑区或神经环路与行为的关系，并通过统计分析检验这些关系。'
   },
   resist:{
-    group:'遗传与基因组学',category:'2. 遗传学、基因组学与发育生物学',path:['基因组学与表观遗传学','功能基因组学'],label:'抗病基因簇',
+    group:'遗传与基因组学',category:'2. 遗传学、基因组学与发育生物学',path:['基因组学与表观遗传学','功能基因组学'],
     cross:['9. 生物信息学与计算生物学','7. 作物科学（面向作物抗病育种时）'],
     reason:'这个工具分析 DNA 序列和变异效应。按当前能力归入功能基因组学；按作物抗病育种的应用场景建目录时，可归入作物科学。'
   },
   darkvirome:{
-    group:'微生物与病毒学',category:'4. 微生物学、病毒学与免疫学',path:['病毒学'],label:'暗病毒',
+    group:'微生物与病毒学',category:'4. 微生物学、病毒学与免疫学',path:['病毒学'],
     cross:['5. 分类与系统发育','9. 生物信息学与计算生物学'],
     reason:'研究对象是病毒，研究报告包含候选序列及其注释、评分和分类信息。'
   },
@@ -33339,43 +33329,6 @@ if(typeof MVP!=='undefined'&&MVP){
  const v5PrevRender=render;
  render=function(){const r=v5PrevRender.apply(this,arguments);
   v5Wire(document.getElementById('view'));return r};
-}
-
-/* ── 工具页重做 ───────────────────────────────────────────
-   旧版一张卡上压了三层分类：组名是学科（遗传与基因组学）、眉题
-   又是学科（功能基因组学）、工具名的位置放的却是方向（抗病基因簇）。
-   而且五个学科组每组只有一张卡——分组是为了把同类聚起来，
-   一组一个等于没分组，只是把八个东西摊成了半屏空白。
-
-   本来就只有两种工具：认研究对象的（五个方向各一个）和不认的
-   （文献、证据链、数据库）。所以只分这两组，方向降成行内一个标签。
-   工具名用 t.name（蛋白改造与设计、病毒挖掘、睡眠分期），方向用
-   t.scene——上一轮我把 taxonomy 的 label 改成方向名，结果把工具名
-   顶掉了，卡片标题才会和侧栏分组一模一样。
-
-   卡片改成行：八条内容撑不起大卡，行列表更紧凑也更好扫。 */
-if(typeof MVP!=='undefined'&&MVP&&typeof sceneTools!=='undefined'){
- const v5Row=t=>'<div class="v5-tool">'
-   +'<span class="v5-tool-ic">'+toolIcon(t.key)+'</span>'
-   +'<span class="v5-tool-b">'
-     +'<span class="v5-tool-h"><strong>'+esc(t.name)+'</strong>'
-     +(t.scene?'<span class="v5-tool-tag">'+esc(t.scene)+'</span>':'')+'</span>'
-     +'<span class="v5-tool-d">'+esc(t.summary.replace(/。$/,''))+'</span></span>'
-   +'<span class="v5-tool-a">'+btn('添加到对话','chooseTool',t.key,'link')+'</span>'
-   +'</div>';
-
- const v5Group=(name,note,list)=>list.length
-   ? '<section class="v5-tool-sec"><h2>'+esc(name)
-     +'<span class="v5-tool-note">'+esc(note)+'</span></h2>'
-     +'<div class="v5-tool-list">'+list.map(v5Row).join('')+'</div></section>'
-   : '';
-
- V.shelf=()=>{
-  const byScene=sceneTools.filter(t=>t.scene), any=sceneTools.filter(t=>!t.scene);
-  return page(title('工具','对话里 @ 能挂的就是这些，共 '+sceneTools.length+' 个')
-   +v5Group('按方向','选了方向就会自动叫起对应的那个',byScene)
-   +v5Group('通用','哪个方向都能用',any));
- };
 }
 
 }

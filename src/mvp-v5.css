@@ -282,33 +282,23 @@ html[data-mvp-skin="graphite"] .qk.is-go{border:0;background:var(--fill-2);
 html[data-mvp-skin="graphite"] .mv-acts .qk:hover,
 html[data-mvp-skin="graphite"] .qk.is-go:hover{background:#E4E6EA}
 
-/* ── 13 工具页 ──────────────────────────────────────────── */
-html[data-mvp-skin="graphite"] .v5-tool-sec{margin-top:var(--s7)}
-html[data-mvp-skin="graphite"] .v5-tool-sec h2{display:flex;align-items:baseline;
-  gap:var(--s3);margin:0 0 var(--s2)}
-html[data-mvp-skin="graphite"] .v5-tool-note{font-size:.8125rem;color:var(--ink-4);
-  font-weight:400}
-/* 一行就十几个字，铺满 1040 会把内容挤到左边、右边空一大片。
-   收到阅读宽度，动作就落在行尾，整行读起来才有两头。 */
-html[data-mvp-skin="graphite"] .v5-tool-list{display:flex;flex-direction:column;
-  max-width:44rem}
-html[data-mvp-skin="graphite"] .v5-tool-sec h2{max-width:44rem}
-html[data-mvp-skin="graphite"] .v5-tool{display:flex;align-items:center;
-  gap:var(--s4);padding:var(--s4);border-radius:var(--r2);min-height:4rem}
-html[data-mvp-skin="graphite"] .v5-tool:hover{background:var(--fill)}
-html[data-mvp-skin="graphite"] .v5-tool-ic{flex:0 0 auto;display:grid;
-  place-items:center;width:2.25rem;height:2.25rem;border-radius:var(--r2);
-  background:var(--fill-2);color:var(--ink-2)}
-html[data-mvp-skin="graphite"] .v5-tool-ic svg{width:1.125rem;height:1.125rem}
-html[data-mvp-skin="graphite"] .v5-tool-b{flex:1 1 auto;min-width:0;display:flex;
-  flex-direction:column;gap:2px}
-html[data-mvp-skin="graphite"] .v5-tool-h{display:flex;align-items:center;gap:var(--s3)}
-html[data-mvp-skin="graphite"] .v5-tool-h strong{font-size:.9375rem;font-weight:600}
-html[data-mvp-skin="graphite"] .v5-tool-tag{font-size:.75rem;color:var(--ink-4)}
-html[data-mvp-skin="graphite"] .v5-tool-d{font-size:.8125rem;color:var(--ink-3)}
-/* 动作一直在，只是压得很淡。试过只在悬停时出现：每一行就没有了右端，
-   整列文字全挤在左边，右边空掉大半屏；而且鼠标不放上去根本看不出
-   这一页能做什么。 */
-html[data-mvp-skin="graphite"] .v5-tool-a{flex:0 0 auto}
-html[data-mvp-skin="graphite"] .v5-tool-a .rw-btn{color:var(--ink-4);font-weight:400}
-html[data-mvp-skin="graphite"] .v5-tool:hover .v5-tool-a .rw-btn{color:var(--ink)}
+/* ── 13 规范 §3「卡片不描边」的收尾 ─────────────────────────
+   自查脚本在对话页和工作台各揪出两个还带发丝边的小控件：
+   输入框旁的回形针、专家胶囊。 */
+html[data-mvp-skin="graphite"] #view .ctl{border:0!important}
+html[data-mvp-skin="graphite"] #view .ctl-ic{background:var(--fill-2)}
+html[data-mvp-skin="graphite"] #view .ctl-ic:hover{background:#E4E6EA}
+
+/* ── 14 改造表单（penew）──────────────────────────────────
+   这一页从头到尾没被换过皮，还是旧版的描边语言：
+   每个小节一个框、每个选项一个框、每个标签一个框。 */
+html[data-mvp-skin="graphite"] .pe-sec{background:var(--fill);border:0!important;
+  border-radius:var(--r3);box-shadow:none}
+html[data-mvp-skin="graphite"] .pe-opt{background:var(--surface);border:0!important;
+  border-radius:var(--r2);box-shadow:none}
+html[data-mvp-skin="graphite"] .pe-opt[aria-pressed="true"],
+html[data-mvp-skin="graphite"] .pe-opt.on{background:var(--ink);color:#fff}
+html[data-mvp-skin="graphite"] .pe-tag{background:var(--fill-2);border:0!important;
+  border-radius:999px;color:var(--ink-2)}
+html[data-mvp-skin="graphite"] .pe-say{background:var(--fill);border:0!important;
+  border-radius:var(--r2)}
