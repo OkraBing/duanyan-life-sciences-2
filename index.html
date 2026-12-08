@@ -30147,7 +30147,9 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[pick('chat','新建对话'),['tasklist','任务',MV_IC.batch,'任务']].filter(Boolean);
+  /* 「新建对话」从导航里去掉：它是一个动作，不是一个要去的地方，
+     而且侧栏下面本来就列着对话。新会话从分组行上的 ＋ 建。 */
+  const A=[['tasklist','任务',MV_IC.batch,'任务']];
   GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
   Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
   NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
