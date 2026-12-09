@@ -31,11 +31,11 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[pick('chat','新建对话'),['tasklist','任务',MV_IC.batch,'任务']].filter(Boolean);
+  const A=[pick('chat','新建对话'),['tasklist','批量任务',MV_IC.batch,'批量任务']].filter(Boolean);
   GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
   Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
   NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
-  const C=[pick('data'),pick('shelf','工具')].filter(Boolean);
+  const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
@@ -373,12 +373,12 @@ researchPromptButtons=function(){
     ? '<div class="mv-qg"><p class="mv-qg-t">'+esc(t)+'</p>'
       +'<div class="mv-ccs">'+list.map(card).join('')+'</div></div>'
     : '';
-  /* 2026-12-08 用户要求去掉卡片下面那行署名与免责。
-     CC BY 的署名义务没有消失，只是不再写在界面上——
-     assets/cases/CREDITS.md 逐张记着作者和许可，并且随站一起发布，
-     所以这个文件不能删，也不能从 docs/ 里漏掉。 */
+  const credit=mvPhoto(MV_EXPERT,0)
+   ? '<p class="mv-credit">卡片配图为示例，说明这个方向在研究什么，不是分析产出。'
+     +'图片来自 Wikimedia Commons，署名与许可见 assets/cases/CREDITS.md。</p>'
+   : '';
   return '<div class="mv-acts">'+acts+'</div>'
-   +grp('看这批数据',see)+grp('挑下一批',pick);
+   +grp('看这批数据',see)+grp('挑下一批',pick)+credit;
 };
 
 /* 示例数据里的对话和定时任务原本都挂在蛋白质那一个课题下，
@@ -406,12 +406,6 @@ function mvFixScheduleCopy(){
 function mvSeedDemo(){
  if(!MVP||mvSeedDemo.done)return;mvSeedDemo.done=1;
  try{
-  MV_DEMO_CHATS.forEach(([k,title,at],i)=>{
-   const id='mvdemo-'+i;
-   if(SESSIONS.some(x=>x.id===id))return;
-   MV_DIR[id]=k;
-   SESSIONS.push({id,title,at,pid:'',example:true});
-  });
   if(typeof stLoad==='function')stLoad();
   /* 四条示例定时任务分到四个方向上，省得筛选看起来没反应 */
   const dirs=['protein','darkvirome','vcell','sleep'];
@@ -457,10 +451,10 @@ let MV_BATCH=[
  {id:'b3',n:'同源序列批量检索',k:'protein',st:'queued',tool:'同源检索',
   all:48,done:0,fail:0,at:'今天 11:20',from:'检索同源序列',
   note:'48 条序列各查一次同源'},
- {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'证据链检索',
+ {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'病毒暗物质挖掘',
   all:1260,done:0,fail:0,at:'11-29 15:12',from:'这批 vOTU 里哪些是科级新',
   note:'vOTU 表未接入，该批次无法提交'},
- {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'证据链检索',
+ {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'虚拟细胞',
   all:320,done:296,fail:24,at:'11-25 10:31',from:'这个扰动的预测和 mean baseline 比怎么样',
   note:'24 条缺对照，未产出结果'}
 ];
@@ -535,7 +529,7 @@ V.tasklist=()=>{
   let body;
   if(mvTaskType==='运行记录'){
     const records=scItems().flatMap(t=>scRuns(t).map(r=>({t,r}))).sort((a,b)=>b.r.at.localeCompare(a.r.at,undefined,{numeric:true}));
-    body='<h2 class="task-record-label">运行记录</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
+    body='<h2 class="task-record-label">定时任务运行记录 · 示例</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
   }else{
     const items=taskCardsData();
     const statuses=mvTaskType==='定时任务'?['进行中','已暂停']:[...new Set(items.map(t=>t.status))];
@@ -644,7 +638,7 @@ V.batchdetail=()=>{
  if(!b)return `<div class="page"><div class="pg-hd">
    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 任务</button>
    <h1>批量任务</h1></div>
-   <div class="mv-empty"><h2>没有这个任务</h2><p>可能已经删掉。</p></div></div>`;
+   <div class="mv-empty"><h2>这个任务不在了</h2><p>可能已经删掉。</p></div></div>`;
  const a=MV_BACT[b.st]||MV_BACT.queued;
  const rows=mvBatchRows(b,MV_RFILT);
  const c=mvBCounts(b);
@@ -684,13 +678,13 @@ V.batchdetail=()=>{
       <td>${esc(MV_RST[r.st]||r.st)}</td>
       <td class="t-sm">${esc(MV_RWHY[r.st]||'')}</td>
     </tr>`).join('')}</tbody></table></div>
-   ${rows.length>=50?`<p class="t-sm">先看前 50 条</p>`:''}`
+   ${rows.length>=50?`<p class="t-sm">只列了前 50 条。</p>`:''}`
   :`<div class="mv-empty"><h2>这个筛选下没有条目</h2></div>`}
 </div>`;
 };
 
 /* ── API Key ───────────────────────────────────────────
-   这一页要回答三件事：调用方式、能调用哪些工具、我的 Key 现在什么情况。
+   这一页要回答三件事：调用方式、可用能力、我的 Key 现在什么情况。
    key 可以改名、可以停用；不能改的是 key 本身——完整值只在新建时出现一次。 */
 let MV_KEYS=[
  {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28',last:'今天 09:12',calls:1284,on:true},
@@ -714,7 +708,7 @@ V.apikey=()=>`<div class="page">
   </section>
 
   <section class="mv-sec">
-    <h2 class="mv-wb-h">能调用哪些工具</h2>
+    <h2 class="mv-wb-h">可用能力</h2>
     <div class="tbl-wrap"><table>
       <thead><tr><th>expert</th><th>方向</th><th>这个方向的工具</th></tr></thead>
       <tbody>${EXPERTS.map(e=>`<tr>
@@ -722,7 +716,7 @@ V.apikey=()=>`<div class="page">
         <td>${esc(e.n)}</td>
         <td class="t-sm">${mvAgentsFor(e.k).map(a=>esc(a.n)).join('、')}</td>
       </tr>`).join('')}</tbody></table></div>
-    <p class="t-sm">这些工具还没接上，叫起来会先排队</p>
+    <p class="t-sm">工具均未接入，调用将排队。</p>
   </section>
 
   <section class="mv-sec">
@@ -743,8 +737,8 @@ V.apikey=()=>`<div class="page">
           <button class="lnk" type="button" data-mvktoggle="${esc(k.id)}">${k.on?'停用':'启用'}</button>
           <button class="lnk" type="button" data-mvkdel="${esc(k.id)}">删除</button></td>
       </tr>`).join('')}</tbody></table></div>
-      <p class="t-sm">完整 Key 只在新建时显示一次，之后只保留前缀。</p>`
-    :`<div class="mv-empty"><h2>还没有 Key</h2>
+      <p class="t-sm">完整 Key 仅在新建时显示一次，之后只保留前缀。停用立即生效；删除不可恢复。</p>`
+    :`<div class="mv-empty"><h2>还没有 key</h2>
        <p>新建一个，即可在界面之外调用这些能力。</p>
        <button class="btn btn-pri" type="button" data-mvnewkey>新建 key</button></div>`}
   </section>
@@ -985,7 +979,3 @@ function mvBatchAct(id,act){
   if(S.route==='batchdetail')go('batchjobs');else render();
   toast('已删除');return}
 }
-
-/* v5 要把专家选择器装回去，这里先留一份原引用：
-   mvp-review.js 随后会把 mvExpertSel 换成 scenePicker。 */
-const mvExpertSelOrig=mvExpertSel;

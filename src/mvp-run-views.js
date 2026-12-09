@@ -16,15 +16,20 @@ function chartBody(r){
 }
 function reportBody(r){return '共检查 '+r.entries.length+' 份输入文件，'+runSummary(r)+'。数据范围为'+r.scope+'。';}
 function outputPreview(r,compact=false){
+  if(r.artifact){
+    const a=r.artifact;
+    const preview=a.id==='CEN-201'?'<p><code>ACGTTCAGGTCA<mark>TACGGTAC</mark></code></p>'+hint('1–12 输入 · 第 13 位为续写起点 · 20 bp'):('<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(a.body)+'</pre>');
+    return '<section class="rw-output"><small>本地演示 · v1</small><h3>'+esc(a.file)+'</h3>'+preview+'<footer>'+btn('下载','download',r.id)+btn(runState.collection?.[r.id]?'已加入':'加入我的数据集','collectResult',r.id)+(a.id==='CEN-201'?btn('仅下载新增段','teachingTail',r.id):'')+(a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id):'')+'</footer></section>';
+  }
   const good=r.entries.filter(e=>e.status==='完成');
   if(!good.length)return hint('本次运行尚无可预览的产出。');
   if(r.format==='report'||r.format==='chart'){
     const isChart=r.format==='chart';
-    return '<section class="rw-output"><small>'+ (isChart?'统计图':'摘要报告')+'</small><h3>'+esc(outputName(r))+'</h3>'+
+    return '<section class="rw-output"><small>'+ (isChart?'统计图':'摘要报告')+' · 本地演示</small><h3>'+esc(outputName(r))+'</h3>'+
       (isChart?chartBody(r):'<p>'+esc(reportBody(r))+'</p>')+'<footer>'+btn('引用到对话','ref',r.id,'primary')+btn(isChart?'下载 SVG':'下载报告','download',r.id)+short(outputId(r))+'</footer></section>';
   }
   const rows=good.slice(0,compact?2:4).map(e=>tr([esc(e.name),esc(e.version),e.records??'—','通过']));
-  return '<section class="rw-output"><header><div><small>表格产物</small><h3>'+esc(outputName(r))+'</h3></div><span>'+good.length+' 行 × 4 列</span></header>'+
+  return '<section class="rw-output"><header><div><small>表格产物 · 本地演示</small><h3>'+esc(outputName(r))+'</h3></div><span>'+good.length+' 行 × 4 列</span></header>'+
     table(['文件 / 条目','输入版本','记录数（条）','检查结果'],rows)+
     '<footer>'+btn('引用到对话','ref',r.id,'primary')+btn('下载 CSV','download',r.id)+short(outputId(r))+'</footer></section>';
 }
@@ -33,82 +38,94 @@ function runSummary(r){
 }
 function runCard(r){
   if(!r)return hint('这次运行的本地记录暂不可用。');
-  return '<section class="rw-run-card"><small>运行</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
+  if(r.artifact)return outputPreview(r)+btn('查看运行','run',r.id);
+  return '<section class="rw-run-card"><small>运行 · 本地演示</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
     hint(r.state==='待补充'?(r.need||'还需要一份输入文件或演示文件清单。'):runSummary(r))+
     btn('查看运行','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
 }
 CARD.reviewRun=c=>runCard(getRun(c.run));
-CARD.reviewPlan=c=>{const p=getPlan(c.plan);return '<section class="rw-run-card"><small>定时任务</small><h3>'+esc(c.name)+'</h3>'+
-  hint(c.scope+' · '+stPlan(c)+' · '+c.zone)+hint('产出：文件质量汇总表（CSV） · 下次 '+scWhen(c))+
-  (p?btn('查看计划','plan',p.id):btn('确认并启用计划','confirmPlan',c.id,'primary'))+'</section>';};
 function runTable(records){
   if(!records.length)return hint('暂无匹配的运行。可调整筛选条件，或从对话发起任务。');
-  return table(['运行 / 时间','来源','关联计划 / 批次','已完成 / 总数','状态'],records.slice().sort((a,b)=>b.at-a.at).map(r=>
+  return table(['运行 / 时间','来源','已完成 / 总数','状态'],records.slice().sort((a,b)=>b.at-a.at).map(r=>
     '<tr data-rw-row="'+esc(r.id)+'">'+[
       btn(r.name,'run',r.id,'link')+'<small>'+stamp(r.at)+' · '+esc(r.id)+'</small>',esc(r.source),
-      esc(getPlan(r.plan)?.name||'—')+'<small>'+esc(r.batch)+'</small>',count(r,'完成')+' / '+r.entries.length,tag(r.state)
+      count(r,'完成')+' / '+r.entries.length,tag(r.state)
     ].map(td).join('')+'</tr>'));
-}
-function planCard(p){
-  const r=related('plan',p.id).filter(x=>x.source==='定时执行').sort((a,b)=>b.at-a.at)[0];
-  return '<article class="rw-plan"><header>'+ (managing?'<input type="checkbox" aria-label="选择 '+esc(p.name)+'" data-rw-select="'+esc(p.id)+'" '+(selected.has(p.id)?'checked':'')+'>':'')+
-    btn(p.name,'plan',p.id,'link')+tag(p.enabled?'已启用':'已暂停')+'</header><p>'+esc(p.sources||p.content)+'</p>'+
-    '<dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+'</dd><dt>下次触发</dt><dd>'+esc(p.enabled?scWhen(p)+' · '+p.zone:'已暂停')+'</dd></dl>'+
-    '<footer><span>最近运行　'+(r?btn(r.state,'run',r.id,'link'):'暂无记录')+'</span>'+btn(p.enabled?'暂停':'启用','toggle',p.id,'quiet')+'</footer></article>';
 }
 function taskContent(){
   const q=ui.query.trim().toLowerCase(),any=(s)=>ui.status==='全部'||ui.status===s;
-  if(ui.tab==='定时任务'){
-    const items=plans().filter(p=>any(p.enabled?'已启用':'已暂停')&&(p.name+' '+p.content).toLowerCase().includes(q));
-    return '<div class="rw-grid">'+items.map(planCard).join('')+'</div>'+(items.length?'':hint('没有匹配的计划。'));
-  }
   const records=runs().filter(r=>(r.name+r.id+r.source+r.batch+stamp(r.at)).toLowerCase().includes(q)&&any(r.state));
   if(ui.tab==='运行记录')return runTable(records.filter(r=>ui.source==='全部'||r.source===ui.source));
   const batches=records.filter(r=>r.batch&&!r.parent);
   return batches.length?table(['批次','总数','完成','失败','状态'],batches.map(r=>tr([btn(r.name,'batch',r.batch,'link')+'<small>'+esc(r.batch)+'</small>',r.entries.length,count(r,'完成'),count(r,'失败'),tag(r.state)]))):hint('没有匹配的批次。');
 }
 function taskPage(){
-  const isPlan=ui.tab==='定时任务',states=isPlan?['已启用','已暂停']:['排队中','运行中','待补充','已完成','部分成功','失败','已停止'];
-  return page(title('任务','计划、批次与每次运行',ui.tab==='运行记录'?'':btn(isPlan?'＋ 新建计划':'＋ 新建批次',isPlan?'createPlan':'createBatch','','primary'))+
-    '<nav class="rw-tabs">'+['定时任务','批量任务','运行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
-    '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜任务名或运行号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+
+  const states=['排队中','运行中','待补充','已完成','部分成功','失败','已停止'];
+  return page(title('批量任务','批量任务与运行记录')+
+    '<nav class="rw-tabs">'+['批量任务','运行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
+    '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+
     '<select aria-label="状态" data-rw-filter="status">'+options(['全部',...states],ui.status).replace('>全部<','>全部状态<')+'</select>'+
-    (ui.tab==='运行记录'?'<select aria-label="来源" data-rw-filter="source">'+options(['全部','定时执行','批量执行','对话分析','重试'],ui.source).replace('>全部<','>全部来源<')+'</select>':'')+
-    (isPlan?btn(managing?'退出管理':'批量管理','manage'):'')+'</div>'+
-    (managing?'<div class="rw-bulk"><span>已选 '+selected.size+' 个</span>'+['启用','暂停'].map(a=>'<button class="rw-btn" data-rw="bulk" data-id="'+a+'" '+(!selected.size?'disabled':'')+'>'+a+'所选</button>').join('')+'</div>':'')+
-    '<div id="rw-task-body">'+taskContent()+'</div>');
-}
-function planPage(){
-  const p=getPlan(ui.plan);if(!p)return page(btn('返回任务','list')+hint('找不到该计划。'));
-  const records=related('plan',p.id);
-  return page(btn('← 任务列表','list','','back')+title(p.name,p.id,tag(p.enabled?'已启用':'已暂停'))+
-    '<section class="rw-panel"><h2>执行安排</h2>'+hint(p.content)+'<dl><dt>周期</dt><dd>'+esc(stPlan(p)+' · '+p.zone)+'</dd><dt>下次触发</dt><dd>'+esc(p.enabled?scWhen(p):'已暂停')+'</dd></dl>'+
-    btn('修改计划','editPlan',p.id)+btn(p.enabled?'暂停计划':'启用计划','toggle',p.id)+'</section><h2>历次运行</h2>'+runTable(records));
+    (ui.tab==='运行记录'?'<select aria-label="来源" data-rw-filter="source">'+options(['全部','批量执行','对话分析','重试'],ui.source).replace('>全部<','>全部来源<')+'</select>':'')+
+    '</div><div id="rw-task-body">'+taskContent()+'</div>');
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
   if(!r)return page(btn('返回任务','list')+hint('找不到该批次。'));
-  return page(btn('← 任务列表','list','','back')+title(r.name,'批次 '+r.batch)+hint(runSummary(r))+
+  return page(btn('← 任务列表','list','','back')+title(r.name,'批次 '+r.batch+' · 本地演示')+hint(runSummary(r))+
     btn('查看条目与结果','run',r.id,'primary')+'<h2>本批次的运行</h2>'+runTable(records));
 }
 function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn('返回运行记录','list')+hint('该运行在当前浏览器中不可用。'));
+  if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
   const next=r.state==='待补充'?btn('补充演示文件','supply',r.id,'primary'):r.state==='排队中'?btn('开始演示运行','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余演示条目','finish',r.id,'primary'):'';
-  const message={'排队中':'正在排队等执行位','待补充':r.need||'缺少输入文件，可以补一份清单再继续','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':r.entries.find(e=>e.reason)?.reason+'。可重试失败项。'};
+  const message={'排队中':'正在等候本地演示执行位。','待补充':r.need||'缺少输入文件，可补充一份本地演示清单后继续。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':r.entries.find(e=>e.reason)?.reason+'。可重试失败项。'};
   return page(btn('← 返回'+(ui.origin==='chat'?'对话':ui.origin==='data'?'我的数据集':'列表'),'back','','back')+
-    title(r.name,r.id+' · '+stamp(r.at),tag(r.state))+
+    title(r.name,r.id+' · '+stamp(r.at)+' · 本地演示',tag(r.state))+
     '<section class="rw-overview"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'<div class="rw-actions">'+next+
     (failed?(child?btn('查看重试运行','run',child.id):btn('仅重试 '+failed+' 个失败项','retry',r.id,'primary')):'')+
     (r.parent?btn('查看原运行','run',r.parent):'')+(waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止剩余工作','stop',r.id):'')+'</div></section>'+
     '<h2>结果预览</h2>'+outputPreview(r)+'<h2>步骤与输入来源</h2><section class="rw-panel">'+hint(r.scope)+
-    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.plan?btn('所属计划','plan',r.plan):'')+(r.batch?btn('所属批次','batch',r.batch):'')+(r.session?btn('来源对话','thread',r.session):'')+'</div></section>'+
-    '<div class="rw-section-head"><h2>输入条目</h2><select aria-label="条目状态" data-rw-filter="items">'+options(['全部','完成','失败','等待','已停止'],ui.items)+'</select></div>'+
-    itemRows(r));
+    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.batch?btn('所属批次','batch',r.batch):'')+(r.session?btn('来源对话','thread',r.session):'')+'</div></section>'+
+    '<div class="rw-section-head"><h2>输入条目</h2><input data-sample-find aria-label="查找样本编号" placeholder="查找样本编号" value="'+esc(ui.sampleQuery||'')+'"><select aria-label="条目状态" data-rw-filter="items">'+options(['全部','完成','失败','等待','已停止','输入有误'],ui.items)+'</select></div>'+
+    '<div data-sample-rows>'+itemRows(r)+'</div>');
+}
+function batchRunDetail(r){
+  if(r.largeFasta)fastaProgress(r);
+  const failed=count(r,'失败'),done=count(r,'完成'),waiting=count(r,'等待');
+  const terminal=r.entries.length-waiting-count(r,'运行中');
+  const history=related('batch',r.batch);
+  const plan=getPlan(r.plan);
+  const child=history.find(x=>x.parent===r.id);
+  const controls={'排队中':['开始演示运行','start'],'运行中':['完成剩余演示条目','finish'],'待补充':['补充演示文件','supply']};
+  const control=r.largeFasta?null:controls[r.state];
+  const states=[...new Set(r.entries.map(e=>e.status))];
+  return page(btn('← 返回','back','','back')+title(r.name,'批量任务 · 本地演示',tag(r.state))+
+    '<section class="rw-panel"><h2>任务概览</h2><dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(r.session?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl>'+
+    hint('已结束 '+terminal+' / '+r.entries.length+' 条')+
+    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'"></progress>'+
+    hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+
+    (control?btn(control[0],control[1],r.id):'')+(waiting&&control?btn('停止剩余工作','stop',r.id):'')+
+    (failed?(child?btn('查看重试运行','run',child.id):btn('重试失败的 '+failed+' 条','retry',r.id)):'')+
+    '<details><summary>运行信息</summary><dl><dt>运行编号</dt><dd>'+esc(r.id)+'</dd><dt>提交时间</dt><dd>'+stamp(r.at)+'</dd>'+
+    (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+
+    (r.parent?'<dt>重试来源</dt><dd>'+btn(r.parent,'run',r.parent,'link')+'</dd>':'')+'</dl></details></section>'+
+    '<div class="rw-section-head"><h2>逐条执行明细</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select></div>'+
+    '<div data-sample-rows>'+itemRows(r)+'</div><h2>结果与下载</h2>'+
+    btn('下载执行明细 CSV','entryCsv',r.id)+(failed?btn('下载失败清单','failedCsv',r.id):'')+
+    (r.largeFasta?fastaTask(r,true):done?outputPreview(r):hint('条目完成后可在这里查看结果。'))+
+    (history.length>1?'<h2>本批次的运行</h2>'+runTable(history):''));
 }
 function itemRows(r){
-  const filtered=r.entries.filter(e=>ui.items==='全部'||e.status===ui.items);
+  const filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));
   const limit=ui.limit||30;
-  return (filtered.length?table(['文件 / 条目','输入版本','状态','原因'],filtered.slice(0,limit).map(e=>tr([esc(e.name),esc(e.version),tag(e.status),esc(e.reason||'—')]))):hint('没有匹配的条目。'))+(filtered.length>limit?btn('显示更多条目','moreItems'):'');
+  const child=runs().some(x=>x.parent===r.id);
+  const rows=filtered.slice(0,limit).map(e=>{
+    const key=r.id+'/'+r.entries.indexOf(e);
+    const summary=e.reason||(e.status==='完成'?(e.score!=null?'得分 '+e.score:e.records!=null?'记录数 '+e.records:'已完成处理'):'—');
+    const action=e.status==='完成'?btn('查看结果','entryResult',key,'link'):e.status==='失败'&&!child?btn('重试此项','entryRetry',key,'link'):'—';
+    return tr([esc(e.name),esc(e.version),tag(e.status),esc(summary),action]);
+  });
+  return (rows.length?table(['文件 / 条目','输入版本','状态','结果摘要 / 原因','操作'],rows):hint('没有匹配的条目。'))+(filtered.length>limit?btn('显示更多条目','moreItems'):'');
 }

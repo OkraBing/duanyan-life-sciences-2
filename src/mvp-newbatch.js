@@ -23,7 +23,6 @@ const NB_COLS={
  recheck:['编号','设计序列'],
  engineer:['野生型编号','序列','目标指标'],
  lit:['问题'],
- eviden:['结论']
 };
 function nbCols(k){return NB_COLS[k]||['编号','内容']}
 function nbTool(){return agentBy(NB.tool)}

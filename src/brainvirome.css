@@ -1,0 +1,184 @@
+/* 脑机理与暗病毒两个板块的样式。
+   只用已有 token：墨 --ink 系、墨蓝 --dry、线 --line 系、面 --surface 系。
+   不引入新色相；状态色只落在小色点和极少数文字上。
+   深色模式靠 token 自己切，这一层不写第二套颜色。 */
+
+/* ── 预览页公共 ────────────────────────────────────────────── */
+.bv-sum{margin:0 0 var(--s5);color:var(--ink-2);font-size:.9375rem;line-height:1.62;max-width:62ch}
+.bv-from{margin:var(--s5) 0 0;padding:var(--s3) var(--s4);background:var(--surface-2);
+  border-radius:var(--r2);color:var(--ink-3);font-size:.8125rem;line-height:1.6}
+.bv-from b{display:block;color:var(--ink-4);font-size:.6875rem;font-weight:600;
+  letter-spacing:.03em;margin-bottom:2px}
+.bv-meta dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));
+  gap:var(--s3) var(--s5);margin:0}
+.bv-meta dl>div{display:flex;gap:var(--s3);align-items:baseline;min-width:0}
+.bv-meta dt{flex:0 0 5.5rem;color:var(--ink-4);font-size:.8125rem}
+.bv-meta dd{margin:0;min-width:0;color:var(--ink-2);font-size:.875rem;overflow-wrap:anywhere}
+.bv-na{color:var(--ink-4);font-size:.8125rem}
+.bv-flip{color:var(--dry-ink);font-weight:600}
+.bv-table-scroll{overflow-x:auto}
+
+/* ── 时序信号 ─────────────────────────────────────────────── */
+.bv-sig header{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.bv-sig header h2{margin:0;flex:0 0 auto}
+.bv-win{margin-left:auto;color:var(--ink-4);font-size:.8125rem;font-family:var(--mono)}
+.bv-sig svg,.bv-pose svg,.bv-struct svg,.dv-tree svg{width:100%;height:auto;display:block}
+.bv-sig polyline{fill:none;stroke:var(--ink-3);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.bv-ch{font-size:11px;fill:var(--ink-2);font-weight:500}
+.bv-unit{font-size:10px;fill:var(--ink-4)}
+.bv-ax{stroke:var(--line);stroke-width:1}
+.bv-mark line{stroke:var(--dry);stroke-width:1;stroke-dasharray:3 3}
+.bv-mark text{font-size:10px;fill:var(--dry-ink)}
+
+/* ── 文件结构树 ───────────────────────────────────────────── */
+.bv-tree{display:flex;flex-direction:column;gap:1px;font-family:var(--mono);font-size:.8125rem}
+.bv-tree>div{display:flex;gap:var(--s4);padding:3px var(--s2);border-radius:var(--r1)}
+.bv-tree>div:hover{background:var(--surface-2)}
+.bv-tree>div.is-grp code{color:var(--ink);font-weight:600}
+.bv-tree code{flex:0 0 17rem;color:var(--ink-2);white-space:pre}
+.bv-tree span{color:var(--ink-4);font-family:var(--sans)}
+
+/* ── 分期带 ───────────────────────────────────────────────── */
+.bv-st{fill:var(--dry);opacity:.28}
+.bv-st.sw{opacity:.14}
+.bv-st.sn1{opacity:.3}
+.bv-st.sn2{opacity:.52}
+.bv-st.sn3{opacity:.78}
+.bv-st.srem{fill:var(--ink-3);opacity:.5}
+
+/* ── 轨迹 ─────────────────────────────────────────────────── */
+.bv-field{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+.bv-path{fill:none;stroke:var(--ink-3);stroke-width:1.1;stroke-linejoin:round;
+  vector-effect:non-scaling-stroke}
+.bv-start{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5}
+.bv-end{fill:var(--dry)}
+.bv-pose-row{display:grid;grid-template-columns:minmax(16rem,22rem) minmax(0,1fr);
+  gap:var(--s5);align-items:start}
+@media (max-width:860px){.bv-pose-row{grid-template-columns:1fr}}
+
+/* ── FASTQ / 原文 ─────────────────────────────────────────── */
+.bv-fastq{display:flex;flex-direction:column;gap:var(--s3)}
+.bv-read{display:flex;flex-direction:column;gap:0;padding:var(--s3);
+  background:var(--surface-2);border-radius:var(--r2);overflow-x:auto}
+.bv-read code{font-family:var(--mono);font-size:.75rem;white-space:pre;line-height:1.5}
+.bv-read .h{color:var(--ink-4)}
+.bv-read .s{color:var(--ink)}
+.bv-read .p{color:var(--ink-4)}
+.bv-read .q{color:var(--ink-3)}
+.bv-raw{margin:0;padding:var(--s4);background:var(--surface-2);border-radius:var(--r2);
+  font-family:var(--mono);font-size:.75rem;line-height:1.6;color:var(--ink-2);
+  white-space:pre;overflow-x:auto}
+
+/* ── 条形（分层、对账、一致率共用）────────────────────────── */
+.bv-bars{display:flex;flex-direction:column;gap:var(--s2)}
+.bv-bar{display:grid;grid-template-columns:9.5rem minmax(0,1fr) 5rem 5rem;
+  gap:var(--s3);align-items:center}
+.bv-bar .n{color:var(--ink-2);font-size:.875rem;min-width:0;overflow-wrap:anywhere}
+.bv-bar .t{position:relative;height:14px;background:var(--surface-3);border-radius:999px}
+.bv-bar .t i{display:block;height:100%;background:var(--ink-3);border-radius:999px}
+.bv-bar.is-ref .t i{background:var(--ink-4)}
+.bv-bar.is-low .t i{background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--line)}
+.bv-bar.is-ok .t i,.bv-bar.is-flip .t i{background:var(--dry)}
+.bv-bar .v{text-align:right;color:var(--ink);font-size:.875rem;font-weight:600}
+.bv-bar .p{color:var(--ink-4);font-size:.8125rem}
+.sb-ref{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px solid var(--ink);
+  opacity:.55}
+.bv-tier{color:var(--ink-2)}
+@media (max-width:720px){.bv-bar{grid-template-columns:7rem minmax(0,1fr) 4rem;}
+  .bv-bar .p{display:none}}
+
+/* ── 结构看板 ─────────────────────────────────────────────── */
+.bv-chain{fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linejoin:round;
+  vector-effect:non-scaling-stroke}
+.bv-motif rect{fill:var(--dry);opacity:.35}
+.bv-motif text{font-size:10px;fill:var(--dry-ink);text-anchor:middle}
+
+/* ── 任务树 ───────────────────────────────────────────────── */
+.sb-plan{display:flex;flex-direction:column;gap:2px}
+.sb-step{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:var(--s3);
+  align-items:start;padding:var(--s2) var(--s2)}
+.sb-step .sb-i{width:1.5rem;height:1.5rem;border-radius:999px;background:var(--surface-2);
+  color:var(--ink-3);font-size:.75rem;display:grid;place-items:center;font-family:var(--mono)}
+.sb-step.is-done .sb-i{background:var(--dry-soft);color:var(--dry-ink)}
+.sb-c{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sb-c strong{font-size:.875rem;color:var(--ink);font-weight:600}
+.sb-c span{font-size:.8125rem;color:var(--ink-3);line-height:1.55}
+.sb-s{color:var(--ink-4);font-size:.75rem;white-space:nowrap}
+.sb-step.is-open .sb-s{color:var(--dry-ink)}
+
+/* ── 轨迹三联与直方图 ─────────────────────────────────────── */
+.sb-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--s5)}
+.sb-cap{display:block;color:var(--ink-4);font-size:.75rem;margin-bottom:var(--s2)}
+.sb-k1,.sb-k2{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;
+  vertical-align:baseline}
+.sb-k1{background:var(--dry)}
+.sb-k2{background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--line)}
+.sb-b1{fill:var(--dry);opacity:.75}
+.sb-b2{fill:var(--surface-3);stroke:var(--line);stroke-width:1}
+
+/* ── 代码 + 统计三联 ──────────────────────────────────────── */
+.sb-tri{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--s5);
+  align-items:start}
+@media (max-width:900px){.sb-tri{grid-template-columns:1fr}}
+.sb-code pre{margin:0;padding:var(--s4);background:var(--surface-2);border-radius:var(--r2);
+  font-family:var(--mono);font-size:.75rem;line-height:1.65;color:var(--ink-2);
+  white-space:pre;overflow-x:auto}
+.sb-nums{display:flex;flex-direction:column;gap:var(--s3)}
+
+/* ── 自检 ─────────────────────────────────────────────────── */
+.sb-check{display:flex;flex-direction:column;gap:2px}
+.sb-ck{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:var(--s3);
+  align-items:start;padding:var(--s2)}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);margin-top:6px}
+
+/* ── 菜谱 ─────────────────────────────────────────────────── */
+.sb-recipe pre{margin:0 0 var(--s4);padding:var(--s4);background:var(--surface-2);
+  border-radius:var(--r2);font-family:var(--mono);font-size:.75rem;line-height:1.7;
+  color:var(--ink-2);white-space:pre;overflow-x:auto}
+
+/* ── 混淆矩阵 ─────────────────────────────────────────────── */
+.sb-mx{overflow-x:auto}
+.sb-mx table{border-collapse:collapse;font-size:.8125rem}
+.sb-mx th{color:var(--ink-4);font-weight:500;padding:var(--s2) var(--s3);text-align:center;
+  font-family:var(--mono)}
+.sb-cell{position:relative;padding:var(--s3) var(--s4);text-align:center;
+  background:color-mix(in srgb,var(--dry) calc(var(--w)*52%),transparent)}
+.sb-cell span{position:relative;font-family:var(--mono);color:var(--ink);font-size:.8125rem}
+.sb-cell.is-diag{box-shadow:inset 0 0 0 1.5px var(--dry)}
+.sb-limit ul{margin:0 0 var(--s4);padding-left:1.1rem;display:flex;flex-direction:column;
+  gap:var(--s2)}
+.sb-limit li{color:var(--ink-2);font-size:.875rem;line-height:1.6}
+
+/* ── 流水线漏斗 ───────────────────────────────────────────── */
+.dv-funnel{display:flex;flex-direction:column;gap:2px}
+.dv-stage{display:grid;grid-template-columns:13rem minmax(0,1fr) 6rem 3rem;gap:var(--s3);
+  align-items:center;padding:var(--s2)}
+.dv-n{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dv-n strong{font-size:.875rem;color:var(--ink);font-weight:600}
+.dv-n span{font-size:.75rem;color:var(--ink-4);line-height:1.5}
+.dv-t{height:16px;background:var(--surface-3);border-radius:var(--r1)}
+.dv-t i{display:block;height:100%;background:var(--dry);opacity:.6;border-radius:var(--r1)}
+.dv-v{text-align:right;font-weight:600;color:var(--ink);font-size:.9375rem}
+.dv-u{color:var(--ink-4);font-size:.75rem}
+.dv-arrow{color:var(--ink-4);font-size:.75rem;padding-left:5.5rem;line-height:1}
+@media (max-width:760px){.dv-stage{grid-template-columns:9rem minmax(0,1fr) 5rem}
+  .dv-u{display:none}.dv-arrow{padding-left:3.5rem}}
+
+/* ── 系统发育树 ───────────────────────────────────────────── */
+.dv-tree{overflow-x:auto}
+.dv-tree svg{min-width:40rem}
+.dv-spine{stroke:var(--line);stroke-width:1.2}
+.dv-node line{stroke:var(--line);stroke-width:1.2}
+.dv-node circle{fill:var(--surface);stroke:var(--ink-4);stroke-width:1.4}
+.dv-node text{font-size:12px;fill:var(--ink-2)}
+.dv-node.is-new circle{fill:var(--dry);stroke:var(--dry)}
+.dv-node.is-new text{fill:var(--ink);font-weight:600}
+.dv-node.is-open circle{fill:var(--surface);stroke:var(--ink-4);stroke-dasharray:2 2}
+.dv-node.is-open text{fill:var(--ink-4)}
+
+/* ── 结构比对看板 ─────────────────────────────────────────── */
+.dv-struct{display:flex;flex-direction:column;gap:var(--s5)}
+.dv-plddt-l{fill:none;stroke:var(--dry);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.dv-band{fill:var(--surface-3);opacity:.6}
+.dv-ok{color:var(--ink)}
+.dv-weak{color:var(--ink-4)}

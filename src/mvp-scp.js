@@ -66,7 +66,7 @@ V.scp=()=>{
 
   <div class="row wrap" style="gap:var(--s3);align-items:flex-end">
     <div class="field" style="width:auto"><label class="sr" for="scpq">搜索</label>
-      <input id="scpq" class="input" value="${esc(SCPS.q)}" placeholder="搜索研究、扰动、物种、细胞系"
+      <input id="scpq" class="input" value="${esc(SCPS.q)}" placeholder="搜研究、扰动、物种、细胞系"
         style="width:16rem;height:2rem;min-height:2rem"></div>
     <span class="grow"></span>
     <div class="mv-pills" style="margin:0">

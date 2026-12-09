@@ -1,0 +1,12 @@
+/* 综合检索页签的样式。取自 v3.6.1 的产物，只把三个写死的色值换成 token：
+   #384e93 → var(--dry)、white → var(--on-dry)、#344d8d → var(--dry-ink)。
+   原值在深色模式下不会跟着切，白字压在固定深蓝上，和全站其余部分对不上。 */
+.ext-search .rw-filters{display:flex;gap:10px;max-width:680px;flex-wrap:nowrap}
+.ext-search .rw-filters input[type=search]{flex:1;min-width:0;width:auto}
+.ext-results{margin-top:16px}
+.ext-results .dataset-sections{margin-top:0}
+.ext-results .dataset-sections button[aria-pressed=true]{background:var(--dry);color:var(--on-dry);font-weight:600}
+.ext-row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
+.ext-row-actions>*{white-space:nowrap}
+.ext-row-actions .rw-btn.link,.ext-row-actions a{line-height:1.65;color:var(--dry-ink)}
+.ext-row-actions>*:hover{text-decoration:underline}

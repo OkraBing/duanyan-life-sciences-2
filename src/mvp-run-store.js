@@ -5,7 +5,8 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
 function savedView(){
   try{return JSON.parse(sessionStorage.getItem('dy_run_view')||'{}');}catch{return {};}
 }
-const ui = Object.assign({tab:'定时任务',query:'',status:'全部',source:'全部',items:'全部',scroll:0},savedView());
+const ui = Object.assign({tab:'批量任务',query:'',status:'全部',source:'全部',items:'全部',scroll:0},savedView());
+if(!['运行记录','批量任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
@@ -21,7 +22,7 @@ const getPlan = id => plans().find(p=>p.id===id);
 const related = (key,id) => runs().filter(r=>r[key]===id);
 const count = (r,status) => r.entries.filter(e=>e.status===status).length;
 const outputId = r => 'OUT-'+r.id;
-const outputName = r => (r.parent?'重试汇总':r.name)+(r.format==='report'?'.md':r.format==='chart'?'分布图.svg':'表.csv');
+const outputName = r => r.virtualCell ? virtualFile : r.artifact?.file || (r.parent?'重试汇总':r.name)+(r.format==='report'?'.md':r.format==='chart'?'分布图.svg':'表.csv');
 const stamp = time => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(time));
 function weekInputs(){
   return Array.from({length:20},(_,i)=>({name:'file_'+String(i+1).padStart(2,'0')+'.csv',version:'v1',status:i<18?'完成':'失败',reason:i===18?'文件读取超时':i===19?'索引暂不可用':'',records:120+i*13}));
@@ -40,48 +41,44 @@ function weeklyPlan(){
 function seedReview(){
   mvSeedDemo();
   if(!runState.initialized){
-    const p=weeklyPlan();p.id='PLAN-WEEKLY-DEMO';runState.plans[p.id]=p;
-    const r=makeWeek(p,'weekly-review');r.id='RUN-WEEKLY-01';r.batch='BATCH-WEEKLY-01';
-    SESSIONS.unshift({id:'weekly-review',title:weeklyName,at:new Date(r.at).toLocaleDateString('sv-SE')+' 09:00',example:true});
-    CONV['weekly-review']=[{role:'me',text:weeklyText},{role:'ai',text:'上周的文件已完成首轮检查，可以先查看汇总。',cards:[{t:'reviewRun',id:'weekly-card',run:r.id}]}];
     for(const b of MV_BATCH){
       const states={running:'运行中',done:'已完成',partial:'部分成功',blocked:'待补充',queued:'排队中'};
       const entries=Array.from({length:b.all},(_,i)=>({name:'条目 '+(i+1),version:'示例 v1',status:i<b.done?'完成':i<b.done+b.fail?'失败':'等待',reason:i>=b.done&&i<b.done+b.fail?b.note:'',records:null}));
-      record({id:'RUN-'+b.id,name:b.n,source:'批量执行',batch:b.id,state:states[b.st],entries,scope:b.note,at:r.at-3600000});
-    }
-    for(const t of scItems().filter(t=>t.example)){
-      scRuns(t).forEach((history,i)=>{const n=Number(history.say.match(/\d+/)?.[0]||0),failed=history.k==='is-err';
-        const entries=Array.from({length:failed?1:n},(_,j)=>({name:'记录 '+(j+1),status:failed?'失败':'完成',version:'示例 v1',reason:failed?history.say:'',records:null}));
-        record({id:'RUN-'+t.id+'-'+i,name:t.name,source:'定时执行',plan:t.id,entries,state:failed?'失败':'已完成',scope:history.say,at:Date.now()-(i+1)*(t.period==='weekly'?7:1)*86400000});
-      });
+      record({id:'RUN-'+b.id,name:b.n,source:'批量执行',batch:b.id,state:states[b.st],entries,scope:b.note,at:Date.now()-3600000});
     }
     runState.initialized=true;save();
   }
-  const initialRun=getRun('RUN-b1');if(initialRun&&!initialRun.session)initialRun.session='S-09';
-  const x=SESSIONS.find(x=>x.id==='S-09');
-  if(x&&!convOf(x.id).length){
-    CONV[x.id]=[{role:'me',text:x.q||x.title},{role:'ai',text:'演示记录：已整理实测表的样本编号、测量值和单位。当前批次保留了逐条处理状态，可以打开运行检查已完成及失败的条目。',cards:[{t:'reviewRun',id:'sample-R5',run:'RUN-b1'}]}];
-  }
   if(!location.hash)S.route='chat';
-  // 仅为内置示例补正文，保留用户草稿和已有消息。
-  const sampleText={
-    'S-08':'已把候选表的编号与原始输入版本对应。可以先检查缺失列，再查看批量运行中的已完成条目。',
-    'S-07':'这次对话保留了送检清单的整理要求。待补充样本文件后，可检查重复编号并汇总结果。',
-    'S-06':'本次会话登记了检索任务和输入文件名。演示队列中的批次保留了提交状态，可在任务页查看。',
-    'S-05':'这是一条历史任务示例。上次停在核对输入文件及其版本，尚无计算产出。',
-    'S-04':'已登记待分析文件。结构工具尚未接入，可在工具目录查看其输入与输出示例。',
-    'S-03':'已记录分组对照需求。下一步可引用表达矩阵和分组表，核对两份文件的样本编号。',
-    'S-02':'已保存这次研究提问。任务仍缺少输入资料，当前没有计算产出。',
-    'S-01':'已保存研究需求及其方向。该工具处于未接入状态，目录中可以查看静态示例。',
-    'mvdemo-0':'上次检查发现目录引用缺少输入版本，相关批次停在待补充状态。可以先核对文件清单。',
-    'mvdemo-3':'已保存区间清单的整理要求。尚未引用数据表，本次会话没有可下载的计算结果。',
-    'mvdemo-1':'示例评审记录使用同一测试集与基线作比较。尚未提供两组指标，当前可继续补充表格。',
-    'mvdemo-2':'已记录两种划分方式。下一步可引用训练集与测试集清单，检查重复的样本编号。',
-    'mvdemo-4':'已记录需要复核的睡眠分期。可补充标注版本和分期统计表，核对分母及缺失项。'
-  };
-  for(const [id,reply] of Object.entries(sampleText)){
-    const s=SESSIONS.find(s=>s.id===id);
-    if(s&&!convOf(id).length&&!runState.drafts[id])CONV[id]=[{role:'me',text:s.q||s.title},{role:'ai',text:'演示记录：'+reply}];
+  if(!runState.teachingHistory){
+    SESSIONS.length=0;
+    for(const key of Object.keys(CONV))delete CONV[key];
+    chatGroups.length=0;
+    LS.set('chat_groups',chatGroups);
+    LS.set('chat_groups_seeded_v1',true);
+    runState.drafts={};runState.refs={};LS.set('review_drafts',{});
+    for(const run of runs())run.session='';
+    const examples=[
+      ['hemoglobin','人血红蛋白 α 链的功能','https://www.uniprot.org/uniprotkb/P69905/entry\n解释这条蛋白质的功能'],
+      ['linker','设计并解读教学连接肽','给教学演示生成一条 12 个残基、富含甘氨酸和丝氨酸的连接肽。'],
+      ['continuation','查看 DNA 续写示例','用 CEN-201 教学示例展示输入段和新增段。']
+    ];
+    for(const [key,title,question] of examples){
+      const session='example-'+key;
+      SESSIONS.push({id:session,title,at:nowStamp(),example:true});
+      MV_DIR[session]=key==='continuation'?'resist':'protein';
+      const messages=CONV[session]=[];
+      let parent='';
+      for(const step of key==='linker'?[key,'interpretation']:[key]){
+        const item=teachingCases[step],id='RUN-EXAMPLE-'+step;
+        const run=record({id,session,name:item.name,scope:item.scope,source:'对话分析',state:'已完成',entries:[{name:item.id,version:'v1',status:'完成',records:1}]});
+        run.artifact={...item,sourceRun:parent};
+        messages.push({role:'me',text:parent?'请解读刚才生成的 LNK-01。':question},
+          {role:'ai',text:item.scope,cards:[{t:'reviewRun',id:'card-'+step,run:id}]});
+        parent=id;
+      }
+    }
+    S.sid=runState.active=SESSIONS[0].id;S.ask='';S.askFiles=[];S.useTools=[];
+    runState.teachingHistory=true;save();keepNow();
   }
   runState.active=LS.get('review_active',runState.active);
   if(runState.active){S.sid=runState.active;S.ask=runState.drafts[sid()]||'';}

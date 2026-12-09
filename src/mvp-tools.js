@@ -55,7 +55,8 @@ V.shelf=()=>{
  const n=AGENTS.length, on=AGENTS.filter(a=>a.wired).length;
  return `<div class="page">
   <div class="pg-hd"><h1>工具</h1>
-    <p class="t-sm">共 ${n} 个，已接入 ${on} 个。</p></div>
+    <p class="t-sm">对话里 @ 得到的就是这些，一个不多一个不少。
+      共 ${n} 个，已接入 ${on} 个。</p></div>
   ${gs.map(g=>`<section class="mv-sec">
     <h2 class="mv-wb-h">${esc(g.n)}<small class="t-sm"> · ${g.items.length} 个</small></h2>
     <div class="mv-bt-grid">${g.items.map(mvtCard).join('')}</div>

@@ -45,10 +45,10 @@ const MODES=[
  {k:'darkvirome',n:'暗病毒',cand:'votu',ready:0,
   what:'从宏转录组里挖新病毒，并说清楚新到什么程度',
   fields:['ct','novel','rdrp'],
-  bl:'跟最强基线的召回率比（NexoMiner 材料：59.4%）',
+  bl:'跟最强基线的召回率比（病毒暗物质挖掘（NexoMiner）材料：59.4%）',
   verify:{n:'RT-PCR / qPCR 确认',act:'送 RT-PCR 确认',to:null,
     how:'挑代表性基因组设计引物 → RT-PCR / qPCR → 回传 Ct 值；阴性的要复核改判'},
-  tools:['文献检索','案例库','证据链检索'],
+  tools:['文献检索','案例库'],
   /* 注册表里按模态对得上的数据源。暗病毒要的是宏转录组文库，
      注册表里一个都没有——写空数组，不拿一个蛋白库来凑。 */
   src:[],
@@ -62,7 +62,7 @@ const MODES=[
   bl:'跟 mean / linear baseline 比（文献里简单基线常能打赢基础模型）',
   verify:{n:'扰动实验',act:'送扰动实验',to:null,
     how:'挑一批扰动做 Perturb-seq → 实测表达谱 → 和预测、和基线三方并排'},
-  tools:['文献检索','案例库','证据链检索'],
+  tools:['文献检索','案例库'],
   src:['CZ-CELLXGENE'],   // 模态「细胞 · 基因」，正是这个方向要的图谱
   miss:['单细胞图谱取数与细胞系／批次锁定','按扰动划留出集（按细胞划会泄漏）',
         'mean / linear 基线本身要能在产品里跑出来，否则没有可比的对照',
@@ -74,7 +74,7 @@ const MODES=[
   bl:'跟现有注释比：要多找到多少（油菜 RenSeq 把 345 推到 715）',
   verify:{n:'瞬时共表达看 HR',act:'送共表达看 HR',to:null,
     how:'克隆候选 → 在低背景宿主里与效应子共表达 → 记 HR 分级；同时读表达对照'},
-  tools:['文献检索','案例库','证据链检索'],
+  tools:['文献检索','案例库'],
   src:['MAIZE-AMES'],     // 模态「基因」，作物多样性面板，和这个方向同类
   miss:['基因组区间与共线性分析','NLR 位点预测，以及预测结果的人工策展',
         '群体关联（GWAS / 连锁）','表型记载与分级的回传格式',
@@ -86,7 +86,7 @@ const MODES=[
   bl:'跟人类评分者间一致性比（AASM 评分者间信度：一致率 82.6%、κ 0.76）',
   verify:{n:'多名评分者独立评分',act:'送人工评分',to:null,
     how:'挑分歧最大的段落 → 多名评分者各自评 → 回传分阶段一致率与 κ'},
-  tools:['文献检索','案例库','证据链检索'],
+  tools:['文献检索','案例库'],
   src:[],                 // 生理信号的库注册表里一个都没有
   miss:['多中心 PSG 与可穿戴取数，以及跨设备不可比的标注',
         '逐 epoch 分期与五分期混淆矩阵',
@@ -143,7 +143,7 @@ function modeTools(pr){
 const MODE_BASELINES={
  protein:[{kind:'round',n:'上一轮'},
           {kind:'fixed',n:'绝对阈值',need:'要录一个值'}],
- darkvirome:[{kind:'fixed',n:'最强基线召回率',v:0.594,src:'NexoMiner 材料'}],
+ darkvirome:[{kind:'fixed',n:'最强基线召回率',v:0.594,src:'病毒暗物质挖掘（NexoMiner）材料'}],
  vcell:[{kind:'fixed',n:'mean / linear baseline',need:'要先在本产品里跑出基线'}],
  resist:[{kind:'fixed',n:'现有注释数',need:'要录注释版本与条数'}],
  sleep:[{kind:'fixed',n:'人类评分者间一致率',v:0.826,src:'AASM 评分者间信度项目'}]

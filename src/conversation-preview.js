@@ -1,7 +1,7 @@
 // 只汇总对话里留下的引用、任务卡与运行记录。
 function conversationDetails(session){
   const tools=new Set(),tasks=new Set(),sources=new Set(),linkedRuns=new Set();
-  const add=(set,value)=>{if(typeof value==='string' && value.trim())set.add(value.trim());};
+  const add=(set,value)=>{if(typeof value==='string' && value.trim() && !(set===tools&&['证据链检索','Evidence Search','eviden'].includes(value)))set.add(value.trim());};
   const messages=CONV[session.id]||[];
   let updated=session.at;
   const addPlan=p=>{
@@ -10,7 +10,7 @@ function conversationDetails(session){
   };
   for(const ref of runState.refs[session.id]||[])add(sources,ref.name);
   for(const msg of messages){
-    for(const name of msg.usedTools||[])add(tools,name);
+    for(const name of msg.usedTools||[])add(tools,toolDisplayName(name));
     if(msg.at && (!/^\d{4}-/.test(updated)||msg.at>updated))updated=msg.at;
     for(const name of msg.sources||[])add(sources,name);
     if(!msg.sources && msg.role==='me'){
@@ -18,7 +18,7 @@ function conversationDetails(session){
       if(legacy)for(const ref of legacy[1].split('、'))add(sources,ref.split(' · ')[0]);
     }
     for(const step of msg.cot?.steps||[]){
-      if(step.k==='tool' && step.st==='ok')add(tools,step.n);
+      if(step.k==='tool' && step.st==='ok')add(tools,toolDisplayName(step.n));
     }
     for(const card of msg.cards||[]){
       if(card.t==='reviewRun')linkedRuns.add(card.run);
@@ -29,7 +29,7 @@ function conversationDetails(session){
     if(run.session!==session.id && !linkedRuns.has(run.id))continue;
     const batch=mvBatchBy(run.batch),plan=run.plan && getPlan(run.plan);
     add(tasks,plan?.name||run.name);
-    add(tools,run.tool||batch?.tool);
+    add(tools,toolDisplayName(run.tool||batch?.tool));
     addPlan(plan);
     if(run.source==='对话分析'||(run.source==='批量执行'&&!batch)){
       for(const entry of run.entries)add(sources,entry.name);
