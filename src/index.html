@@ -3045,6 +3045,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include protein-engineer.css */
 /* @include mvp-mode.css */
 /* @include mvp-review.css */
+/* @include fasta-file-preview.css */
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -3254,7 +3255,7 @@ const DB={
      fields:['ct','novel','rdrp'],
      /* 对照是这条线的主角：召回率要超过最强基线。59.4% 来自需求方给的 NexoMiner 材料，
         出处写在 src 里，界面上要露出来。 */
-     tcp:{baseline:{kind:'fixed',n:'最强基线召回率',v:0.594,src:'NexoMiner 材料'},
+     tcp:{baseline:{kind:'fixed',n:'最强基线召回率',v:0.594,src:'病毒暗物质挖掘（NexoMiner）材料'},
        primary:{k:'ct',cmp:'<=',v:32},
        constraints:[{k:'novel',cmp:'>=',v:0.50,n:'种级以上新颖'},
                     {k:'rdrp',cmp:'>=',v:0.70,n:'RdRp 比对站得住'}]},
@@ -3334,7 +3335,6 @@ const DB={
      i:'一条结论',o:'证据链',kw:['文献','检索','出处','综述']},
     {k:'SKILL',n:'案例库',cap:null,d:'生命科学',u:'知识库',s:'同类改造的成功与失败案例，含路线、样本规模与周期',
      i:'一条结论',o:'证据链',kw:['案例','知识库','路线','经验']},
-    {k:'SKILL',n:'证据链检索',cap:null,d:'通用',u:'知识库',s:'把结论回溯到计算任务、实验批次与文献',i:'一条结论',o:'证据链',kw:['溯源','证据','复现']}
   ]
 };
 const REFS=['J. Mol. Biol. 2019, 431(4):812','Protein Eng. Des. Sel. 2021, 34:gzab009',
@@ -4081,7 +4081,7 @@ const DOMAINS=[
  {k:'nucleic',n:'核酸',ready:0,unit:'碱基',mol:['dna','rna'],loop:'highthroughput',by:'agent',
   caps:{library:'序列检索',models:'调控强度预测',design:'元件生成',wet:'MPRA 验证'},
   have:['A/C/G/T 与 A/C/G/U 的校验规则（已有）',
-        '基座模型不缺：端砚 SCP 目录里已有 CENO（基因组基础模型，变异效应预测与序列生成）'],
+        '基座模型不缺：端砚 SCP 目录里已有基因序列分析（CENO）模型（基因组基础模型，变异效应预测与序列生成）'],
   miss:['执行主体不同：节点里跑的是 Agent（宏观调控 / 设计 / 执行 / 分析），不是一段一个工具。'
         +'节点模型已经能声明这件事，但产品里还没有接入任何 Agent',
         '闭环形状不同：一轮生成数十万条、MPRA 一次全测，不是小批量逐条送检',
@@ -5241,6 +5241,8 @@ function playCardIn(root){
     CARD_SEEN[id]=1;el.classList.add('is-in');
   });
 }
+let userMessageBody=m=>esc(m.text);
+let replyBody=m=>m.html||esc(m.text);
 function cardHTML(c){const f=CARD[c.t];
   if(!f)return '';
   if(c._skel)return cardSkel(c);
@@ -7270,12 +7272,12 @@ V.chat=()=>{
     <div class="chat-flow">
       ${L.map((m,i)=>m.role==='me'
         ? `<div class="turn turn-me"><span class="turn-g" aria-hidden="true">›</span>
-            <div class="turn-b">${esc(m.text)}</div></div>`
+            <div class="turn-b">${userMessageBody(m)}</div></div>`
         : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
             <div class="turn-b">
               ${m.cot?cardHTML(m.cot):''}
-              ${m.text||m._live?`<p class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
-                >${m.html||esc(m.text)}</p>`:''}
+              ${m.text||m._live?`<div class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
+                >${replyBody(m)}</div>`:''}
               ${(m.cards||[]).map(cardHTML).join('')}
               ${m.fix==='set'?'<div class="st-offer"><button class="btn st-offer-b" type="button" data-go="set">去配置模型接入</button></div>':''}
               ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,typeof gsCurrentPid==='function'?gsCurrentPid():''):''}
@@ -10283,12 +10285,12 @@ V.project=()=>{
       ${L.length?`<div class="pjx-flow">
         ${L.map((m,i)=>m.role==='me'
           ? `<div class="turn turn-me"><span class="turn-g" aria-hidden="true">›</span>
-              <div class="turn-b">${esc(m.text)}</div></div>`
+              <div class="turn-b">${userMessageBody(m)}</div></div>`
           : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
               <div class="turn-b">
                 ${m.cot?cardHTML(m.cot):''}
-                ${m.text||m._live?`<p class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
-                  >${m.html||esc(m.text)}</p>`:''}
+                ${m.text||m._live?`<div class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
+                  >${replyBody(m)}</div>`:''}
                 ${(m.cards||[]).map(cardHTML).join('')}
                 ${m.fix==='set'?'<div class="st-offer"><button class="btn st-offer-b" type="button" data-go="set">去配置模型接入</button></div>':''}
                 ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,p.id):''}
@@ -11378,7 +11380,7 @@ const SHELF_MORE=(()=>{
    md('ESM-IF1','des','Meta','逆折叠，给主链设计序列','主链结构','序列'),
    md('ProtGPT2','des','Ferruz 等','蛋白序列生成','提示序列','序列'),
    md('Evo','des','Arc Institute','基因组尺度的 DNA 语言模型','DNA 序列','序列 / 打分'),
-   md('CENO','func','上海人工智能实验室','基因组基础模型，变异效应预测与序列生成','DNA 序列','打分 / 序列'),
+   md('基因序列分析（CENO）','func','上海人工智能实验室','基因组基础模型，变异效应预测与序列生成','DNA 序列','打分 / 序列'),
    md('DiffDock','des','MIT','小分子对接的扩散模型','受体 + 配体','结合构象')];
 })();
 V.shelf=()=>{
@@ -18906,7 +18908,7 @@ function act(a,el){
   if(a==='askfile'){
     /* 第二版：附件不只是「从电脑上传」。资料空间里已有的文件、要拿去训练的表格，都从这里进 */
     const html='<button class="menu-i is-go" type="button" data-go="__up"><span class="ck"></span><span><span class="nm">上传文件</span><span class="sb">从这台电脑选</span></span></button>'
-      +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">从资料空间选</span><span class="sb">已上传过的文献与数据</span></span></button>'
+      +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+(MVP?'从数据库引用':'从资料空间选')+'</span><span class="sb">'+(MVP?'个人收藏、任务结果和导入文件':'已上传过的文献与数据')+'</span></span></button>'
       +'<button class="menu-i is-go" type="button" data-go="__ds"><span class="ck"></span><span><span class="nm">上传数据集</span><span class="sb">表格整理成可训练的数据集</span></span></button>';
     menu(el,html,v=>{
       if(v==='__up'){const f=document.getElementById('askfile');if(f)f.click();return}
@@ -21340,6 +21342,22 @@ if(MVP){
 /* @include mvp-review.js */
 /* @include conversation-preview.js */
 /* @include mvp-review-actions.js */
+/* @include hemoglobin-views.js */
+/* @include teaching-library.js */
+/* @include mini-protein-example.js */
+/* @include dna-example.js */
+/* @include large-fasta-example.js */
+/* @include database-picker.js */
+/* @include tcell-fixture.js */
+/* @include tcell-preview.js */
+/* @include cell-distribution.js */
+/* @include virtual-cell-example.js */
+/* @include dataset-workspace.js */
+/* @include cellchain.js */
+/* @include start-guide.js */
+/* @include tool-details.js */
+/* @include fasta-file-preview.js */
+/* @include vc-benchmark.js */
 }
 labInit();
 rsLoad();

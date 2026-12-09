@@ -31,11 +31,11 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[pick('chat','新建对话'),['tasklist','任务',MV_IC.batch,'任务']].filter(Boolean);
+  const A=[pick('chat','新建对话'),['tasklist','批量任务',MV_IC.batch,'批量任务']].filter(Boolean);
   GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
   Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
   NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
-  const C=[pick('data'),pick('shelf','工具')].filter(Boolean);
+  const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
@@ -406,12 +406,6 @@ function mvFixScheduleCopy(){
 function mvSeedDemo(){
  if(!MVP||mvSeedDemo.done)return;mvSeedDemo.done=1;
  try{
-  MV_DEMO_CHATS.forEach(([k,title,at],i)=>{
-   const id='mvdemo-'+i;
-   if(SESSIONS.some(x=>x.id===id))return;
-   MV_DIR[id]=k;
-   SESSIONS.push({id,title,at,pid:'',example:true});
-  });
   if(typeof stLoad==='function')stLoad();
   /* 四条示例定时任务分到四个方向上，省得筛选看起来没反应 */
   const dirs=['protein','darkvirome','vcell','sleep'];
@@ -457,10 +451,10 @@ let MV_BATCH=[
  {id:'b3',n:'同源序列批量检索',k:'protein',st:'queued',tool:'同源检索',
   all:48,done:0,fail:0,at:'今天 11:20',from:'检索同源序列',
   note:'48 条序列各查一次同源'},
- {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'证据链检索',
+ {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'病毒暗物质挖掘',
   all:1260,done:0,fail:0,at:'11-29 15:12',from:'这批 vOTU 里哪些是科级新',
   note:'vOTU 表未接入，该批次无法提交'},
- {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'证据链检索',
+ {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'虚拟细胞',
   all:320,done:296,fail:24,at:'11-25 10:31',from:'这个扰动的预测和 mean baseline 比怎么样',
   note:'24 条缺对照，未产出结果'}
 ];

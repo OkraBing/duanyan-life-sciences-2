@@ -6,12 +6,15 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const artifacts=runs().filter(r=>r.session===sid()&&count(r,'完成'));
-  if(!artifacts.length&&!convDocs().length)return '';
-  return (convDocs().length?baseOutBar(true):'')+(artifacts.length?'<details class="rw-thread-files"><summary>本次对话的产出（'+artifacts.length+'）</summary>'+artifacts.map(r=>btn(outputName(r),'output',r.id)).join('')+'</details>':'');
+  const docs=convDocs(),name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
+  const files=docs.map(d=>fileBox({k:'out.'+d.key,name:d.name,inline:1,note:d.note||'',make:d.make,dl:'data-docdl="'+esc(d.key)+'"'})).join('');
+  const label='本次对话的产出';
+  return '<header class="rw-chat-title"><strong title="'+esc(name)+'">'+esc(name)+'</strong><details class="rw-output-menu"><summary aria-label="'+label+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M15 5v14"/></svg><span class="rw-output-tip" role="tooltip">'+label+'</span></summary><div class="rw-output-list">'+(files+artifacts.map(r=>btn(outputName(r),'output',r.id)).join('')||hint('当前对话暂无产出'))+'</div></details></header>';
+
 };
 const previousSnap=keepSnap;
 keepSnap=(bodyLimit,sessionLimit)=>previousSnap(bodyLimit,Math.max(sessionLimit,SESSIONS.length));
-const examples=[['建立每周质量汇总',weeklyText],['检查一批数据文件','批量检查数据文件的质量'],['比较两次运行结果','比较两次运行结果']];
+const examples=[['检查一批数据文件','批量检查数据文件的质量'],['比较两次运行结果','比较两次运行结果']];
 function referenceChips(){
   return (runState.refs[sid()]||[]).map(ref=>'<span class="rw-ref" title="'+esc(ref.id+' · '+ref.version)+'">'+esc(ref.name)+' · '+esc(ref.version)+btn('×','removeRef',ref.id,'quiet')+'</span>').join('');
 }
@@ -29,11 +32,10 @@ composer=function(){
   return t.innerHTML;
 };
 V.chat=()=>{
-  const x=SESSIONS.find(x=>x.id===sid()),msgs=convOf();
-  if(msgs.length)return '<div class="rw-chat-title"><strong>'+esc(x?.title||'研究对话')+'</strong></div>'+originalChat();
-  const label=x?(x.groupDraft||runState.drafts[sid()]||runState.refs[sid()]?.length?'尚未发送的草稿':'历史内容暂不可用'):'';
-  return '<div class="rw-home"><div class="rw-home-inner">'+(label?'<p class="rw-draft-state">'+esc(label)+'</p>':'')+'<h1>'+esc(x?.title||'你想分析什么？')+'</h1>'+
-    composer()+'<div class="rw-examples">'+examples.map(([text,value])=>btn(text,'example',value)).join('')+'</div></div></div>';
+  const msgs=convOf();
+  if(msgs.length)return originalChat();
+  return '<div class="rw-home"><div class="rw-home-inner">'+startGuide()+'</div></div>';
+
 };
 openSession=x=>selectThread(x.id);
 newChat=function(){originalNew();runState.active=sid();S.ask='';save();};
@@ -60,14 +62,29 @@ function searchDatabase(text){
     if(terms.every(term=>hay.includes(term)))matches.push(source+' · '+name);
   }
   for(const d of ALL_DSETS())collect('我的数据集',d.n||d.name||d.id,[d.id]);
-  for(const r of CXG.rows)collect('CZ CELLxGENE Discover',r.t,[r.id,r.org,r.tis,r.dis,r.asy,r.cite]);
-  for(const r of SCP.rows)collect('scPerturb',r.f,[r.t,r.pt,r.org,r.meth,r.tis,r.dis]);
+  for(const d of ccCatalog)collect('公共数据集','CellChain · '+d.name,[d.desc,d.source,'虚拟细胞']);
   if(!matches.length)return '我的数据集和本地公共目录快照中没有找到「'+query+'」。可换用数据集名称、编号或关键词。';
   const preview=matches.slice(0,10);
   return '我的数据集和本地公共目录快照共匹配 '+matches.length+' 条'+(preview.length<matches.length?'，以下为前 '+preview.length+' 条':'')+'。\n\n'+preview.join('\n');
 }
+// 教学快照固定输入和输出；运行、对话和下载共用快照版本。
+const teachingCases={
+  hemoglobin:{id:'P69905',name:'蛋白质功能解读',scope:'UniProt P69905 · 人血红蛋白 α 链 · 142 aa',file:'P69905.md',body:'来源注释（UniProt P69905）：人血红蛋白 α 链参与氧运输。\n\n模型解读（本地示例）：α 链是血红蛋白的一个亚基，其功能与血红素及其他亚基有关。'},
+  linker:{id:'LNK-01',name:'教学连接肽设计',scope:'教学需求 · 1 条 · 12 aa · 富含 G/S',file:'LNK-01.fasta',body:'>LNK-01\nGGGGSGGGGSGS'},
+  interpretation:{id:'LNK-01',name:'候选功能解读',scope:'LNK-01 · v1 · 12 aa',file:'LNK-01.md',body:'输入候选 GGGGSGGGGSGS，共 12 个残基，其中 9 个甘氨酸、3 个丝氨酸。来源为教学设计快照，未进行实验验证。'},
+  continuation:{id:'CEN-201',name:'DNA 续写示例',scope:'ACGTTCAGGTCA · 1 条 · 输入 12 bp，新增 8 bp',file:'CEN-201.fasta',body:'>CEN-201\nACGTTCAGGTCATACGGTAC'}
+};
+function teachingConfirm(key,parent=''){
+  push({role:'ai',text:'请确认本次分析的输入和参数。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
+}
+CARD.teachingConfirm=c=>{
+  const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);
+  return '<section class="rw-run-card"><small>输入快照 · 本地演示</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看运行','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
+};
 agentSend=function(){
   const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;
+  const teaching=/\bP69905\b/i.test(text)?'hemoglobin':/12\s*个?残基/.test(text)&&/连接肽/.test(text)?'linker':/ACGTTCAGGTCA/i.test(text)&&/8\s*bp/i.test(text)?'continuation':'';
+  if(teaching){acceptMessage(text);teachingConfirm(teaching);return;}
   if(S.useTools?.includes('数据库检索')){
     acceptMessage(text);
     push({role:'ai',text:searchDatabase(text),usedTools:['数据库检索']});
@@ -75,13 +92,6 @@ agentSend=function(){
   }
   const refs=runState.refs[sid()]||[];
   const attachments=(S.askFiles||[]).map(n=>({id:'file/'+n,name:n,version:'本次附件',catalog:false}));
-  if(/每周|每星期|每天/.test(text)){
-    acceptMessage(text);const p=weeklyPlan(),day=text.match(/(?:每周|每星期)([一二三四五六日天])/),hour=text.match(/(\d{1,2})\s*(?:点|[:：时])\s*(\d{1,2})?/);
-    p.period=text.includes('每天')?'daily':'weekly';if(day)p.weekday=Math.max(0,'日一二三四五六'.indexOf(day[1]));
-    if(hour)p.time=String(Math.min(23,Number(hour[1])+(/下午|晚上/.test(text)&&Number(hour[1])<12?12:0))).padStart(2,'0')+':'+String(Math.min(59,Number(hour[2]||0))).padStart(2,'0');
-    if(!/质量|汇总/.test(text))p.name=text.slice(0,30);p.content=text;p.sources=refs.map(x=>x.name).join('、')||(/上周/.test(text)?'上周新增的数据文件':'示例文件清单');
-    push({role:'ai',text:'请确认数据范围、执行时间和预期产出。启用后可查看一次已发生的演示运行。',cards:[{...p,t:'reviewPlan',scope:p.sources,plan:p.id}]});save();render();return;
-  }
   if(/差在哪|差异|比较两次|区别/.test(text)&&(/两次|运行|汇总/.test(text)||refs.some(x=>x.run))){
     const ref=refs.find(x=>x.run),current=getRun(ref?.run)||runs().find(r=>r.session===sid());
     const base=current?.parent?getRun(current.parent):current,child=base&&runs().find(x=>x.parent===base.id);
@@ -102,31 +112,11 @@ agentSend=function(){
   if(refs.length){acceptMessage(text);push({role:'ai',text:'已引用 '+refs.map(x=>x.name).join('、')+'。'+(refs.some(x=>x.catalog)?'当前引用的是公共目录快照，可查看来源和版本。':'可以查看汇总、检查文件质量，或比较两次运行结果。')});save();render();return;}
   setDraft('');const t=document.getElementById('ask');if(t)t.value=text;S.ask=text;originalSend();
 };
-function confirmPlan(id){
-  const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.t==='reviewPlan'&&c.id===id);if(!c||getPlan(id))return;
-  const {t,plan,scope,...p}=c;runState.plans[id]=p;const r=makeWeek(p,sid());
-  push({role:'ai',text:'计划已启用。以下是按当前配置回放的一次历史演示运行。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();
-}
 function formDialog(name,html,submit,callback){
   const d=document.createElement('dialog');d.className='rw-dialog';d.innerHTML='<form><h2>'+esc(name)+'</h2>'+html+
     '<div class="rw-dialog-actions"><button type="button" class="rw-btn" data-cancel>取消</button><button class="rw-btn primary">'+esc(submit)+'</button></div></form>';
   const opener=document.activeElement;document.body.append(d);d.querySelector('[data-cancel]').onclick=()=>d.close();
   d.onclose=()=>{d.remove();if(opener?.isConnected)opener.focus();};d.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));d.close();callback(values);};d.showModal();return d;
-}
-function planForm(id){
-  const p=getPlan(id)||weeklyPlan(),input=(name,v,type='text')=>'<input required name="'+name+'" type="'+type+'" value="'+esc(v||'')+'">';
-  const values=(list,v)=>list.map(([k,n])=>'<option value="'+k+'" '+(String(k)===String(v)?'selected':'')+'>'+n+'</option>').join('');
-  formDialog(id?'修改计划':'新建定时计划',field('计划名称',input('name',p.name))+field('任务说明',input('content',p.content))+field('数据范围',input('sources',p.sources))+
-    field('周期','<select name="period">'+values(Object.entries(ST_PERIODS),p.period)+'</select>')+
-    '<div class="rw-form-row">'+field('星期','<select name="weekday">'+values([...('日一二三四五六')].map((n,i)=>[i,'周'+n]),p.weekday)+'</select>')+
-    field('时间',input('time',p.time,'time'))+'</div>'+field('时区','<select name="zone">'+options(ST_ZONES,p.zone)+'</select>')+
-    field('每月日期','<input name="monthday" type="number" min="1" max="31" value="'+(p.monthday||1)+'">')+
-    field('单次执行日期','<input name="date" type="date" value="'+esc(p.date||'')+'">')+hint('产出为质量汇总表。调度使用本地演示数据。'), '保存计划',v=>{
-      const next={...p,...v,weekday:Number(v.weekday),monthday:Number(v.monthday)};
-      if(!persistPlan(next))return;if(!id&&next.content===weeklyText)makeWeek(next,'');save();showPlan(next.id);
-    });
-  const d=document.querySelector('.rw-dialog[open]'),sel=d.querySelector('[name=period]');
-  const update=()=>{for(const [k,v] of [['weekday','weekly'],['monthday','monthly'],['date','once']]){const el=d.querySelector('[name='+k+']');el.closest('label').hidden=sel.value!==v;el.required=sel.value===v;}};sel.onchange=update;update();
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');
@@ -145,29 +135,69 @@ function batchWizard(thread='',text=''){
   });
 }
 function showRun(id){
+  const r=getRun(id);
+  if(r&&!noticeIsRead(r)){markNoticeRead(r);save();}
   if(S.route!=='runview'){ui.origin=S.route;ui.scroll=view.scrollTop;}
-  ui.run=id;ui.items='全部';ui.limit=30;remember();go('runview');
+  ui.run=id;ui.sampleQuery='';ui.items='全部';ui.limit=30;remember();go('runview');
 }
 function showPlan(id){if(S.route==='tasklist')ui.scroll=view.scrollTop;ui.plan=id;remember();go('scheduledetail');}
 function showList(){remember();go('tasklist');view.scrollTop=ui.scroll||0;}
-function notifyPage(){return page(title('通知','本地演示 · 需要处理的运行')+runTable(runs().filter(r=>['部分成功','失败','待补充'].includes(r.state)))+'<h2>运行动态</h2>'+runTable(runs().filter(r=>r.state==='已完成'&&(r.parent||getPlan(r.plan)?.notify))));}
-V.runview=runDetail;V.tasklist=taskPage;V.scheduledetail=planPage;V.batchdetail=batchPage;V.runnotices=notifyPage;
+function noticeRuns(){
+  return runs().filter(r=>!r.plan&&r.source!=='定时执行'&&(r.batch||r.session||r.parent));
+}
+// Preserve reads from the previous inbox, which stored only the run ID.
+const noticeReads=runState.noticeReads||=Object.fromEntries(
+  (runState.read||[]).map(id=>[id,getRun(id)?.state||''])
+);
+function noticeIsRead(r){return noticeReads[r.id]===r.state;}
+function markNoticeRead(r){noticeReads[r.id]=r.state;}
+function noticeSummary(r){
+  const done=count(r,'完成'),total=r.entries.length;
+  if(r.state==='待补充')return r.need||r.scope||'请补充任务输入。';
+  if(r.state==='部分成功'||r.state==='失败'){
+    const failed=count(r,'失败'),invalid=count(r,'输入有误');
+    const reason=r.entries.find(e=>e.reason)?.reason;
+    return [done+' / '+total+' 项完成',failed&&failed+' 项失败',invalid&&invalid+' 项输入有误',reason].filter(Boolean).join(' · ');
+  }
+  if(r.state==='已完成')return (r.virtualCell||r.artifact?.file)?'结果文件 · '+outputName(r):done+' / '+total+' 项完成';
+  if(r.state==='排队中')return total+' 项输入等待执行';
+  return done+' / '+total+' 项完成';
+}
+function notifyPage(){
+  const records=noticeRuns().sort((a,b)=>b.at-a.at);
+  const groups=[
+    ['待处理',['待补充','部分成功','失败']],
+    ['进行中',['排队中','运行中']],
+    ['已结束',['已完成','已停止']]
+  ];
+  const sections=groups.map(([label,states])=>{
+    const items=records.filter(r=>states.includes(r.state));
+    if(!items.length)return '';
+    return '<section class="rw-notices"><h2>'+label+' <small>'+items.length+'</small></h2><ul>'+items.map(r=>{
+      const unread=!noticeIsRead(r);
+      return '<li><button class="rw-notice" type="button" data-rw="run" data-id="'+esc(r.id)+'">'+
+        '<span class="rw-notice-dot'+(unread?' unread':'')+'" aria-label="'+(unread?'未读':'已读')+'"></span>'+
+        '<span class="rw-notice-body"><span class="rw-notice-title"><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</span>'+
+        '<span class="rw-notice-summary">'+esc(noticeSummary(r))+'</span></span>'+
+        '<span class="rw-notice-meta">'+esc(r.source)+'<br>提交于 '+stamp(r.at)+'</span></button></li>';
+    }).join('')+'</ul></section>';
+  }).join('');
+  return page(title('通知','',records.some(r=>!noticeIsRead(r))?btn('全部标为已读','readNotices'):'')+
+    (sections||hint('暂无任务通知。')));
+}
+V.runview=runDetail;V.tasklist=taskPage;V.schedules=V.schedulenew=V.scheduledetail=taskPage;V.batchdetail=batchPage;V.runnotices=notifyPage;
 NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAVNAME.runnotices='通知';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxMenu=()=>go('runnotices');
-inboxUnread=()=>runs().filter(r=>['部分成功','失败','待补充'].includes(r.state)&&!runState.read.includes(r.id)).length;
+inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
 function mineData(){
-  const outputs=runs().filter(r=>count(r,'完成')>0).sort((a,b)=>b.at-a.at);
-  const mine=ALL_DSETS(); 
-  return (outputs.length?table(['名称','来源运行','版本','状态'],outputs.map(r=>tr([
-    btn(outputName(r),'output',r.id,'link'),btn(r.id,'run',r.id,'link'),'v1',tag('可引用')]))):hint('暂无分析产出。'))+
-    (mine.length?table(['已添加的数据','编号 / 版本','就绪状态','操作'],mine.map(d=>tr([esc(d.n||d.name||d.id),esc(d.id)+' · '+esc(d.fp||d.at||'v1'),esc(dsSt(d)[0]),btn('引用到当前对话','refDataset',d.id)]))):'');
+  return datasetWorkspace();
+
 }
-const originalData=V.data;
-V.data=()=>DBT.tab==='pub'?originalData():page(title('数据库')+'<div class="db-tabs"><button class="db-tab" data-dbtab="pub">公共数据源</button><button class="db-tab on" data-dbtab="mine">我的数据集</button></div>'+mineData());
+V.data=()=>page(title('数据库')+'<div class="db-tabs" role="tablist">'+[['mine','我的数据集'],['pub','公共数据集']].map(([key,name])=>'<button role="tab" aria-selected="'+(DBT.tab===key)+'" class="db-tab'+(DBT.tab===key?' on':'')+'" data-dbtab="'+key+'">'+name+'</button>').join('')+'</div>'+(DBT.tab==='pub'?ccList():mineData()));
 cxgAsk=id=>{const x=CXG.rows.find(x=>x.id===id);if(x)addRef({id:'cellxgene/'+id,name:x.t,version:CXG.at||'目录快照',catalog:true});};
 scpAsk=id=>{const x=SCP.rows.find(x=>x.f===id);if(x)addRef({id:'scPerturb/'+id,name:x.f,version:SCP.ver||SCP.at||'目录快照',catalog:true});};
 // 输入框内的工具选择器与目录使用同一份可用性。
-atSkills=()=>sceneTools.map(t=>({k:'review-tool:'+t.key,n:t.name,s:t.scene||'通用工具',kind:'工具'}));
+atSkills=()=>sceneTools.map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),s:t.scene||'通用工具',kind:'工具'}));
 const originalAtPick=atPick;
 atPick=function(i){
   const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return originalAtPick(i);
@@ -176,21 +206,20 @@ atPick=function(i){
   if(tok)setDraft(el.value.slice(0,tok.start)+el.value.slice(el.selectionStart));
   AT.open=false;chooseSceneTool(key);
 };
-toolMenu=el=>menu(el,sceneTools.map(t=>'<button class="menu-i" data-pick="'+t.key+'">'+toolIcon(t.key)+esc(t.name)+'</button>').join(''),chooseSceneTool);
+toolMenu=el=>menu(el,sceneTools.map(t=>'<button class="menu-i" data-pick="'+t.key+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join(''),chooseSceneTool);
 V.shelf=toolShelf;
-const featureNames={chat:'新建对话',tasklist:'任务',data:'数据库',shelf:'工具',apikey:'API Key'};
+const featureNames={chat:'新建对话',tasklist:'任务',data:'数据库',shelf:'专家工具',apikey:'API Key'};
 GS_FEATURES.splice(0,GS_FEATURES.length,...GS_FEATURES.filter(f=>['chat','tasklist','data','shelf','apikey'].includes(f.id)));
 gsIndex=()=>{
  const rows=GS_FEATURES.map(f=>({kind:'功能',key:'f:'+f.id,label:featureNames[f.id],sub:'侧栏入口',open:f.id==='chat'?newChat:()=>go(f.id),feature:f,hay:[featureNames[f.id],...f.alias].join(' ').toLowerCase()}));
  const add=(kind,id,name,sub,open)=>rows.push({kind,key:id,label:name,sub,open,hay:(name+' '+sub).toLowerCase()});
  SESSIONS.filter(s=>!s.arch).forEach(s=>add('对话','s:'+s.id,s.title,s.at,()=>selectThread(s.id)));
- plans().forEach(p=>add('定时任务',p.id,p.name,stPlan(p),()=>showPlan(p.id)));
  ALL_DSETS().forEach(d=>add('数据集',d.id,d.name||d.n||d.id,d.id,()=>{DBT.tab='mine';go('data');}));
  for(const [id,name] of [['cxg','CZ CELLxGENE Discover'],['scp','scPerturb']])add('数据集','catalog-'+id,name,'公共目录快照',()=>go(id));
  runs().forEach(r=>{add('运行',r.id,r.name,r.id+' · '+r.state,()=>showRun(r.id));if(count(r,'完成'))add('数据集',outputId(r),outputName(r),r.id,()=>openOutput(r));});
  return rows;
 };GS_ORDER.push('运行');
-function openOutput(r){const d=formDialog('产物预览',outputPreview(r)+btn('来源运行','run',r.id),'关闭',()=>{});d.querySelector('[data-cancel]').hidden=true;}
+function openOutput(r){if(r.virtualCell){showRun(r.id);return;}const d=formDialog('产物预览',outputPreview(r)+btn('来源运行','run',r.id),'关闭',()=>{});d.querySelector('[data-cancel]').hidden=true;}
 const originalKeyPage=V.apikey;
 V.apikey=()=>{
  const t=document.createElement('template');t.innerHTML=originalKeyPage();

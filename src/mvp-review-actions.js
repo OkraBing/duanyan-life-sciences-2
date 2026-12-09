@@ -1,22 +1,59 @@
-function setPlanState(ids,enable){
-  const apply=()=>{for(const id of ids){const p=getPlan(id);if(p)persistPlan({...p,enabled:enable});}selected.clear();render();};
-  if(enable)apply();
-  else formDialog('暂停后续触发',hint('已开始的运行会继续。历史运行及已有产物仍可查看。'),'确认暂停',apply);
-}
-function exportOutput(r){
-  const csv=s=>{let v=String(s??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+function csvCell(s){let v=String(s??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+function outputBlob(r){
+
   const data=[['文件 / 条目','输入版本','记录数（条）','检查结果'],...r.entries.filter(e=>e.status==='完成').map(e=>[e.name,e.version,e.records,'通过'])];
-  let body='\uFEFF'+data.map(row=>row.map(csv).join(',')).join('\r\n'),type='text/csv;charset=utf-8';
+  let body='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n'),type='text/csv;charset=utf-8';
   if(r.format==='report'){body='# '+r.name+'\n\n'+reportBody(r)+'\n\n来源运行 '+r.id+'\n'+r.entries.map(e=>e.name+' · '+e.version).join('\n');type='text/markdown;charset=utf-8';}
   if(r.format==='chart'){body=chartBody(r);type='image/svg+xml;charset=utf-8';}
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type}));a.href=url;a.download=outputName(r);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(r.artifact){body=r.artifact.body+'\n';type='text/plain;charset=utf-8';}
+  return new Blob([body],{type});
+}
+function exportOutput(r){if(r.virtualCell){const a=document.createElement("a");a.href=(location.pathname.includes("/mvp/")?"../":"")+"assets/cases/"+outputName(r);a.download=outputName(r);a.click();return;}downloadDatasetBlob(outputBlob(r),outputName(r));}
+function downloadDatasetBlob(blob,name){
+  const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportEntryList(id,failedOnly){
+  const r=getRun(id),entries=failedOnly?r.entries.filter(e=>e.status==='失败'):r.entries;
+  const rows=[['输入名称或编号','版本','状态','记录数','得分','原因'],...entries.map(e=>[e.name,e.version,e.status,e.records,e.score,e.reason])];
+  const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+  exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
 }
 function changeTab(t){Object.assign(ui,{tab:t,status:'全部',query:'',source:'全部',scroll:0});managing=false;selected.clear();showList();}
 const actions={
-  tab:changeTab,list:showList,run:id=>{if(!runState.read.includes(id)){runState.read.push(id);save();}showRun(id);},plan:showPlan,batch:id=>{ui.batch=id;remember();go('batchdetail');},
+  entryResult:key=>{
+    const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
+    const body=e.name+' · '+e.version+' · '+e.status+(e.records!=null?' · '+e.records+' 条记录':'')+(e.score!=null?' · 得分 '+e.score:'');
+    const single={...r,entries:[e]};
+    if(r.teachingMethod)batchProduct(single);
+    const content=r.largeFasta&&e.rubricScores
+      ?[e.name+' · 基因序列分析模拟评分',...fastaRubric.map((d,i)=>d.label+'（'+d.weight+'%） '+e.rubricScores[i]),'加权总分 '+e.score].join('\n')
+      :single.teachingMethod?single.artifact.body:body;
+    formDialog(e.name,'<pre style="white-space:pre-wrap">'+esc(content)+'</pre>','下载此项结果',()=>exportOutput({entries:[],artifact:{file:id+'-'+(Number(index)+1)+'.txt',body:content}}));
+  },
+  entryRetry:key=>{
+    const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
+    if(e.status!=='失败'||runs().some(x=>x.parent===id))return;
+    const wasActive=['排队中','运行中','待补充','已停止'].includes(r.state);
+    r.retryLog||=[];r.retryLog.push({name:e.name,reason:e.reason,at:Date.now()});
+    e.status='完成';e.reason='';e.retried=true;
+    if(!wasActive)r.state=r.entries.every(x=>x.status==='完成')?'已完成':'部分成功';
+    if(r.teachingMethod)batchProduct(r);
+    save();render();
+  },
+  entryCsv:id=>exportEntryList(id,false),failedCsv:id=>exportEntryList(id,true),
+  teachingStart:id=>{
+    const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.t==='teachingConfirm'&&c.id===id);
+    if(!c||runs().some(r=>r.confirmation===id))return;
+    const a=teachingCases[c.key],r=record({name:a.name,scope:a.scope,source:'对话分析',session:sid(),state:'已完成',entries:[{name:a.id,version:'v1',status:'完成',records:1}]});
+    r.confirmation=id;r.artifact={...a,sourceRun:c.parent};
+    push({role:'ai',text:'本次教学示例已完成。',cards:[{t:'reviewRun',run:r.id,id:uid('card')}]});save();render();
+  },
+  teachingTail:id=>{const r=getRun(id);exportOutput({...r,artifact:{file:'CEN-201-tail.fasta',body:'>CEN-201-tail\nTACGGTAC'}});},
+  teachingInterpret:id=>{acceptMessage('解读此候选：LNK-01 · v1');teachingConfirm('interpretation',id);},
+  readNotices:()=>{noticeRuns().forEach(markNoticeRead);save();render();},
+  tab:changeTab,list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';if(route&&route!=='tasklist'&&V[route])go(route);else showList();},
-  createPlan:()=>planForm(),editPlan:planForm,createBatch:()=>batchWizard(),toggle:id=>setPlanState([id],!getPlan(id).enabled),
-  manage:()=>{managing=!managing;selected.clear();render();},bulk:v=>setPlanState([...selected],v==='启用'),confirmPlan,
+  createBatch:()=>batchWizard(),
   retry:id=>{const child=retryRun(getRun(id));if(child)showRun(child.id);},
   stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已经完成的结果与失败记录会保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'演示 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='本地演示文件清单 v1';r.state='排队中';save();render();},

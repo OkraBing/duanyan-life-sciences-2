@@ -140,10 +140,10 @@ function cxgCopy(id){
   else prompt('复制这个链接：',r.u);
 }
 
-/* 数据库这一页做成两个页签：公共数据源 / 我的数据集。
+/* 数据库这一页做成两个页签：公共数据集 / 我的数据集。
    原先是我的源卡叠在完整版那张资源页上面，两层东西挤在一起，中间也没有分界。
    现在公共源是这一页自己的内容，完整版那一页收进第二个页签。 */
-const DBT={tab:'pub'};
+const DBT={tab:'mine',section:'favorites'};
 function dbSrcCard(o){
  return '<article class="mv-bt db-card">'
   +'<div class="row" style="gap:var(--s2);align-items:center">'
@@ -160,22 +160,11 @@ function dbSrcCard(o){
   +'</article>';
 }
 function dbFmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
-function dbPubPage(){
- const a={n:'CZ CELLxGENE Discover',sub:'单细胞图谱',go:'cxg',
-  stats:[['数据集',dbFmt(CXG.total)],['细胞',(CXG.cells/1e8).toFixed(2)+' 亿'],
-         ['空间转录组',CXG.spatial]],
-  note:'带扰动标注的只有 <b class="num">'+CXG.perturb+'</b> 个，不足以支撑扰动预测'};
- const b={n:'scPerturb',sub:'带扰动标注的单细胞数据',go:'scp',
-  stats:[['研究',SCP.studies],['文件',SCP.files],['体积',(SCP.bytes/1e9).toFixed(1)+' GB']],
-  note:SCP_BRANCH.map(([k,n])=>esc(n)+' <b class="num">'+scpCount(k)+'</b>').join(' · ')
-    +'，另有 <b class="num">'+SCP.comb+'</b> 个组合扰动'};
- return '<div class="mv-srcs">'+dbSrcCard(a)+dbSrcCard(b)+'</div>'
-  +'<p class="t-sm db-foot">快照于 '+esc(CXG.at)+' · 目录可浏览、链接可引用。计算需要已就绪的输入文件。</p>';
-}
+function dbPubPage(){return ccList();}
 const dbOriginalData=V.data;
 V.data=()=>{
  if(!MVP)return dbOriginalData();
- const tabs=[['pub','公共数据源'],['mine','我的数据集']];
+ const tabs=[['pub','公共数据集'],['mine','我的数据集']];
  const head='<div class="pg-hd"><h1>数据库</h1></div>'
   +'<div class="db-tabs" role="tablist">'+tabs.map(([k,n])=>
     '<button type="button" class="db-tab'+(DBT.tab===k?' on':'')+'" data-dbtab="'+k+'"'
