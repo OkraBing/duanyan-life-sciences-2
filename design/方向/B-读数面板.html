@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>方向 B · 读数面板</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* ── 方向 B：读数面板 ─────────────────────────────────────────
+   主张：研究员要的先是**读数**，再是叙述。
+   所以把结论里的量提到最上面做一条读数带，正文退成一段短摘要，
+   图和表并排放，整页像一份仪器输出，不像一段聊天。
+
+   和 A 的区别：A 是一份要从头读到尾的记录，B 是一眼扫完再往下钻。
+   密度更高、横向结构更强，适合屏大、看得快的人。 */
+.wrap{padding:0 var(--s7) var(--s9);max-width:72rem;margin:0 auto}
+.ask{margin:0 0 var(--s5);font-size:15px;color:var(--ink-3);display:flex;gap:var(--s3);align-items:baseline}
+.ask b{font-size:11px;color:var(--ink-4);font-family:var(--mono);flex:0 0 auto}
+
+/* 执行过程：横向流水条，八段挤在一行 */
+.pipe{display:flex;gap:2px;margin:0 0 var(--s6);align-items:stretch}
+.pipe .p{flex:1;min-width:0;border-top:2px solid var(--line);padding:7px 0 0}
+.pipe .p.key{border-top-color:var(--dry)}
+.pipe .k{display:block;font-size:10px;color:var(--ink-4);font-family:var(--mono)}
+.pipe .n{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pipe .ms{display:block;font-size:10px;color:var(--ink-4);font-family:var(--mono)}
+
+/* 读数带 */
+.read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin:0 0 var(--s6)}
+.read .r{padding:var(--s4) var(--s4) var(--s4) 0}
+.read .r+.r{border-left:1px solid var(--line-2);padding-left:var(--s4)}
+.read .v{font-family:var(--mono);font-size:34px;font-weight:500;color:var(--ink);
+  line-height:1;letter-spacing:-.025em;display:block}
+.read .r.hi .v{color:var(--dry-ink)}
+.read .l{display:block;font-size:11.5px;color:var(--ink-4);margin-top:7px}
+.read .d{display:block;font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-top:2px}
+
+.sum{font-size:15px;line-height:1.78;color:var(--ink-2);max-width:44rem;margin:0 0 var(--s7)}
+.sum p{margin:0 0 var(--s3)}
+.sum p:first-child{color:var(--ink);font-size:16px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s6) var(--s7)}
+.cell h2{margin:0 0 var(--s3);font-size:11px;font-weight:600;color:var(--ink-4);
+  display:flex;align-items:baseline;gap:var(--s3);
+  border-bottom:1px solid var(--line);padding-bottom:6px}
+.cell h2 em{font-style:normal;font-weight:400;margin-left:auto;font-size:11px}
+.full{grid-column:1/-1}
+
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-weight:500;color:var(--ink-4);font-size:11px;padding:0 var(--s4) 6px 0}
+table.t td{padding:6px var(--s4) 6px 0;color:var(--ink-2);border-top:1px solid var(--line-2)}
+table.t td.n{font-family:var(--mono);color:var(--ink);text-align:right;padding-right:var(--s5)}
+table.t th.n{text-align:right;padding-right:var(--s5)}
+
+.steps{display:flex;flex-direction:column}
+.steps .s{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:var(--s3);
+  padding:7px 0;border-top:1px solid var(--line-2);align-items:baseline}
+.steps .s:first-child{border-top:0}
+.steps .i{font-family:var(--mono);font-size:11px;color:var(--ink-4)}
+.steps strong{font-size:13.5px;font-weight:600;color:var(--ink)}
+.steps span.d{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.55}
+.steps em{font-style:normal;font-size:10.5px;color:var(--ink-4);font-family:var(--mono)}
+.steps .s.open strong{color:var(--dry-ink)}
+
+.chk .c{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:var(--s3);
+  align-items:start;padding:7px 0;border-top:1px solid var(--line-2)}
+.chk .c:first-child{border-top:0}
+.chk i{width:5px;height:5px;border-radius:50%;background:var(--ok);margin-top:6px}
+.chk strong{font-size:13px;font-weight:600;color:var(--ink);display:block}
+.chk span{font-size:12.5px;color:var(--ink-3);display:block;line-height:1.55}
+.chk em{font-style:normal;font-size:10.5px;color:var(--ink-4);font-family:var(--mono);white-space:nowrap}
+.note{margin:var(--s3) 0 0;font-size:11.5px;color:var(--ink-4);line-height:1.6}
+pre.code{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--ink-3);
+  white-space:pre;overflow-x:auto}
+svg.hist{width:100%;height:auto;display:block}
+</style></head><body>
+<div class="shell">
+ <nav class="rail">
+  <div class="brand"><span style="color:var(--ink)">
+   <svg width="30" height="30" viewBox="778 778 2540 2540" fill="none" aria-hidden="true">
+    <path fill="currentColor" d="M3018.92 2595.61 A290.05 290.05 0 0 1 2649.61 3009.48 A487.17 487.17 0 0 0 2050.65 3167.17 A362.59 362.59 0 0 1 1418.41 2824.15 A203.83 203.83 0 0 0 1222.93 2546.73 A371.98 371.98 0 0 1 1121.27 1814.39 A223.30 223.30 0 0 0 1243.95 1462.86 A315.24 315.24 0 0 1 1716.27 1047.63 A162.83 162.83 0 0 0 1986.59 978.42 A280.74 280.74 0 0 1 2535.99 1046.36 A198.62 198.62 0 0 0 2804.79 1223.16 A233.46 233.46 0 0 1 3072.06 1584.44 A199.07 199.07 0 0 0 3050.99 1794.59 A19.82 19.82 0 0 1 3036.93 1822.84 A230.46 230.46 0 0 0 2997.99 1833.86 A19.82 19.82 0 0 1 2971.30 1817.97 A176.89 176.89 0 0 0 2835.43 1669.05 A233.46 233.46 0 0 1 2654.32 1430.15 A156.36 156.36 0 0 0 2411.36 1292.51 A280.74 280.74 0 0 1 2035.19 1232.95 A127.07 127.07 0 0 0 1808.89 1300.32 A315.24 315.24 0 0 1 1514.28 1586.74 A158.58 158.58 0 0 0 1431.07 1873.50 A371.98 371.98 0 0 1 1487.86 2425.56 A120.48 120.48 0 0 0 1621.67 2618.59 A362.59 362.59 0 0 1 2069.59 2772.31 A224.67 224.67 0 0 0 2485.03 2696.97 A290.05 290.05 0 0 1 2742.25 2457.37 A228.21 228.21 0 0 0 2944.79 2267.94 A19.82 19.82 0 0 1 2973.49 2253.63 A230.46 230.46 0 0 0 3019.52 2271.64 A19.82 19.82 0 0 1 3030.41 2302.33 A266.04 266.04 0 0 0 3018.92 2595.61 Z"/>
+    <circle fill="currentColor" cx="3079.97" cy="2049.25" r="174.98"/></svg></span>
+   <span><b>端砚</b><small>生命科学</small></span></div>
+  <div class="grp">研究</div><a class="on">新建对话</a><a>批量任务</a>
+  <div class="grp">资源</div><a>数据库</a><a>专家工具</a>
+  <div class="grp">分组</div>
+  <div class="sub">qPCR 回传对账</div><div class="sub">vOTU 挖掘与新颖度分层</div>
+  <div class="sub on">幼鱼转向偏好对照</div><div class="sub">PSG 分期一致率诊断</div>
+ </nav>
+ <main class="stage">
+  <header class="topbar"><h1>幼鱼转向偏好对照</h1></header>
+  <div class="wrap">
+   <p class="ask"><b>问</b><span>这批幼鱼行为记录里，药物处理组的转向偏好和对照差多少？我要能复算的结果。</span></p>
+
+   <div class="pipe">
+    <div class="p key"><span class="k">判断</span><span class="n">写成可检验的对照</span><span class="ms">120 ms</span></div>
+    <div class="p"><span class="k">上下文</span><span class="n">读取已引用的数据</span><span class="ms">340 ms</span></div>
+    <div class="p key"><span class="k">工具</span><span class="n">SeekBrain · 取数</span><span class="ms">1 180 ms</span></div>
+    <div class="p"><span class="k">计算</span><span class="n">逐试次判转向</span><span class="ms">860 ms</span></div>
+    <div class="p"><span class="k">计算</span><span class="n">两组比左转比例</span><span class="ms">210 ms</span></div>
+    <div class="p"><span class="k">计算</span><span class="n">非参数检验</span><span class="ms">150 ms</span></div>
+    <div class="p key"><span class="k">执行</span><span class="n">自检四项</span><span class="ms">420 ms</span></div>
+    <div class="p"><span class="k">成稿</span><span class="n">输出</span><span class="ms">90 ms</span></div>
+   </div>
+
+   <div class="read">
+    <div class="r"><span class="v">0.62</span><span class="l">处理组左转比例</span><span class="d">n = 30</span></div>
+    <div class="r"><span class="v">0.49</span><span class="l">对照组左转比例</span><span class="d">n = 30</span></div>
+    <div class="r hi"><span class="v">+0.13</span><span class="l">差值</span><span class="d">δ = 0.41</span></div>
+    <div class="r"><span class="v">0.004</span><span class="l">P（Mann-Whitney）</span><span class="d">U = 231</span></div>
+    <div class="r"><span class="v">1 729</span><span class="l">有效试次</span><span class="d">60 试次 · 71 无反应</span></div>
+   </div>
+
+   <div class="sum">
+    <p>处理组的左转比例比对照高 0.13，差异显著。</p>
+    <p>这个差来自转向角分布整体右移，不是少数几尾鱼拉上去的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。n 取的是个体数 30/30，不是试次数——按试次算会把同一尾鱼的多次转向当成独立样本。</p>
+   </div>
+
+   <div class="grid">
+    <section class="cell">
+     <h2>转向角分布<em>演示数据　■ 处理　□ 对照</em></h2>
+     <svg class="hist" viewBox="0 0 640 200" role="img" aria-label="两组转向角分布">
+      <g font-family="Geist Mono" font-size="10" fill="#626B78">
+       <line x1="60" y1="155" x2="625" y2="155" stroke="#DFE2E6"/>
+       <text x="18" y="30">%</text><text x="18" y="159">0</text>
+       <rect x="74"  y="137" width="34" height="18" fill="#3B5F9B" opacity=".75"/><rect x="112" y="115" width="34" height="40" fill="#E7E9ED"/>
+       <rect x="166" y="124" width="34" height="31" fill="#3B5F9B" opacity=".75"/><rect x="204" y="93"  width="34" height="62" fill="#E7E9ED"/>
+       <rect x="258" y="102" width="34" height="53" fill="#3B5F9B" opacity=".75"/><rect x="296" y="62"  width="34" height="93" fill="#E7E9ED"/>
+       <rect x="350" y="40"  width="34" height="115" fill="#3B5F9B" opacity=".75"/><rect x="388" y="71"  width="34" height="84" fill="#E7E9ED"/>
+       <rect x="442" y="18"  width="34" height="137" fill="#3B5F9B" opacity=".75"/><rect x="480" y="84"  width="34" height="71" fill="#E7E9ED"/>
+       <rect x="534" y="67"  width="34" height="88" fill="#3B5F9B" opacity=".75"/><rect x="572" y="62"  width="34" height="93" fill="#E7E9ED"/>
+       <text x="110" y="174" text-anchor="middle">‹−90</text><text x="202" y="174" text-anchor="middle">−90~−45</text>
+       <text x="294" y="174" text-anchor="middle">−45~0</text><text x="386" y="174" text-anchor="middle">0~45</text>
+       <text x="478" y="174" text-anchor="middle">45~90</text><text x="570" y="174" text-anchor="middle">›90</text>
+      </g></svg>
+    </section>
+
+    <section class="cell">
+     <h2>检验<em>前提与统计量</em></h2>
+     <table class="t"><tr><th>检验</th><th class="n">统计量</th><th class="n">P</th><th>前提</th></tr>
+      <tr><td>Mann-Whitney U</td><td class="n">231</td><td class="n">0.004</td><td>不假设正态</td></tr>
+      <tr><td>方差齐性 Levene</td><td class="n">1.06</td><td class="n">0.31</td><td>满足</td></tr>
+      <tr><td>效应量 Cliff's δ</td><td class="n">0.41</td><td class="n">—</td><td>中等</td></tr></table>
+     <p class="note">P 值未做多重校正——这次只有一个主假设，自检里记了这一条。</p>
+    </section>
+
+    <section class="cell">
+     <h2>这次怎么跑<em>SeekBrain · 0 轮退回</em></h2>
+     <div class="steps">
+      <div class="s"><span class="i">01</span><span><strong>立题与计划</strong><span class="d">写成可检验的对照</span></span><em></em></div>
+      <div class="s"><span class="i">02</span><span><strong>取数</strong><span class="d">NWB 60 试次，按 trial_events 分组</span></span><em></em></div>
+      <div class="s"><span class="i">03</span><span><strong>分析执行</strong><span class="d">逐试次判向，两组比例，非参检验</span></span><em></em></div>
+      <div class="s"><span class="i">04</span><span><strong>出结论前自检</strong><span class="d">四项全过</span></span><em></em></div>
+      <div class="s"><span class="i">05</span><span><strong>成稿</strong><span class="d">结论、图、统计量、代码</span></span><em></em></div>
+      <div class="s open"><span class="i">06</span><span><strong>方法沉淀</strong><span class="d">还没有方法库可放</span></span><em>待补</em></div>
+     </div>
+    </section>
+
+    <section class="cell">
+     <h2>出结论前的自检<em>4 项 · 0 轮退回</em></h2>
+     <div class="chk">
+      <div class="c"><i></i><span><strong>数据完整性</strong><span>60 试次全部对上轨迹，无缺帧</span></span><em>通过</em></div>
+      <div class="c"><i></i><span><strong>统计前提</strong><span>Levene P = 0.31，满足使用条件</span></span><em>通过</em></div>
+      <div class="c"><i></i><span><strong>多重比较</strong><span>单一主假设，未校正；加指标需改 Holm</span></span><em>已记</em></div>
+      <div class="c"><i></i><span><strong>可复现</strong><span>固定种子重跑两次，差值均 +0.13</span></span><em>通过</em></div>
+     </div>
+    </section>
+
+    <section class="cell full">
+     <h2>分析代码<em>可直接复算</em></h2>
+     <pre class="code">turns = events.query("response == 'turn'")
+left  = turns.groupby(['group','subject'])['turn_dir'].apply(lambda s: (s == 'left').mean())
+a, b  = left['treated'], left['control']
+u, p  = mannwhitneyu(a, b, alternative='two-sided')   # U = 231, P = 0.004
+delta = cliffs_delta(a, b)                            # 0.41</pre>
+    </section>
+   </div>
+  </div>
+ </main>
+</div>
+<span class="tag">方向 B · 读数面板</span>
+</body></html>

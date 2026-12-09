@@ -1,0 +1,17 @@
+const path=require('node:path'),fs=require('node:fs');
+const {chromium}=require('../test-browser.cjs');
+const out=path.resolve('work/shots/final');fs.mkdirSync(out,{recursive:true});
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:2});
+p.on('pageerror',e=>console.log('  JS 错误：'+e.message));
+await p.goto('file://'+path.resolve('design/方向/定稿候选.html'));
+await p.waitForTimeout(900);
+await p.screenshot({path:path.join(out,'01-顶部.png')});
+await p.evaluate(()=>document.querySelector('.stage').scrollTop=760);
+await p.waitForTimeout(400);
+await p.screenshot({path:path.join(out,'02-中段.png')});
+await p.locator('.rail').screenshot({path:path.join(out,'03-侧栏.png')});
+await p.locator('.trace').screenshot({path:path.join(out,'04-执行过程.png')});
+const n=await p.evaluate(()=>document.querySelectorAll('svg.ic,svg.ic-s,svg.ic-h').length);
+console.log('  图标用了',n,'处');
+await b.close()})();

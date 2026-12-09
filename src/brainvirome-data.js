@@ -75,7 +75,7 @@ const BV_DATASETS=[
   sum:'行为视频的姿态估计结果，每帧给出关键点坐标与置信度。',
   from:'DeepLabCut 默认导出列式。坐标为演示数据。',
   meta:[['来源模型','DeepLabCut 2.3 · ResNet-50'],['关键点','吻端、左眼、右眼、鳔、尾基、尾中、尾尖、左鳍、右鳍'],
-        ['帧率','100 fps · 180 s'],['置信度阈值','0.60'],['低置信帧','1 204 帧（6.7%）已标记'],
+        ['帧率','100 fps · 180 s'],['置信度阈值','0.60'],['低置信帧','1,204 帧（6.7%）已标记'],
         ['坐标系','像素 · 原点在视场左上']],
   cols:['frame','snout_x','snout_y','snout_p','tailbase_x','tailbase_y','tailbase_p'],
   body:'scorer,DLC_resnet50_demo\nbodyparts,snout,snout,snout,tailbase,tailbase,tailbase\n'+
@@ -103,9 +103,9 @@ const BV_DATASETS=[
  {id:'bv-fastq',name:'metatranscriptome_SRR_demo.fastq.gz',fmt:'FASTQ（gzip）',scene:'darkvirome',
   kind:'fastq',scale:'2 × 150 bp 双端 · 4 820 万条 reads',
   sum:'宏转录组测序原始数据，挖掘流水线的入口。',
-  from:'NexoMiner 材料：91 870 个宿主文库、5 653 个宿主物种。本文件为其中一个文库的演示切片。',
-  meta:[['测序平台','Illumina NovaSeq 6000'],['读长','2 × 150 bp'],['reads 数','48 200 000'],
-        ['Q30','93.4%'],['文件大小','11.8 GB（演示占位 2 KB）'],['所属批次','91 870 个宿主文库之一']],
+  from:'NexoMiner 材料：91,870 个宿主文库、5,653 个宿主物种。本文件为其中一个文库的演示切片。',
+  meta:[['测序平台','Illumina NovaSeq 6000'],['读长','2 × 150 bp'],['reads 数','48,200,000'],
+        ['Q30','93.4%'],['文件大小','11.8 GB（演示占位 2 KB）'],['所属批次','91,870 个宿主文库之一']],
   reads:[['@SRR_demo.1 1/1','GCTAGCTTAGCGGATCCAAGGTCAGTTACGCGATCGATCGTAGCTAGCATCGATCG','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFF:::::::::,,,,,,,'],
          ['@SRR_demo.2 1/1','ATCGGATCCTTAACGCGCTAGGCTTAACCGGTTAACGGCCTTAAGGCCTTAAGGC','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFFF::::::::,,'],
          ['@SRR_demo.3 1/1','TTGACCGGTTAACCGGTTAAGGCCAATTGGCCAATTGGCCAATTGGCCAATTGGC','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFF::::::,,,']],
@@ -113,10 +113,10 @@ const BV_DATASETS=[
     'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFF:::::::::,,,,,,,\n'},
 
  {id:'bv-contigs',name:'assembly_contigs.fasta',fmt:'FASTA',scene:'darkvirome',
-  kind:'contigs',scale:'18 442 条 contig · N50 3 128 bp',
+  kind:'contigs',scale:'18,442 条 contig · N50 3,128 bp',
   sum:'宏转录组组装结果，vOTU 聚类和 RdRp 识别都从这里开始。',
-  from:'NexoMiner 材料：381 715 条病毒基因组由同类流程产出。本文件为演示切片。',
-  meta:[['contig 数','18 442'],['N50','3 128 bp'],['最长','41 207 bp'],
+  from:'NexoMiner 材料：381,715 条病毒基因组由同类流程产出。本文件为演示切片。',
+  meta:[['contig 数','18,442'],['N50','3,128 bp'],['最长','41,207 bp'],
         ['组装器','MEGAHIT v1.2.9'],['长度筛','≥ 500 bp'],['下游','RdRp HMM 筛 + 结构比对补发散序列']],
   body:'>contig_00001 len=4182 cov=38.4\n'+
     'ATGGCTAGCAAGGTTCGAGACCTTAAGGGCTTTAGCGATCTTAAGCGCGCTAGCAAGGTT\n'+
@@ -125,11 +125,11 @@ const BV_DATASETS=[
     'TTGACCGGTTAACCGGTTAAGGCCAATTGGCCAATTGGCCAATTGGCCAATTGGCCAATT\n'},
 
  {id:'bv-domtbl',name:'rdrp_hits.domtblout',fmt:'HMMER domtblout（定宽文本）',scene:'darkvirome',
-  kind:'domtbl',scale:'2 318 行 · 7 个 RdRp 模型',
+  kind:'domtbl',scale:'2,318 行 · 7 个 RdRp 模型',
   sum:'RdRp 结构域搜索结果。注意它是空格对齐的定宽文本，不是 TSV。',
   from:'hmmsearch --domtblout 的标准输出格式。命中内容为演示数据。',
   meta:[['产生命令','hmmsearch --domtblout rdrp_hits.domtblout HMM009.hmm proteins.faa'],
-        ['参考库','HMM009 · 7 个 RdRp 隐马模型'],['行数','2 318（含 3 行注释头）'],
+        ['参考库','HMM009 · 7 个 RdRp 隐马模型'],['行数','2,318（含 3 行注释头）'],
         ['分隔','空格对齐定宽，列内允许空格 → 不能按 \\t 切'],
         ['E 值阈','1e-5'],['去重','同一 target 只保留最佳 domain']],
   cols:['target name','accession','tlen','query name','E-value','score','bias','hmm from','hmm to','ali from','ali to'],
@@ -144,12 +144,12 @@ const BV_DATASETS=[
     'contig_00002_3 -          1302 RdRp_1      PF00680.21  271  7.4e-41  138.8   0.9   1   1   2.9e-44   7.4e-41  138.8   0.9\n'},
 
  {id:'bv-votu',name:'votu_clusters.tsv',fmt:'TSV',scene:'darkvirome',
-  kind:'votu',scale:'63 938 个 vOTU · 按 90% aa identity 聚类',
+  kind:'votu',scale:'63,938 个 vOTU · 按 90% aa identity 聚类',
   sum:'vOTU 聚类表：代表序列、成员数、新颖度层级、ICTV 最近参考。',
-  from:'NexoMiner 材料：63 938 个 vOTU、639 737 个蛋白家族。层级判据按 ICTV MSL40。',
-  meta:[['vOTU 数','63 938'],['聚类阈','90% aa identity（种级）'],['新颖度参考','ICTV MSL40'],
-        ['科级新','4 128 个（6.5%）'],['目级及以上新','311 个（0.5%）'],
-        ['已知种','21 470 个（33.6%）']],
+  from:'NexoMiner 材料：63,938 个 vOTU、639,737 个蛋白家族。层级判据按 ICTV MSL40。',
+  meta:[['vOTU 数','63,938'],['聚类阈','90% aa identity（种级）'],['新颖度参考','ICTV MSL40'],
+        ['科级新','4,128 个（6.5%）'],['目级及以上新','311 个（0.5%）'],
+        ['已知种','21,470 个（33.6%）']],
   cols:['votu_id','representative','members','rdrp_model','ictv_nearest','aai','novelty'],
   rows:[['vOTU_00417','contig_00001_1',284,'RdRp_1','Riboviria sp. (MSL40)',0.41,'科级新'],
         ['vOTU_00418','contig_00002_3',162,'RdRp_1','Picornavirales sp.',0.58,'属级新'],
@@ -162,10 +162,10 @@ const BV_DATASETS=[
     'vOTU_00417\tcontig_00001_1\t284\tRdRp_1\tRiboviria sp.\t0.41\tfamily_novel\n'},
 
  {id:'bv-msl',name:'ICTV_MSL40.xlsx',fmt:'XLSX（ICTV 分类参考）',scene:'darkvirome',
-  kind:'msl',scale:'MSL40 · 14 690 个已批准种',
+  kind:'msl',scale:'MSL40 · 14,690 个已批准种',
   sum:'ICTV 病毒分类主名单，新颖度判定的参照系。官方只发 xlsx。',
   from:'ICTV Master Species List 发布形式为 .xlsx，列名逐版本会变，接入时要先做一次列名归一化。',
-  meta:[['版本','MSL40'],['已批准种','14 690'],['科','298'],['目','77'],
+  meta:[['版本','MSL40'],['已批准种','14,690'],['科','298'],['目','77'],
         ['发布格式','.xlsx（唯一官方格式）'],['接入注意','列名逐版本变动，需列名归一化步骤']],
   cols:['Realm','Kingdom','Phylum','Class','Order','Family','Genus','Species'],
   rows:[['Riboviria','Orthornavirae','Pisuviricota','Pisoniviricetes','Picornavirales','Picornaviridae','Enterovirus','Enterovirus A'],
@@ -337,7 +337,7 @@ function bvPose(d){
       tr(['<code>snout_p</code>','吻端置信度','0 – 1']),
       tr(['<code>tailbase_x / _y</code>','尾基坐标','0 – 300 px']),
       tr(['<code>likelihood</code>','该点可信度','阈值 0.60'])])+
-    hint('轨迹为演示数据。置信度低于 0.60 的 1 204 帧在分析前要先剔除。')+
+    hint('轨迹为演示数据。置信度低于 0.60 的 1,204 帧在分析前要先剔除。')+
     '</div></div></section>';
 }
 function bvEvents(d){
@@ -362,7 +362,7 @@ function bvContigs(d){
       return tr([esc(r.name.split(/\s/)[0]),esc((m[1]||'—')+' bp'),esc(m[2]||'—'),
         '<code>'+esc(r.seq.slice(0,42))+'…</code>']);
     }))+
-    hint('这里是前 2 条，共 18 442 条。完整文件用 FASTA 预览逐条翻。')+'</section>';
+    hint('这里是前 2 条，共 18,442 条。完整文件用 FASTA 预览逐条翻。')+'</section>';
 }
 /* domtblout 的坑：它是空格对齐的，不是 TSV。按 \t 切会得到一整行。
    所以这一页既给解析后的表，也给原文，让人看得见原文长什么样。 */
@@ -370,7 +370,7 @@ function bvDomtbl(d){
   return '<section class="rw-panel"><h2>命中列表</h2>'+
     table(d.cols.map(c=>'<code>'+esc(c)+'</code>'),
       d.rows.map(r=>tr(r.map((v,i)=>i===0?'<code>'+esc(String(v))+'</code>':esc(String(v))))))+
-    hint('共 2 318 行，这里是按 score 排序的前 5 行。')+'</section>'+
+    hint('共 2,318 行，这里是按 score 排序的前 5 行。')+'</section>'+
     '<section class="rw-panel"><h2>原文（定宽）</h2>'+
     '<pre class="bv-raw">'+esc(d.body)+'</pre>'+
     hint('列与列之间是空格对齐，列内也允许空格。按制表符切分会把整行当成一列——接入时要按列宽或连续空格切。')+
@@ -388,7 +388,7 @@ function bvVotu(d){
     table(d.cols.map(c=>'<code>'+esc(c)+'</code>'),
       d.rows.map(r=>tr(r.map((v,i)=>i===0?'<code>'+esc(String(v))+'</code>':
         i===6?'<span class="bv-tier">'+esc(String(v))+'</span>':esc(String(v))))))+
-    hint('共 63 938 行，这里是 6 行示例。aai 为与最近参考的平均氨基酸一致度。')+'</section>';
+    hint('共 63,938 行，这里是 6 行示例。aai 为与最近参考的平均氨基酸一致度。')+'</section>';
 }
 function bvMsl(d){
   return '<section class="rw-panel"><h2>分类层级</h2>'+

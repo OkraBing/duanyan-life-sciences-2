@@ -1,0 +1,54 @@
+/* 三个方向共用的底座：颜色 token 和字体一个都不动。
+   2026-11-23 用户拍板过配色，三次换色都被否——所以这一轮的变量只有
+   层级、分量、间距、材质、字阶，颜色原封照抄 src/index.html 的 :root。 */
+@font-face{font-family:Geist;src:url(../../assets/fonts/geist-latin.woff2) format('woff2');
+  font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(../../assets/fonts/geist-mono-latin.woff2) format('woff2');
+  font-weight:100 900;font-display:swap}
+
+:root{
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.75rem;--s7:2.25rem;--s8:3rem;--s9:4.5rem;
+  --paper:#F8F9FA;--surface:#FFFFFF;--surface-2:#F3F4F6;--surface-3:#E7E9ED;
+  --ink:#171A1F;--ink-2:#373D46;--ink-3:#59616D;--ink-4:#626B78;
+  --line:#DFE2E6;--line-2:#E9EBEF;
+  --dry:#3B5F9B;--dry-soft:#F0F3F8;--dry-ink:#355487;--dry-dim:#BCC8D9;
+  --ok:#336950;--err:#B34236;
+  --mono:"Geist Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* 读数用的数字：无衬线 + tabular-nums。
+     等宽字体的 0 带斜杠（编程字体的习惯），放大当读数看就显旧。
+     tabular-nums 让数位依然对齐，但字形是现代的。
+     --mono 从此只给真正的机器文本：文件名、ID、代码、序列。 */
+  --num:Geist,Inter,"PingFang SC",system-ui,sans-serif;
+  --sans:Geist,Inter,"PingFang SC","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink-2);font-family:var(--sans);
+  font-size:15px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+/* 外壳：侧栏照抄现状，三个方向都不动它——这一轮比的是内容区。
+   logo 整块原样，一行都不改。 */
+.shell{display:flex;height:100%}
+.rail{flex:0 0 232px;background:var(--surface-2);padding:var(--s4) var(--s3);
+  display:flex;flex-direction:column;gap:var(--s2);overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:0 var(--s2) var(--s4)}
+.brand svg{flex:0 0 auto}
+.brand b{font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em;display:block;line-height:1.2}
+.brand small{font-size:11px;color:var(--ink-4)}
+.rail .grp{font-size:11px;color:var(--ink-4);padding:var(--s3) var(--s2) 2px}
+.rail a{display:flex;align-items:center;gap:var(--s2);padding:7px var(--s2);border-radius:7px;
+  color:var(--ink-2);text-decoration:none;font-size:13.5px}
+.rail a.on{background:var(--surface-3);color:var(--ink);font-weight:500}
+.rail .sub{font-size:13px;color:var(--ink-3);padding:5px var(--s2) 5px var(--s5);border-radius:7px}
+.rail .sub.on{background:var(--surface-3);color:var(--ink)}
+
+.stage{flex:1;min-width:0;overflow:auto;background:var(--surface)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s7);
+  position:sticky;top:0;background:var(--surface);z-index:2}
+.topbar h1{margin:0;font-size:14px;font-weight:600;color:var(--ink)}
+
+/* 方向标签：只在初稿上出现，不进产品 */
+.tag{position:fixed;right:18px;bottom:16px;z-index:9;background:var(--ink);color:#fff;
+  font-size:11px;letter-spacing:.04em;padding:6px 12px;border-radius:999px;font-family:var(--mono)}
+
+.num,[class*=" v"],.fig .v{font-variant-numeric:tabular-nums}

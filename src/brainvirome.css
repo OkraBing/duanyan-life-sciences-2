@@ -97,9 +97,10 @@
 .sb-plan{display:flex;flex-direction:column;gap:2px}
 .sb-step{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:var(--s3);
   align-items:start;padding:var(--s2) var(--s2)}
-.sb-step .sb-i{width:1.5rem;height:1.5rem;border-radius:999px;background:var(--surface-2);
-  color:var(--ink-3);font-size:.75rem;display:grid;place-items:center;font-family:var(--mono)}
-.sb-step.is-done .sb-i{background:var(--dry-soft);color:var(--dry-ink)}
+/* 编号原本是个灰圆底——和内容没关系的装饰。换成等宽序号，靠对齐分栏。 */
+.sb-step .sb-i{width:1.5rem;color:var(--ink-4);font-size:.75rem;padding-top:3px;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.sb-step.is-open .sb-i{color:var(--zhu,var(--dry-ink))}
 .sb-c{display:flex;flex-direction:column;gap:1px;min-width:0}
 .sb-c strong{font-size:.875rem;color:var(--ink);font-weight:600}
 .sb-c span{font-size:.8125rem;color:var(--ink-3);line-height:1.55}

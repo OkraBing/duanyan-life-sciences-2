@@ -1,0 +1,326 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>加色 乙 · 墨与朱</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* ── 方向 A：实验记录本 ───────────────────────────────────────
+   主张：这一页是一份**记录**，不是一个后台。
+   做法三条：
+     1 给正文一个阅读宽度（34em ≈ 一行 34 个汉字），长行是廉价感的头号来源
+     2 卡片不描边。一块只读内容 = 一块极淡的面，标题降成一行小字标签
+     3 数字是主角。结论里的量用等宽、加大、压黑，其余一律退后
+   执行过程不再是一行灰字——它是这个产品最独特的东西，
+   给它一条真正的时间轴，常驻可见，但分量压住。 */
+.doc{max-width:46rem;margin:0 auto;padding:var(--s6) var(--s7) 0}
+.ask{margin:0 0 var(--s7);padding-left:var(--s4);border-left:2px solid var(--ink);
+  font-size:16px;color:var(--ink);font-weight:500;line-height:1.55}
+
+/* 执行过程：一条发丝竖线串起八步，节点是 4px 的点 */
+.trace{margin:0 0 var(--s6);padding-left:var(--s5);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;gap:9px;position:relative}
+.trace::before{content:"执行过程";position:absolute;left:0;top:-20px;
+  font-size:11px;color:var(--ink-4);letter-spacing:.02em}
+.trace .st{display:grid;grid-template-columns:4.2rem minmax(0,1fr) auto;gap:var(--s3);
+  align-items:baseline;position:relative}
+.trace .st::before{content:"";position:absolute;left:calc(-1 * var(--s5) - 2.5px);top:8px;
+  width:5px;height:5px;border-radius:50%;background:var(--line);}
+.trace .st.key::before{background:var(--dry)}
+.trace .k{font-size:11px;color:var(--ink-4);font-family:var(--mono)}
+.trace .n{font-size:13px;color:var(--ink-3)}
+.trace .n b{color:var(--ink-2);font-weight:500}
+.trace .ms{font-size:11px;color:var(--ink-4);font-family:var(--num);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 正文：窄栏、1.75 行距 */
+.body p{margin:0 0 var(--s4);font-size:15px;line-height:1.78;color:var(--ink-2)}
+.body p:first-child{font-size:17px;line-height:1.7;color:var(--ink)}
+.body b.num{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+
+/* 块：无边框，极淡填充，标题是一行小字 */
+.blk{margin:var(--s7) 0 0}
+.blk>h2{margin:0 0 var(--s3);font-size:11px;font-weight:600;color:var(--ink-4);
+  letter-spacing:.02em;display:flex;align-items:baseline;gap:var(--s3)}
+.blk>h2 em{font-style:normal;font-weight:400;color:var(--ink-4);margin-left:auto;font-size:11px}
+.pane{background:var(--surface-2);border-radius:10px;padding:var(--s5)}
+
+/* 任务树：没有编号圆，靠缩进和一条线 */
+.steps{display:flex;flex-direction:column}
+.steps .s{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:var(--s3);
+  padding:9px 0;border-top:1px solid var(--line-2)}
+.steps .s:first-child{border-top:0;padding-top:0}
+.steps .i{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px;
+  color:var(--ink-4);padding-top:2px}
+.steps strong{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.steps span{display:block;font-size:13px;color:var(--ink-3);line-height:1.6}
+.steps .s.open strong{color:var(--dry-ink)}
+
+/* 数字当主角 */
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s4);
+  margin-bottom:var(--s5);align-items:start}
+.fig{display:flex;flex-direction:column;gap:1px}
+.fig .v{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:550;font-size:28px;font-weight:500;color:var(--ink);
+  letter-spacing:-.025em;line-height:1.05}
+.fig .v small{font-size:15px;color:var(--ink-3);font-weight:400}
+.fig .l{font-size:11.5px;color:var(--ink-4);line-height:1.45;min-height:2.6em}
+.fig.alt .v{color:var(--dry-ink)}
+
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-weight:500;color:var(--ink-4);font-size:11px;
+  padding:0 var(--s4) 6px 0;border-bottom:1px solid var(--line)}
+table.t td{padding:7px var(--s4) 7px 0;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
+table.t td.n{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
+pre.code{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--ink-3);
+  white-space:pre;overflow-x:auto}
+
+/* 自检：一行一条，通过与否靠一个 5px 点 */
+.chk{display:flex;flex-direction:column}
+.chk .c{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:var(--s3);
+  align-items:start;padding:8px 0;border-top:1px solid var(--line-2)}
+.chk .c:first-child{border-top:0;padding-top:0}
+.chk i{width:5px;height:5px;border-radius:50%;background:var(--ok);margin-top:7px}
+.chk strong{font-size:13.5px;font-weight:600;color:var(--ink);display:block}
+.chk span{font-size:12.5px;color:var(--ink-3);display:block;line-height:1.6}
+.chk em{font-style:normal;font-size:11px;color:var(--ink-4);white-space:nowrap}
+.note{margin:var(--s3) 0 0;font-size:12px;color:var(--ink-4);line-height:1.65}
+svg.hist{width:100%;height:auto;display:block}
+
+/* ── 材质层：轻微拟物 ─────────────────────────────────────────
+   只加「光和面」，不加颜色。四样东西：
+     1 纸纹   —— 一层 3.5% 的细颗粒，铺在最底下。端砚是一方砚台，
+                 纸和石的颗粒感是这个名字自带的，不是随便贴的材质
+     2 场     —— 顶部一层极淡的光，让面有地方「坐」。
+                 用的是已有的 --dry，透明度 4%，不是新色相
+     3 磨砂   —— 只给**浮在内容之上**的三样：顶栏、输入区、浮层。
+                 底下有东西滚过去，模糊才看得出来；平铺的面糊一层只会脏
+     4 高光   —— 面的上沿一条 1px 内高光，下沿比上沿深一档。
+                 光从上面来，这是拟物感真正的来源，比阴影重要
+   纯只读的块（.pane）用最淡的一档，不抢正文。 */
+body{
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(59,95,155,.045) 0%, rgba(59,95,155,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, var(--paper) 42%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.shell{position:relative;z-index:1}
+
+/* 侧栏：半透明磨砂，右边不画线，靠色调分界 */
+.rail{
+  background:rgba(243,244,246,.72);
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:inset -1px 0 0 rgba(23,26,31,.045);
+}
+.rail a.on,.rail .sub.on{
+  background:rgba(255,255,255,.72);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(23,26,31,.05);
+}
+
+/* 画布：透出底下的纸纹和场 */
+.stage{background:transparent}
+
+/* 顶栏：真正的磨砂——正文从它底下滚过去 */
+.topbar{
+  background:rgba(255,255,255,.66);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:inset 0 -1px 0 rgba(23,26,31,.06),inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+/* 只读的面：最淡的一档磨砂 + 上沿内高光 */
+.pane{
+  background:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  border:1px solid rgba(23,26,31,.055);
+  border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+
+/* 输入区：浮在最上面的那一层，磨砂最重 */
+.composer{
+  position:sticky;bottom:var(--s4);margin:var(--s8) 0 var(--s7);padding:var(--s4) var(--s4) var(--s3);
+  background:rgba(255,255,255,.74);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  border:1px solid rgba(23,26,31,.07);border-top-color:rgba(255,255,255,.9);
+  border-radius:15px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 2px 4px rgba(23,26,31,.03),
+    0 18px 40px -20px rgba(23,26,31,.22);
+}
+.composer .ph{font-size:14.5px;color:var(--ink-4);padding:2px 0 var(--s5)}
+.composer .bar{display:flex;align-items:center;gap:var(--s2)}
+.composer .ico{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(23,26,31,.07);
+  display:grid;place-items:center;color:var(--ink-3);font-size:13px}
+.composer .mdl{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-family:var(--mono)}
+.composer .send{width:32px;height:32px;border-radius:999px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-size:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(23,26,31,.28)}
+
+/* 数字那一排：给它一个比 .pane 更实一点的面，让读数「立」起来 */
+.figs{padding:var(--s4) var(--s4) var(--s5);margin:0 0 var(--s5);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(23,26,31,.04)}
+
+.tiers{display:flex;flex-direction:column;gap:9px}
+.tr{display:grid;grid-template-columns:7rem minmax(0,1fr) 4.5rem 3.5rem;gap:var(--s3);align-items:center}
+.tr .n{font-size:13px;color:var(--ink-2)}
+.tr .t{height:15px;border-radius:999px;background:rgba(23,26,31,.055);overflow:hidden}
+.tr .t i{display:block;height:100%;border-radius:999px;background:var(--ink-3)}
+.tr .v{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums;
+  font-size:13.5px;font-weight:600;color:var(--ink)}
+.tr .p{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-4)}
+
+/* 乙 · 墨与朱：一方砚台上本来就有两色——墨写正文，朱批注、圈点、标重点。
+   所以朱砂只出现在「要你看一眼」的地方：差值、进行中、批注线、未完成项。
+   正文、图表、面一律维持墨与灰，朱不参与叙述，只参与指点。 */
+:root{ --zhu:#A33B32; --zhu-soft:rgba(163,59,50,.09); --zhu-dim:rgba(163,59,50,.3); }
+.fig.alt .v{color:var(--zhu)}
+.body b.num{color:var(--ink)}
+.ask{border-left-color:var(--zhu)}
+.trace .st.key::before{background:var(--zhu)}
+.steps .s.open strong{color:var(--zhu)}
+/* 原本这里给未完成项加了左侧 2px 朱色条——那是你明令禁过的「单侧色条」。
+   换成：标题染朱 + 行首一个 5px 朱点，不动底色不画条。 */
+.steps .s.open .i{color:var(--zhu)}
+.steps .s.open strong::before{content:"";display:inline-block;width:5px;height:5px;
+  border-radius:50%;background:var(--zhu);margin-right:7px;vertical-align:middle}
+.tr.t4 .t i,.tr.t5 .t i{background:var(--zhu)}
+.tr.t4 .v,.tr.t5 .v{color:var(--zhu)}
+.blk>h2 em{color:var(--ink-4)}
+.composer .send{background:var(--zhu);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(163,59,50,.3)}
+</style></head><body>
+<div class="shell">
+ <nav class="rail">
+  <div class="brand"><span style="color:var(--ink)">
+   <svg width="30" height="30" viewBox="778 778 2540 2540" fill="none" aria-hidden="true">
+    <path fill="currentColor" d="M3018.92 2595.61 A290.05 290.05 0 0 1 2649.61 3009.48 A487.17 487.17 0 0 0 2050.65 3167.17 A362.59 362.59 0 0 1 1418.41 2824.15 A203.83 203.83 0 0 0 1222.93 2546.73 A371.98 371.98 0 0 1 1121.27 1814.39 A223.30 223.30 0 0 0 1243.95 1462.86 A315.24 315.24 0 0 1 1716.27 1047.63 A162.83 162.83 0 0 0 1986.59 978.42 A280.74 280.74 0 0 1 2535.99 1046.36 A198.62 198.62 0 0 0 2804.79 1223.16 A233.46 233.46 0 0 1 3072.06 1584.44 A199.07 199.07 0 0 0 3050.99 1794.59 A19.82 19.82 0 0 1 3036.93 1822.84 A230.46 230.46 0 0 0 2997.99 1833.86 A19.82 19.82 0 0 1 2971.30 1817.97 A176.89 176.89 0 0 0 2835.43 1669.05 A233.46 233.46 0 0 1 2654.32 1430.15 A156.36 156.36 0 0 0 2411.36 1292.51 A280.74 280.74 0 0 1 2035.19 1232.95 A127.07 127.07 0 0 0 1808.89 1300.32 A315.24 315.24 0 0 1 1514.28 1586.74 A158.58 158.58 0 0 0 1431.07 1873.50 A371.98 371.98 0 0 1 1487.86 2425.56 A120.48 120.48 0 0 0 1621.67 2618.59 A362.59 362.59 0 0 1 2069.59 2772.31 A224.67 224.67 0 0 0 2485.03 2696.97 A290.05 290.05 0 0 1 2742.25 2457.37 A228.21 228.21 0 0 0 2944.79 2267.94 A19.82 19.82 0 0 1 2973.49 2253.63 A230.46 230.46 0 0 0 3019.52 2271.64 A19.82 19.82 0 0 1 3030.41 2302.33 A266.04 266.04 0 0 0 3018.92 2595.61 Z"/>
+    <circle fill="currentColor" cx="3079.97" cy="2049.25" r="174.98"/></svg></span>
+   <span><b>端砚</b><small>生命科学</small></span></div>
+  <div class="grp">研究</div><a class="on">新建对话</a><a>批量任务</a>
+  <div class="grp">资源</div><a>数据库</a><a>专家工具</a>
+  <div class="grp">分组</div>
+  <div class="sub">qPCR 回传对账</div><div class="sub">vOTU 挖掘与新颖度分层</div>
+  <div class="sub on">幼鱼转向偏好对照</div><div class="sub">PSG 分期一致率诊断</div>
+ </nav>
+ <main class="stage">
+  <header class="topbar"><h1>幼鱼转向偏好对照</h1></header>
+  <div class="doc">
+   <p class="ask">这批幼鱼行为记录里，药物处理组的转向偏好和对照差多少？我要能复算的结果。</p>
+
+   <div class="trace">
+    <div class="st key"><span class="k">判断</span><span class="n"><b>先把问题写成可检验的对照</b>　按试次判左右转，取每尾鱼的左转比例</span><span class="ms">120</span></div>
+    <div class="st"><span class="k">上下文</span><span class="n">读取已引用的数据　<b>zebrafish_larvae_behavior.nwb</b></span><span class="ms">340</span></div>
+    <div class="st key"><span class="k">工具</span><span class="n"><b>脑机理分析 · 取数</b>　60 个试次 → 1 729 条有效</span><span class="ms">1 180</span></div>
+    <div class="st"><span class="k">计算</span><span class="n">逐试次判转向方向　阈值 ±15°</span><span class="ms">860</span></div>
+    <div class="st"><span class="k">计算</span><span class="n">两组比左转比例　0.62 / 0.49</span><span class="ms">210</span></div>
+    <div class="st"><span class="k">计算</span><span class="n">非参数检验　U = 231，P = 0.004</span><span class="ms">150</span></div>
+    <div class="st key"><span class="k">执行</span><span class="n"><b>自检四项</b>　全过，没有退回</span><span class="ms">420</span></div>
+    <div class="st"><span class="k">成稿</span><span class="n">结论、图、统计量、代码一起给出</span><span class="ms">90</span></div>
+   </div>
+
+   <div class="body">
+    <p>处理组的左转比例是 <b class="num">0.62</b>，对照组 <b class="num">0.49</b>，高出 <b class="num">0.13</b>。</p>
+    <p>这个差来自转向角分布整体右移，不是少数几尾鱼拉上去的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。</p>
+    <p>n 取的是个体数 30/30，不是试次数——按试次算会把同一尾鱼的多次转向当成独立样本。四项自检都过了，这次没有退回重做。</p>
+   </div>
+
+   <section class="blk">
+    <h2>统计结果<em>左转比例 · 两组对照</em></h2>
+    <div class="pane">
+     <div class="figs">
+      <div class="fig"><span class="v">0.62</span><span class="l">处理组左转比例</span></div>
+      <div class="fig"><span class="v">0.49</span><span class="l">对照组左转比例</span></div>
+      <div class="fig alt"><span class="v">+0.13</span><span class="l">差值</span></div>
+      <div class="fig"><span class="v">0.004<small></small></span><span class="l">P 值 · Mann-Whitney</span></div>
+      <div class="fig"><span class="v">0.41</span><span class="l">Cliff's δ</span></div>
+     </div>
+     <table class="t"><tr><th>检验</th><th>统计量</th><th>P</th><th>前提</th></tr>
+      <tr><td>Mann-Whitney U</td><td class="n">U = 231</td><td class="n">0.004</td><td>不假设正态</td></tr>
+      <tr><td>方差齐性 Levene</td><td class="n">W = 1.06</td><td class="n">0.31</td><td>满足</td></tr></table>
+     <p class="note">P 值未做多重校正——这次只有一个主假设，自检里记了这一条。</p>
+    </div>
+   </section>
+
+   <section class="blk">
+    <h2>转向角分布<em>演示数据　■ 处理　□ 对照</em></h2>
+    <div class="pane">
+     <svg class="hist" viewBox="0 0 640 190" role="img" aria-label="两组转向角分布">
+      <g font-family="Geist Mono" font-size="10" fill="#626B78">
+       <line x1="60" y1="150" x2="620" y2="150" stroke="#DFE2E6"/>
+       <text x="18" y="34">%</text><text x="18" y="154">0</text>
+       <g>
+        <rect x="74"  y="132" width="34" height="18" fill="#3B5F9B" opacity=".75"/><rect x="112" y="110" width="34" height="40" fill="#E7E9ED"/>
+        <rect x="166" y="119" width="34" height="31" fill="#3B5F9B" opacity=".75"/><rect x="204" y="88"  width="34" height="62" fill="#E7E9ED"/>
+        <rect x="258" y="97"  width="34" height="53" fill="#3B5F9B" opacity=".75"/><rect x="296" y="57"  width="34" height="93" fill="#E7E9ED"/>
+        <rect x="350" y="35"  width="34" height="115" fill="#3B5F9B" opacity=".75"/><rect x="388" y="66"  width="34" height="84" fill="#E7E9ED"/>
+        <rect x="442" y="13"  width="34" height="137" fill="#3B5F9B" opacity=".75"/><rect x="480" y="79"  width="34" height="71" fill="#E7E9ED"/>
+        <rect x="534" y="62"  width="34" height="88" fill="#3B5F9B" opacity=".75"/><rect x="572" y="57"  width="34" height="93" fill="#E7E9ED"/>
+       </g>
+       <text x="110" y="168" text-anchor="middle">‹−90</text><text x="202" y="168" text-anchor="middle">−90~−45</text>
+       <text x="294" y="168" text-anchor="middle">−45~0</text><text x="386" y="168" text-anchor="middle">0~45</text>
+       <text x="478" y="168" text-anchor="middle">45~90</text><text x="570" y="168" text-anchor="middle">›90</text>
+      </g></svg>
+    </div>
+   </section>
+
+   <section class="blk">
+    <h2>这次怎么跑<em>SeekBrain · 0 轮退回</em></h2>
+    <div class="steps">
+     <div class="s"><span class="i">01</span><span><strong>立题与计划</strong><span>把「转向偏好差多少」写成可检验的对照</span></span></div>
+     <div class="s"><span class="i">02</span><span><strong>取数</strong><span>从 NWB 读 60 个试次，按 trial_events.csv 分组</span></span></div>
+     <div class="s"><span class="i">03</span><span><strong>分析执行</strong><span>逐试次算转向方向，两组比左转比例</span></span></div>
+     <div class="s"><span class="i">04</span><span><strong>出结论前自检</strong><span>四项全过，本次没有退回重做</span></span></div>
+     <div class="s"><span class="i">05</span><span><strong>成稿</strong><span>结论、图、统计量和代码一起输出</span></span></div>
+     <div class="s open"><span class="i">06</span><span><strong>方法沉淀</strong><span>端砚还没有方法库，这份菜谱只存在这段对话里</span></span></div>
+    </div>
+    <p class="note">自检不通过会退回「分析执行」重做，最多 3 轮；3 轮后仍不通过，结论带着局限发出来。</p>
+   </section>
+
+   <section class="blk">
+    <h2>出结论前的自检<em>4 项 · 0 轮退回</em></h2>
+    <div class="chk">
+     <div class="c"><i></i><span><strong>数据完整性</strong><span>60 个试次全部能对上行为轨迹，无缺帧</span></span><em>通过</em></div>
+     <div class="c"><i></i><span><strong>统计前提</strong><span>方差齐性 Levene P = 0.31，满足非参数检验的使用条件</span></span><em>通过</em></div>
+     <div class="c"><i></i><span><strong>多重比较</strong><span>只有一个主假设，未做多重校正；后续加指标需改用 Holm</span></span><em>通过 · 已记</em></div>
+     <div class="c"><i></i><span><strong>可复现</strong><span>固定随机种子重跑两次，差值均为 +0.13</span></span><em>通过</em></div>
+    </div>
+   </section>
+
+   <section class="blk">
+    <h2>分析代码</h2>
+    <div class="pane"><pre class="code">turns = events.query("response == 'turn'")
+left  = turns.groupby(['group','subject'])['turn_dir'] \
+             .apply(lambda s: (s == 'left').mean())
+
+a, b  = left['treated'], left['control']
+u, p  = mannwhitneyu(a, b, alternative='two-sided')
+delta = cliffs_delta(a, b)</pre></div>
+   </section>
+
+   <section class="blk">
+    <h2>新颖度分层<em>参照 ICTV MSL40 · 63 938 个 vOTU</em></h2>
+    <div class="pane"><div class="tiers">
+     <div class="tr t1"><span class="n">已知种</span><span class="t"><i style="width:72%"></i></span><span class="v">21 470</span><span class="p">33.6%</span></div>
+     <div class="tr t2"><span class="n">种级新</span><span class="t"><i style="width:100%"></i></span><span class="v">29 850</span><span class="p">46.7%</span></div>
+     <div class="tr t3"><span class="n">属级新</span><span class="t"><i style="width:27%"></i></span><span class="v">8 179</span><span class="p">12.8%</span></div>
+     <div class="tr t4"><span class="n">科级新</span><span class="t"><i style="width:14%"></i></span><span class="v">4 128</span><span class="p">6.5%</span></div>
+     <div class="tr t5"><span class="n">目级及以上新</span><span class="t"><i style="width:2%"></i></span><span class="v">311</span><span class="p">0.5%</span></div>
+    </div></div>
+   </section>
+   <div class="composer">
+    <div class="ph">描述任务，或引用一份数据继续分析…</div>
+    <div class="bar"><span class="ico">＋</span><span class="ico">⌥</span>
+     <span class="mdl">deepseek-flash</span><span class="send">↑</span></div>
+   </div>
+  </div>
+ </main>
+</div>
+<span class="tag">加色 乙 · 墨与朱</span>
+</body></html>

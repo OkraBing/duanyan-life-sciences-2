@@ -6563,9 +6563,10 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .sb-plan{display:flex;flex-direction:column;gap:2px}
 .sb-step{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:var(--s3);
   align-items:start;padding:var(--s2) var(--s2)}
-.sb-step .sb-i{width:1.5rem;height:1.5rem;border-radius:999px;background:var(--surface-2);
-  color:var(--ink-3);font-size:.75rem;display:grid;place-items:center;font-family:var(--mono)}
-.sb-step.is-done .sb-i{background:var(--dry-soft);color:var(--dry-ink)}
+/* 编号原本是个灰圆底——和内容没关系的装饰。换成等宽序号，靠对齐分栏。 */
+.sb-step .sb-i{width:1.5rem;color:var(--ink-4);font-size:.75rem;padding-top:3px;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.sb-step.is-open .sb-i{color:var(--zhu,var(--dry-ink))}
 .sb-c{display:flex;flex-direction:column;gap:1px;min-width:0}
 .sb-c strong{font-size:.875rem;color:var(--ink);font-weight:600}
 .sb-c span{font-size:.8125rem;color:var(--ink-3);line-height:1.55}
@@ -6648,6 +6649,198 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .dv-band{fill:var(--surface-3);opacity:.6}
 .dv-ok{color:var(--ink)}
 .dv-weak{color:var(--ink-4)}
+
+/* ── 皮肤 A · 记录本 ─────────────────────────────────────────
+   2026-12-09 定稿。用户在三个方向里选了 A，并要求：加轻微拟物的磨砂、
+   数字换现代字形、补图标、加一点颜色。
+
+   这一层只做五件事，一件都不越界：
+     1 阅读宽度   正文不再满屏；长行是「廉价感」的头号来源
+     2 材质       卡片不描边不要灰标题条；浮起来的三样做磨砂
+     3 字         读数用无衬线 + tabular-nums；等宽只留给机器文本
+     4 颜色       墨与朱（强调）＋五个方向的身份色（索引）
+     5 图标       认路、分类、扫读三种场合，别处不加
+
+   规矩（都是用户定过的，不是我发明的）：
+     · 颜色 token 一个不动，这里只加 --zhu 和 --m-* 两组新角色
+     · 禁止单侧色条、眉题、渐变字、emoji 当图标
+     · logo 整块不碰
+     · 不改 v3.6 的文件本体，只在它之后覆盖
+
+   全部挂在 html[data-mvp-skin] 下，完整版一个像素不受影响。 */
+
+:root{
+  /* 读数用的数字：等宽字体的 0 带斜杠（编程字体的习惯），放大当读数看就显旧。
+     无衬线 + tabular-nums：字形现代，数位照样对齐。
+     --mono 从此只给真正的机器文本：文件名、ID、代码、序列。 */
+  --num:Geist,Inter,"PingFang SC",system-ui,sans-serif;
+  /* 朱：一方砚台上本来就有两色——墨写正文，朱批注、圈点、标重点。
+     所以它只出现在「要你看一眼」的地方，不参与叙述。 */
+  --zhu:#A33B32;--zhu-soft:rgba(163,59,50,.09);
+  /* 五个方向的身份色。只回答「这是哪条线」，不做装饰。 */
+  --m-protein:#3B5F9B;--m-gene:#4E8C8A;--m-vcell:#5C5A86;
+  --m-brain:#8A6A3E;--m-virome:#8C4A5C;
+}
+
+/* ── 1 纸与场 ─────────────────────────────────────────────── */
+html[data-mvp-skin] body{
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(59,95,155,.045) 0%, rgba(59,95,155,0) 58%),
+    linear-gradient(180deg,#FFFFFF 0%, var(--paper) 42%) fixed;
+}
+/* 纸纹：3.5% 的细颗粒。端砚是一方砚台，纸和石的颗粒是这名字自带的。 */
+html[data-mvp-skin] body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-mvp-skin] #app,html[data-mvp-skin] #main{position:relative;z-index:1}
+html[data-mvp-skin] #view{background:transparent}
+
+/* 侧栏：半透明磨砂，右边不画竖线，靠色调分界 */
+html[data-mvp-skin] #side{
+  background:rgba(243,244,246,.72)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:inset -1px 0 0 rgba(23,26,31,.045);
+}
+
+/* 对话页顶栏：真正的磨砂——正文从它底下滚过去，模糊才看得出来 */
+html[data-mvp-skin] .rw-chat-title{
+  background:rgba(255,255,255,.66);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:inset 0 -1px 0 rgba(23,26,31,.06),inset 0 1px 0 rgba(255,255,255,.8);
+  border-bottom:0;
+}
+
+/* ── 2 阅读宽度 ───────────────────────────────────────────── */
+/* 68ch 对中文等于一行 68 个汉字。收到 34em 上下，一行 34 字左右。
+   同时去掉两端对齐：中文 justify 会把字距拉得忽松忽紧。 */
+html[data-mvp-skin] .chat-flow .turn-ai .turn-p{
+  max-width:34em;text-align:start;line-height:1.78;font-size:.9375rem;
+}
+html[data-mvp-skin] .chat-flow .turn-ai .turn-b{max-width:52rem}
+html[data-mvp-skin] .chat-flow .turn-me .turn-b{
+  max-width:40rem;background:var(--surface-2);border:0;border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+/* ── 3 卡片：不描边、不要灰标题条 ─────────────────────────── */
+html[data-mvp-skin] .kard{
+  background:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;overflow:visible;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+/* 标题条退成一行小字标签：一块只读内容不该有两种材质 */
+html[data-mvp-skin] .kard-h{
+  background:transparent;border-bottom:0;padding:var(--s4) var(--s4) 0;
+}
+html[data-mvp-skin] .kard-h strong{
+  font-size:.6875rem;font-weight:600;color:var(--ink-4);letter-spacing:.02em;
+}
+html[data-mvp-skin] .kard-h .t-xs,html[data-mvp-skin] .kard-h .mut2{font-size:.6875rem}
+html[data-mvp-skin] .kard-b{padding:var(--s3) var(--s4) var(--s4)}
+html[data-mvp-skin] .kard-f{background:transparent;border-top:1px solid var(--line-2)}
+
+/* ── 4 执行过程：这个产品最独特的东西，给它分量 ─────────────── */
+html[data-mvp-skin] .cot{border-left:1px solid var(--line);padding-left:var(--s5)}
+html[data-mvp-skin] .cot-t{font-size:.6875rem;color:var(--ink-4);letter-spacing:.02em}
+/* 原来是三列（点 / 名字 / 耗时），插进图标就成了四个孩子挤三列——
+   名字被挤到最后一列右对齐，耗时折到下一行压在说明上。
+   所以列数要跟着加，.cot-x 的跨列也要跟着改。 */
+html[data-mvp-skin] .cot-s{grid-template-columns:9px 15px minmax(0,1fr) auto;
+  gap:2px var(--s3);align-items:baseline}
+html[data-mvp-skin] .cot-s .cot-x{grid-column:3/5}
+/* 4.5rem 放不下「Mann-Whitney U」这种标签，会折成两行 */
+html[data-mvp-skin] .cot-s .cot-io{grid-template-columns:6.5rem minmax(0,1fr)}
+html[data-mvp-skin] .cot-i{width:5px;height:5px;background:var(--line);justify-self:center}
+html[data-mvp-skin] .cot-s.is-key .cot-i{background:var(--zhu)}
+html[data-mvp-skin] .cot-k{color:var(--ink-4);font-weight:500}
+html[data-mvp-skin] .cot-n{font-size:.8125rem;color:var(--ink-3)}
+html[data-mvp-skin] .cot-ms{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* ── 5 数字 ───────────────────────────────────────────────── */
+html[data-mvp-skin] .num,
+html[data-mvp-skin] .fig .v,html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .bv-bar .p,
+html[data-mvp-skin] .dv-v,html[data-mvp-skin] .sb-mx td span,
+html[data-mvp-skin] .sb-nums td,html[data-mvp-skin] .bv-meta dd{
+  font-family:var(--num);font-variant-numeric:tabular-nums;
+}
+/* 等宽只留给机器文本 */
+html[data-mvp-skin] code,html[data-mvp-skin] pre,
+html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .sb-code pre,
+html[data-mvp-skin] .bv-read code,html[data-mvp-skin] .bv-tree code{font-family:var(--mono)}
+
+/* ── 6 表格：去框，表头一条线，行与行之间不画线 ──────────────── */
+html[data-mvp-skin] .rw-table{border:0;background:transparent;border-radius:0}
+html[data-mvp-skin] .rw-table th{
+  color:var(--ink-4);font-size:.6875rem;font-weight:500;
+  border-bottom:1px solid var(--ink);padding-bottom:6px;
+}
+html[data-mvp-skin] .rw-table td{border-top:0;border-bottom:1px solid var(--line-2)}
+html[data-mvp-skin] .rw-table tbody tr:hover{background:rgba(23,26,31,.022)}
+
+/* ── 7 面板：和卡片同一套材质 ─────────────────────────────── */
+html[data-mvp-skin] .rw-panel{
+  background:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+html[data-mvp-skin] .rw-panel>h2{
+  font-size:.6875rem;font-weight:600;color:var(--ink-4);letter-spacing:.02em;
+  display:flex;align-items:center;gap:7px;
+}
+
+/* ── 8 朱：只在「要你看一眼」的地方 ───────────────────────── */
+html[data-mvp-skin] .bv-flip,html[data-mvp-skin] .sb-limit li b{color:var(--zhu)}
+html[data-mvp-skin] .bv-bar.is-flip .t i{background:var(--zhu)}
+html[data-mvp-skin] .sb-step.is-open .sb-s{color:var(--zhu)}
+html[data-mvp-skin] .sb-step.is-open strong{color:var(--zhu)}
+html[data-mvp-skin] .dv-weak{color:var(--ink-4)}
+
+/* ── 9 我自己那几块：跟上新材质 ───────────────────────────── */
+html[data-mvp-skin] .bv-from{
+  background:rgba(243,244,246,.66);border-radius:11px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+html[data-mvp-skin] .sb-code pre,html[data-mvp-skin] .sb-recipe pre,
+html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .bv-read{
+  background:rgba(243,244,246,.7);border-radius:11px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+/* 读数那一排：比面更实一点，让数字「立」起来 */
+html[data-mvp-skin] .sb-nums>.rw-table:first-child{
+  padding:var(--s4);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(23,26,31,.04);
+}
+
+/* ── 10 图标 ──────────────────────────────────────────────── */
+html[data-mvp-skin] .ic{width:18px;height:18px;flex:0 0 18px;color:inherit}
+html[data-mvp-skin] .ic-s{width:15px;height:15px;flex:0 0 15px}
+html[data-mvp-skin] .ic-h{width:14px;height:14px;flex:0 0 14px;color:var(--ink-4)}
+/* 分组：色相只落在图标上，组名保持灰——一行里只有一处有颜色才读得出是索引 */
+html[data-mvp-skin] .group-name{display:flex;align-items:center;gap:7px}
+html[data-mvp-skin] .group-name .ic-s{color:var(--ink-4)}
+html[data-mvp-skin] .group-name.m-protein .ic-s{color:var(--m-protein)}
+html[data-mvp-skin] .group-name.m-gene    .ic-s{color:var(--m-gene)}
+html[data-mvp-skin] .group-name.m-vcell   .ic-s{color:var(--m-vcell)}
+html[data-mvp-skin] .group-name.m-brain   .ic-s{color:var(--m-brain)}
+html[data-mvp-skin] .group-name.m-virome  .ic-s{color:var(--m-virome)}
+html[data-mvp-skin] .cot-s .ic-s{color:var(--ink-4);align-self:center}
+html[data-mvp-skin] .cot-s.is-key .ic-s{color:var(--zhu)}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] *{transition-duration:.01ms!important}
+}
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -35336,7 +35529,7 @@ const BV_DATASETS=[
   sum:'行为视频的姿态估计结果，每帧给出关键点坐标与置信度。',
   from:'DeepLabCut 默认导出列式。坐标为演示数据。',
   meta:[['来源模型','DeepLabCut 2.3 · ResNet-50'],['关键点','吻端、左眼、右眼、鳔、尾基、尾中、尾尖、左鳍、右鳍'],
-        ['帧率','100 fps · 180 s'],['置信度阈值','0.60'],['低置信帧','1 204 帧（6.7%）已标记'],
+        ['帧率','100 fps · 180 s'],['置信度阈值','0.60'],['低置信帧','1,204 帧（6.7%）已标记'],
         ['坐标系','像素 · 原点在视场左上']],
   cols:['frame','snout_x','snout_y','snout_p','tailbase_x','tailbase_y','tailbase_p'],
   body:'scorer,DLC_resnet50_demo\nbodyparts,snout,snout,snout,tailbase,tailbase,tailbase\n'+
@@ -35364,9 +35557,9 @@ const BV_DATASETS=[
  {id:'bv-fastq',name:'metatranscriptome_SRR_demo.fastq.gz',fmt:'FASTQ（gzip）',scene:'darkvirome',
   kind:'fastq',scale:'2 × 150 bp 双端 · 4 820 万条 reads',
   sum:'宏转录组测序原始数据，挖掘流水线的入口。',
-  from:'NexoMiner 材料：91 870 个宿主文库、5 653 个宿主物种。本文件为其中一个文库的演示切片。',
-  meta:[['测序平台','Illumina NovaSeq 6000'],['读长','2 × 150 bp'],['reads 数','48 200 000'],
-        ['Q30','93.4%'],['文件大小','11.8 GB（演示占位 2 KB）'],['所属批次','91 870 个宿主文库之一']],
+  from:'NexoMiner 材料：91,870 个宿主文库、5,653 个宿主物种。本文件为其中一个文库的演示切片。',
+  meta:[['测序平台','Illumina NovaSeq 6000'],['读长','2 × 150 bp'],['reads 数','48,200,000'],
+        ['Q30','93.4%'],['文件大小','11.8 GB（演示占位 2 KB）'],['所属批次','91,870 个宿主文库之一']],
   reads:[['@SRR_demo.1 1/1','GCTAGCTTAGCGGATCCAAGGTCAGTTACGCGATCGATCGTAGCTAGCATCGATCG','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFF:::::::::,,,,,,,'],
          ['@SRR_demo.2 1/1','ATCGGATCCTTAACGCGCTAGGCTTAACCGGTTAACGGCCTTAAGGCCTTAAGGC','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFFF::::::::,,'],
          ['@SRR_demo.3 1/1','TTGACCGGTTAACCGGTTAAGGCCAATTGGCCAATTGGCCAATTGGCCAATTGGC','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFF::::::,,,']],
@@ -35374,10 +35567,10 @@ const BV_DATASETS=[
     'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFF:::::::::,,,,,,,\n'},
 
  {id:'bv-contigs',name:'assembly_contigs.fasta',fmt:'FASTA',scene:'darkvirome',
-  kind:'contigs',scale:'18 442 条 contig · N50 3 128 bp',
+  kind:'contigs',scale:'18,442 条 contig · N50 3,128 bp',
   sum:'宏转录组组装结果，vOTU 聚类和 RdRp 识别都从这里开始。',
-  from:'NexoMiner 材料：381 715 条病毒基因组由同类流程产出。本文件为演示切片。',
-  meta:[['contig 数','18 442'],['N50','3 128 bp'],['最长','41 207 bp'],
+  from:'NexoMiner 材料：381,715 条病毒基因组由同类流程产出。本文件为演示切片。',
+  meta:[['contig 数','18,442'],['N50','3,128 bp'],['最长','41,207 bp'],
         ['组装器','MEGAHIT v1.2.9'],['长度筛','≥ 500 bp'],['下游','RdRp HMM 筛 + 结构比对补发散序列']],
   body:'>contig_00001 len=4182 cov=38.4\n'+
     'ATGGCTAGCAAGGTTCGAGACCTTAAGGGCTTTAGCGATCTTAAGCGCGCTAGCAAGGTT\n'+
@@ -35386,11 +35579,11 @@ const BV_DATASETS=[
     'TTGACCGGTTAACCGGTTAAGGCCAATTGGCCAATTGGCCAATTGGCCAATTGGCCAATT\n'},
 
  {id:'bv-domtbl',name:'rdrp_hits.domtblout',fmt:'HMMER domtblout（定宽文本）',scene:'darkvirome',
-  kind:'domtbl',scale:'2 318 行 · 7 个 RdRp 模型',
+  kind:'domtbl',scale:'2,318 行 · 7 个 RdRp 模型',
   sum:'RdRp 结构域搜索结果。注意它是空格对齐的定宽文本，不是 TSV。',
   from:'hmmsearch --domtblout 的标准输出格式。命中内容为演示数据。',
   meta:[['产生命令','hmmsearch --domtblout rdrp_hits.domtblout HMM009.hmm proteins.faa'],
-        ['参考库','HMM009 · 7 个 RdRp 隐马模型'],['行数','2 318（含 3 行注释头）'],
+        ['参考库','HMM009 · 7 个 RdRp 隐马模型'],['行数','2,318（含 3 行注释头）'],
         ['分隔','空格对齐定宽，列内允许空格 → 不能按 \\t 切'],
         ['E 值阈','1e-5'],['去重','同一 target 只保留最佳 domain']],
   cols:['target name','accession','tlen','query name','E-value','score','bias','hmm from','hmm to','ali from','ali to'],
@@ -35405,12 +35598,12 @@ const BV_DATASETS=[
     'contig_00002_3 -          1302 RdRp_1      PF00680.21  271  7.4e-41  138.8   0.9   1   1   2.9e-44   7.4e-41  138.8   0.9\n'},
 
  {id:'bv-votu',name:'votu_clusters.tsv',fmt:'TSV',scene:'darkvirome',
-  kind:'votu',scale:'63 938 个 vOTU · 按 90% aa identity 聚类',
+  kind:'votu',scale:'63,938 个 vOTU · 按 90% aa identity 聚类',
   sum:'vOTU 聚类表：代表序列、成员数、新颖度层级、ICTV 最近参考。',
-  from:'NexoMiner 材料：63 938 个 vOTU、639 737 个蛋白家族。层级判据按 ICTV MSL40。',
-  meta:[['vOTU 数','63 938'],['聚类阈','90% aa identity（种级）'],['新颖度参考','ICTV MSL40'],
-        ['科级新','4 128 个（6.5%）'],['目级及以上新','311 个（0.5%）'],
-        ['已知种','21 470 个（33.6%）']],
+  from:'NexoMiner 材料：63,938 个 vOTU、639,737 个蛋白家族。层级判据按 ICTV MSL40。',
+  meta:[['vOTU 数','63,938'],['聚类阈','90% aa identity（种级）'],['新颖度参考','ICTV MSL40'],
+        ['科级新','4,128 个（6.5%）'],['目级及以上新','311 个（0.5%）'],
+        ['已知种','21,470 个（33.6%）']],
   cols:['votu_id','representative','members','rdrp_model','ictv_nearest','aai','novelty'],
   rows:[['vOTU_00417','contig_00001_1',284,'RdRp_1','Riboviria sp. (MSL40)',0.41,'科级新'],
         ['vOTU_00418','contig_00002_3',162,'RdRp_1','Picornavirales sp.',0.58,'属级新'],
@@ -35423,10 +35616,10 @@ const BV_DATASETS=[
     'vOTU_00417\tcontig_00001_1\t284\tRdRp_1\tRiboviria sp.\t0.41\tfamily_novel\n'},
 
  {id:'bv-msl',name:'ICTV_MSL40.xlsx',fmt:'XLSX（ICTV 分类参考）',scene:'darkvirome',
-  kind:'msl',scale:'MSL40 · 14 690 个已批准种',
+  kind:'msl',scale:'MSL40 · 14,690 个已批准种',
   sum:'ICTV 病毒分类主名单，新颖度判定的参照系。官方只发 xlsx。',
   from:'ICTV Master Species List 发布形式为 .xlsx，列名逐版本会变，接入时要先做一次列名归一化。',
-  meta:[['版本','MSL40'],['已批准种','14 690'],['科','298'],['目','77'],
+  meta:[['版本','MSL40'],['已批准种','14,690'],['科','298'],['目','77'],
         ['发布格式','.xlsx（唯一官方格式）'],['接入注意','列名逐版本变动，需列名归一化步骤']],
   cols:['Realm','Kingdom','Phylum','Class','Order','Family','Genus','Species'],
   rows:[['Riboviria','Orthornavirae','Pisuviricota','Pisoniviricetes','Picornavirales','Picornaviridae','Enterovirus','Enterovirus A'],
@@ -35598,7 +35791,7 @@ function bvPose(d){
       tr(['<code>snout_p</code>','吻端置信度','0 – 1']),
       tr(['<code>tailbase_x / _y</code>','尾基坐标','0 – 300 px']),
       tr(['<code>likelihood</code>','该点可信度','阈值 0.60'])])+
-    hint('轨迹为演示数据。置信度低于 0.60 的 1 204 帧在分析前要先剔除。')+
+    hint('轨迹为演示数据。置信度低于 0.60 的 1,204 帧在分析前要先剔除。')+
     '</div></div></section>';
 }
 function bvEvents(d){
@@ -35623,7 +35816,7 @@ function bvContigs(d){
       return tr([esc(r.name.split(/\s/)[0]),esc((m[1]||'—')+' bp'),esc(m[2]||'—'),
         '<code>'+esc(r.seq.slice(0,42))+'…</code>']);
     }))+
-    hint('这里是前 2 条，共 18 442 条。完整文件用 FASTA 预览逐条翻。')+'</section>';
+    hint('这里是前 2 条，共 18,442 条。完整文件用 FASTA 预览逐条翻。')+'</section>';
 }
 /* domtblout 的坑：它是空格对齐的，不是 TSV。按 \t 切会得到一整行。
    所以这一页既给解析后的表，也给原文，让人看得见原文长什么样。 */
@@ -35631,7 +35824,7 @@ function bvDomtbl(d){
   return '<section class="rw-panel"><h2>命中列表</h2>'+
     table(d.cols.map(c=>'<code>'+esc(c)+'</code>'),
       d.rows.map(r=>tr(r.map((v,i)=>i===0?'<code>'+esc(String(v))+'</code>':esc(String(v))))))+
-    hint('共 2 318 行，这里是按 score 排序的前 5 行。')+'</section>'+
+    hint('共 2,318 行，这里是按 score 排序的前 5 行。')+'</section>'+
     '<section class="rw-panel"><h2>原文（定宽）</h2>'+
     '<pre class="bv-raw">'+esc(d.body)+'</pre>'+
     hint('列与列之间是空格对齐，列内也允许空格。按制表符切分会把整行当成一列——接入时要按列宽或连续空格切。')+
@@ -35649,7 +35842,7 @@ function bvVotu(d){
     table(d.cols.map(c=>'<code>'+esc(c)+'</code>'),
       d.rows.map(r=>tr(r.map((v,i)=>i===0?'<code>'+esc(String(v))+'</code>':
         i===6?'<span class="bv-tier">'+esc(String(v))+'</span>':esc(String(v))))))+
-    hint('共 63 938 行，这里是 6 行示例。aai 为与最近参考的平均氨基酸一致度。')+'</section>';
+    hint('共 63,938 行，这里是 6 行示例。aai 为与最近参考的平均氨基酸一致度。')+'</section>';
 }
 function bvMsl(d){
   return '<section class="rw-panel"><h2>分类层级</h2>'+
@@ -35748,9 +35941,10 @@ const sbPlanSteps=[
 CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">'+esc(c.note||'')+'</span></div>'+
   '<div class="kard-b sb-plan">'+sbPlanSteps.map((s,i)=>
-   '<div class="sb-step is-'+s.st+'"><span class="sb-i">'+(i+1)+'</span>'+
+   '<div class="sb-step is-'+s.st+'"><span class="sb-i">'+String(i+1).padStart(2,'0')+'</span>'+
    '<span class="sb-c"><strong>'+esc(s.n)+'</strong><span>'+esc(s.d)+'</span></span>'+
-   '<span class="sb-s">'+(s.st==='done'?'已完成':'可沉淀')+'</span></div>').join('')+
+   /* 六步里五步都是「已完成」，全一样就不该说——只标例外那一个。 */
+   '<span class="sb-s">'+(s.st==='done'?'':'可沉淀')+'</span></div>').join('')+
   '<p class="rw-hint">自检不通过会退回「分析执行」重做，最多 3 轮；3 轮之后仍不通过，就带着局限继续，并把局限写进结论。</p></div>';
 
 /* ── 行为轨迹对照 ─────────────────────────────────────────────
@@ -35901,11 +36095,11 @@ function sbTurnMessages(){
   return [
    {role:'me',text:'这批幼鱼行为记录里，药物处理组的转向偏好和对照差多少？我要能复算的结果。'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
       {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
-      {k:'tool',n:'脑机理分析（SeekBrain）· 取数',ms:1180,d:'从 /acquisition 读 60 个试次的轨迹，按 trial_events 的 group 列分组',io:[['试次','60'],['有效试次','1 729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右，阈值 ±15°',io:[['判为转向','1 729'],['无反应','71']]},
+      {k:'tool',n:'脑机理分析（SeekBrain）· 取数',ms:1180,d:'从 /acquisition 读 60 个试次的轨迹，按 trial_events 的 group 列分组',io:[['试次','60'],['有效试次','1,729']]},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右，阈值 ±15°',io:[['判为转向','1,729'],['无反应','71']]},
       {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
       {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
       {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现——四项全过，没有退回'},
@@ -35924,7 +36118,7 @@ function sbPsgMessages(){
   return [
    {role:'me',text:'这一夜的 PSG 自动分期，N1 的一致率为什么这么低？把混淆矩阵拉出来。'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%'},
       {k:'ctx',n:'读取记录与人工分期',ms:410,io:[['记录','psg_night_01.edf'],['epoch','985'],['评分者','2 名 · AASM']]},
       {k:'tool',n:'脑机理分析（SeekBrain）· 逐 epoch 比对',ms:1520,io:[['比对 epoch','985'],['总体一致率','82.6%'],['κ','0.76']]},
@@ -35963,8 +36157,8 @@ sbRestore();
    2026-12-09。
 
    数值出处（病毒暗物质挖掘 NexoMiner 材料）：
-   · 91 870 个宿主文库 / 5 653 个宿主物种 → 381 715 条病毒基因组
-     → 63 938 个 vOTU → 2 360 333 个蛋白 → 639 737 个蛋白家族
+   · 91,870 个宿主文库 / 5,653 个宿主物种 → 381,715 条病毒基因组
+     → 63,938 个 vOTU → 2,360,333 个蛋白 → 639,737 个蛋白家族
    · 目标召回率要高于最强基线 59.4%
    · qPCR：195 条送检、163 条阳性（83.6%）、32 条复核后改判为假阴性 → 精确率 100%
    · No-hit 蛋白家族靠结构比对找功能线索 —— 研究员原话
@@ -35982,7 +36176,7 @@ const dvReconSession='example-nexominer-recon';
    所以不画成一个量的漏斗，画成分段的流水线，每段标自己的单位。
    硬把它们画成同一个漏斗会让人以为蛋白是从 vOTU 里「漏」出来的。 */
 const dvStages=[
- ['宿主文库',91870,'个','5 653 个宿主物种的宏转录组'],
+ ['宿主文库',91870,'个','5,653 个宿主物种的宏转录组'],
  ['病毒基因组',381715,'条','组装 + 病毒序列判定后保留'],
  ['vOTU',63938,'个','按 90% aa identity 聚类到种级'],
  ['蛋白',2360333,'个','从 vOTU 代表序列预测'],
@@ -36120,16 +36314,16 @@ function dvMineMessages(){
   return [
    {role:'me',text:'这批宏转录组挖出多少 vOTU？有几个是科级新的？'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种'},
       {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']]},
-      {k:'tool',n:'病毒暗物质挖掘（NexoMiner）· RdRp 识别',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1 806'],['结构比对补回','512'],['合计','2 318']]},
-      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63 938']]},
-      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与最近参考的 AAI，按阈值分层',io:[['科级新','4 128'],['目级及以上新','311']]},
+      {k:'tool',n:'病毒暗物质挖掘（NexoMiner）· RdRp 识别',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1 806'],['结构比对补回','512'],['合计','2,318']]},
+      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']]},
+      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与最近参考的 AAI，按阈值分层',io:[['科级新','4,128'],['目级及以上新','311']]},
       {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']]},
       {k:'exec',n:'自检',ms:520,d:'列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读'},
       {k:'out',n:'成稿',ms:80}]},
-    text:'这批数据聚出 63 938 个 vOTU。按 ICTV MSL40 分层，科级新 4 128 个（6.5%），目级及以上新 311 个（0.5%）。\n\n'+
+    text:'这批数据聚出 63,938 个 vOTU。按 ICTV MSL40 分层，科级新 4,128 个（6.5%），目级及以上新 311 个（0.5%）。\n\n'+
       '召回率 71.2%，比最强基线 59.4% 高 11.8 个百分点。这个差主要来自结构比对那一步：只做序列筛是 52.8%，补上结构比对补回的 512 条发散序列后才上到 71.2%。\n\n'+
       '科级及以上的 4 439 个要人工复核才能定稿——这一步产品现在还没有复核队列，需要导出后在外部完成。',
     usedTools:['病毒暗物质挖掘'],
@@ -36142,7 +36336,7 @@ function dvStructMessages(){
   return [
    {role:'me',text:'vOTU_00417 那个 No-hit 蛋白家族，序列比不出东西，用结构比对能不能找到功能线索？'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'序列比不出来，换结构这条路',ms:130,d:'No-hit 指的是序列层面没有同源。结构保守的时间尺度比序列长，所以还有机会'},
       {k:'ctx',n:'取结构预测模型',ms:380,io:[['模型','vOTU_00417_rdrp_model.pdb'],['平均 pLDDT','81.4']]},
       {k:'calc',n:'先看置信度能不能用',ms:240,d:'两端低置信区剔掉，只拿核心区比',io:[['核心区','残基 201–468'],['核心区 pLDDT','89.2']]},
@@ -36160,7 +36354,7 @@ function dvReconMessages(){
   return [
    {role:'me',text:'qPCR 的结果回来了，和送检清单对一下账。'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'ctx',n:'取送检清单与回传表',ms:300,io:[['送检','195 条'],['回传','195 行']]},
       {k:'calc',n:'逐条对编号',ms:180,d:'按 votu_id 对齐，查漏和重复',io:[['对上','195'],['漏回','0'],['重复','0']]},
       {k:'calc',n:'按判读分组',ms:140,io:[['阳性','163'],['阴性','32']]},
@@ -36193,6 +36387,129 @@ function dvRestore(){
   if(changed){LS.set('chat_groups',chatGroups);save();keepNow();}
 }
 dvRestore();
+
+/* ── 皮肤 A 的行为层 ─────────────────────────────────────────
+   只做三件和图标有关的事，别的全在 skin-a.css 里：
+     1 把图标表塞进页面
+     2 执行过程的每一步按类型配一个图标，关键步骤标朱
+     3 渲染后给侧栏分组和面板标题补图标
+
+   为什么用「渲染后扫一遍 DOM」而不是改那几个文件的本体：
+   v3.6 的 chat-groups.js、tool-details.js 都是整块的，从中间替换容易误删
+   （这个坑踩过一次）。扫 DOM 慢一点，但改不坏别人的文件。 */
+
+if(typeof MVP!=='undefined'&&MVP){
+
+/* ── 1 图标表 ─────────────────────────────────────────────
+   统一 24×24、描边 2、圆头圆角、不填充、跟随文字色。
+   小尺寸（15px）下笔画必须少——脑和病毒都重画过，原稿在 15px 下糊成一团。 */
+const SKIN_ICONS={
+ chat:'<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5v-3.5h-1.5z"/>',
+ batch:'<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5"/>',
+ db:'<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>',
+ tools:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M17 13.5v7M13.5 17h7"/>',
+ brain:'<path d="M15.6 4.6a5.4 5.4 0 0 0-8.9 3.1 4 4 0 0 0 .6 7.2v2.5a2 2 0 0 0 2 2h4.7"/><path d="M12 8.2c1.4 0 2.2 1.1 2.2 2.3S13.2 13 11.8 13"/>',
+ virus:'<circle cx="12" cy="12" r="5"/><path d="M12 7V3.8M12 20.2V17M7 12H3.8M20.2 12H17"/>',
+ cell:'<circle cx="12" cy="12" r="8"/><circle cx="13.6" cy="10.4" r="2.8"/>',
+ helix:'<path d="M7 3c0 7 10 11 10 18M17 3c0 7-10 11-10 18M8 6h8M9.5 9.5h5M9.5 14.5h5M8 18h8"/>',
+ gene:'<path d="M6 3v3.5c0 4.7 12 6.8 12 11.5V21M18 3v3.5C18 11.2 6 13.3 6 18v3"/><path d="M8 7h8M8.8 17h6.4"/>',
+ think:'<circle cx="12" cy="12" r="8.3"/><path d="m15.3 8.7-2.1 4.5-4.5 2.1 2.1-4.5z"/>',
+ ctx:'<path d="M6 3.6h7.6L19 9v11.4H6zM13.4 3.6V9H19M8.8 13h7.4M8.8 16.6h4.6"/>',
+ tool:'<path d="M9.6 3.6v5.1L5.2 17a2.4 2.4 0 0 0 2.1 3.6h9.4A2.4 2.4 0 0 0 18.8 17l-4.4-8.3V3.6M8.4 3.6h7.2M6.8 13.6h10.4"/>',
+ calc:'<path d="M5 7.5h8M5 16.5h8M15.5 6.5l4 4M19.5 6.5l-4 4M15.5 14.5h4M15.5 18h4"/>',
+ exec:'<path d="M12 3.4 19.6 6v6c0 4-3.1 7.3-7.6 8.6C7.5 19.3 4.4 16 4.4 12V6z"/><path d="m9.2 12 2 2 3.6-3.8"/>',
+ out:'<path d="M5.5 4.4h9.3l4.2 4.2v11H5.5zM9 12.4h6M9 16h3.6M14.8 4.4v4.2H19"/>',
+ stat:'<path d="M4.2 20h15.6M7 20V11M12 20V5.6M17 20v-6"/>',
+ hist:'<path d="M3.6 19.4h16.8M6 19.4v-4.6M9.4 19.4V9.6M12.8 19.4V6.2M16.2 19.4v-7.6M19.6 19.4v-3"/>',
+ steps:'<path d="M4.4 6.4h2.4v2.4H4.4zM4.4 15.2h2.4v2.4H4.4zM10 7.6h9.6M10 16.4h9.6M5.6 8.8v6.4"/>',
+ check:'<path d="M4.4 12.4 9 17l10.6-10.6"/>',
+ recipe:'<path d="M5 4.6c3-.9 5.4-.5 7 1 1.6-1.5 4-1.9 7-1v13.8c-3-.9-5.4-.5-7 1-1.6-1.5-4-1.9-7-1zM12 5.6v13.8"/>',
+ tier:'<path d="M4.4 6.4h15.2M4.4 11h10.8M4.4 15.6h7M4.4 20h3.4"/>',
+ code:'<path d="m8.6 8.4-4.2 3.8 4.2 3.8M15.4 8.4l4.2 3.8-4.2 3.8M13.4 5.4l-2.8 13.4"/>',
+ wave:'<path d="M2.6 12h3l2-5 3 11 2.5-8 2 4h6.3"/>',
+ file:'<path d="M6 3.6h7.6L19 9v11.4H6zM13.4 3.6V9H19"/>'
+};
+function skinIcon(name,cls){
+  const d=SKIN_ICONS[name];if(!d)return '';
+  return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+    +' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+}
+
+/* ── 2 执行过程：每一步按类型配图标 ─────────────────────────
+   判断、工具、执行这三类是「这一步做了实事」，标朱；
+   上下文、计算、成稿是过程，保持灰。 */
+const SKIN_STEP={think:'think',ctx:'ctx',tool:'tool',calc:'calc',exec:'exec',out:'out',
+  model:'think',write:'out'};
+const SKIN_KEY={think:1,tool:1,exec:1};
+if(typeof cotRow==='function'){
+  const prevCotRow=cotRow;
+  cotRow=function(x){
+    const html=prevCotRow(x);
+    if(Array.isArray(x)||!x||!x.k)return html;
+    const ic=skinIcon(SKIN_STEP[x.k]||'ctx','ic-s');
+    if(!ic)return html;
+    /* 图标插在第一个子元素（那个色点）之后；关键步骤给行加一个类 */
+    return html
+      .replace('<div class="cot-s','<div class="cot-s'+(SKIN_KEY[x.k]?' is-key':''))
+      .replace('</span>\n    <span class="cot-n"','</span>'+ic+'\n    <span class="cot-n"');
+  };
+}
+
+/* ── 3 渲染后补图标 ───────────────────────────────────────── */
+/* 分组名 → 图标和身份色。认的是组名里的关键词，不是顺序。 */
+const SKIN_GROUP=[
+ [/蛋白/,       'helix','m-protein'],
+ [/基因|CENO/,  'gene', 'm-gene'],
+ [/虚拟细胞|细胞/,'cell','m-vcell'],
+ [/脑机理|睡眠|神经/,'brain','m-brain'],
+ [/病毒|暗物质|vOTU/i,'virus','m-virome'],
+ [/工具|通用/,  'tools',''],
+];
+/* 面板标题 → 图标。只给认得出的，认不出就不加——宁可少，不要错。 */
+const SKIN_H2=[
+ [/文件信息/,'file'],[/文件结构/,'steps'],[/时序信号/,'wave'],[/整夜分期/,'wave'],
+ [/关键点轨迹/,'hist'],[/事件表/,'tier'],[/reads 预览/i,'code'],[/原文/,'code'],
+ [/组装结果/,'tier'],[/命中列表/,'tier'],[/新颖度分层/,'tier'],[/聚类表/,'tier'],
+ [/分类层级/,'tier'],[/结构与保守基序/,'cell'],[/结构比对命中/,'tier'],
+ [/送检对账/,'stat'],[/回传明细/,'tier'],[/综合检索/,'db'],[/命中/,'tier'],
+];
+function skinPaint(root){
+  if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll('.group-name').forEach(b=>{
+    if(b._skin)return;b._skin=1;
+    const name=b.textContent||'';
+    const hit=SKIN_GROUP.find(([re])=>re.test(name));
+    if(!hit)return;
+    if(hit[2])b.classList.add(hit[2]);
+    /* 原本开头是一个 ▸/▾ 的 span，图标插在它后面，不动折叠标记 */
+    const mark=b.querySelector('span[aria-hidden]');
+    (mark||b).insertAdjacentHTML(mark?'afterend':'afterbegin',skinIcon(hit[1],'ic-s'));
+  });
+  root.querySelectorAll('.rw-panel>h2').forEach(h=>{
+    if(h._skin)return;h._skin=1;
+    const t=h.textContent||'';
+    const hit=SKIN_H2.find(([re])=>re.test(t));
+    if(hit)h.insertAdjacentHTML('afterbegin',skinIcon(hit[1],'ic-h'));
+  });
+}
+const skinPrevRender=render;
+render=function(){
+  const r=skinPrevRender.apply(this,arguments);
+  skinPaint(document.getElementById('view'));
+  skinPaint(document.getElementById('side'));
+  return r;
+};
+/* 侧栏的分组是单独重绘的，不走 render */
+if(typeof paintChatGroups==='function'){
+  const skinPrevGroups=paintChatGroups;
+  paintChatGroups=function(){
+    const r=skinPrevGroups.apply(this,arguments);
+    skinPaint(document.getElementById('chatGroups'));
+    return r;
+  };
+}
+
+}
 
 }
 labInit();

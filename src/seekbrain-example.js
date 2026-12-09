@@ -28,9 +28,10 @@ const sbPlanSteps=[
 CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">'+esc(c.note||'')+'</span></div>'+
   '<div class="kard-b sb-plan">'+sbPlanSteps.map((s,i)=>
-   '<div class="sb-step is-'+s.st+'"><span class="sb-i">'+(i+1)+'</span>'+
+   '<div class="sb-step is-'+s.st+'"><span class="sb-i">'+String(i+1).padStart(2,'0')+'</span>'+
    '<span class="sb-c"><strong>'+esc(s.n)+'</strong><span>'+esc(s.d)+'</span></span>'+
-   '<span class="sb-s">'+(s.st==='done'?'已完成':'可沉淀')+'</span></div>').join('')+
+   /* 六步里五步都是「已完成」，全一样就不该说——只标例外那一个。 */
+   '<span class="sb-s">'+(s.st==='done'?'':'可沉淀')+'</span></div>').join('')+
   '<p class="rw-hint">自检不通过会退回「分析执行」重做，最多 3 轮；3 轮之后仍不通过，就带着局限继续，并把局限写进结论。</p></div>';
 
 /* ── 行为轨迹对照 ─────────────────────────────────────────────
@@ -181,11 +182,11 @@ function sbTurnMessages(){
   return [
    {role:'me',text:'这批幼鱼行为记录里，药物处理组的转向偏好和对照差多少？我要能复算的结果。'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
       {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
-      {k:'tool',n:'脑机理分析（SeekBrain）· 取数',ms:1180,d:'从 /acquisition 读 60 个试次的轨迹，按 trial_events 的 group 列分组',io:[['试次','60'],['有效试次','1 729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右，阈值 ±15°',io:[['判为转向','1 729'],['无反应','71']]},
+      {k:'tool',n:'脑机理分析（SeekBrain）· 取数',ms:1180,d:'从 /acquisition 读 60 个试次的轨迹，按 trial_events 的 group 列分组',io:[['试次','60'],['有效试次','1,729']]},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右，阈值 ±15°',io:[['判为转向','1,729'],['无反应','71']]},
       {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
       {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
       {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现——四项全过，没有退回'},
@@ -204,7 +205,7 @@ function sbPsgMessages(){
   return [
    {role:'me',text:'这一夜的 PSG 自动分期，N1 的一致率为什么这么低？把混淆矩阵拉出来。'},
    {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:false,steps:[
+    cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%'},
       {k:'ctx',n:'读取记录与人工分期',ms:410,io:[['记录','psg_night_01.edf'],['epoch','985'],['评分者','2 名 · AASM']]},
       {k:'tool',n:'脑机理分析（SeekBrain）· 逐 epoch 比对',ms:1520,io:[['比对 epoch','985'],['总体一致率','82.6%'],['κ','0.76']]},

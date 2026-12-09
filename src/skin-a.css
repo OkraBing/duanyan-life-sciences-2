@@ -1,0 +1,191 @@
+/* ── 皮肤 A · 记录本 ─────────────────────────────────────────
+   2026-12-09 定稿。用户在三个方向里选了 A，并要求：加轻微拟物的磨砂、
+   数字换现代字形、补图标、加一点颜色。
+
+   这一层只做五件事，一件都不越界：
+     1 阅读宽度   正文不再满屏；长行是「廉价感」的头号来源
+     2 材质       卡片不描边不要灰标题条；浮起来的三样做磨砂
+     3 字         读数用无衬线 + tabular-nums；等宽只留给机器文本
+     4 颜色       墨与朱（强调）＋五个方向的身份色（索引）
+     5 图标       认路、分类、扫读三种场合，别处不加
+
+   规矩（都是用户定过的，不是我发明的）：
+     · 颜色 token 一个不动，这里只加 --zhu 和 --m-* 两组新角色
+     · 禁止单侧色条、眉题、渐变字、emoji 当图标
+     · logo 整块不碰
+     · 不改 v3.6 的文件本体，只在它之后覆盖
+
+   全部挂在 html[data-mvp-skin] 下，完整版一个像素不受影响。 */
+
+:root{
+  /* 读数用的数字：等宽字体的 0 带斜杠（编程字体的习惯），放大当读数看就显旧。
+     无衬线 + tabular-nums：字形现代，数位照样对齐。
+     --mono 从此只给真正的机器文本：文件名、ID、代码、序列。 */
+  --num:Geist,Inter,"PingFang SC",system-ui,sans-serif;
+  /* 朱：一方砚台上本来就有两色——墨写正文，朱批注、圈点、标重点。
+     所以它只出现在「要你看一眼」的地方，不参与叙述。 */
+  --zhu:#A33B32;--zhu-soft:rgba(163,59,50,.09);
+  /* 五个方向的身份色。只回答「这是哪条线」，不做装饰。 */
+  --m-protein:#3B5F9B;--m-gene:#4E8C8A;--m-vcell:#5C5A86;
+  --m-brain:#8A6A3E;--m-virome:#8C4A5C;
+}
+
+/* ── 1 纸与场 ─────────────────────────────────────────────── */
+html[data-mvp-skin] body{
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(59,95,155,.045) 0%, rgba(59,95,155,0) 58%),
+    linear-gradient(180deg,#FFFFFF 0%, var(--paper) 42%) fixed;
+}
+/* 纸纹：3.5% 的细颗粒。端砚是一方砚台，纸和石的颗粒是这名字自带的。 */
+html[data-mvp-skin] body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-mvp-skin] #app,html[data-mvp-skin] #main{position:relative;z-index:1}
+html[data-mvp-skin] #view{background:transparent}
+
+/* 侧栏：半透明磨砂，右边不画竖线，靠色调分界 */
+html[data-mvp-skin] #side{
+  background:rgba(243,244,246,.72)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:inset -1px 0 0 rgba(23,26,31,.045);
+}
+
+/* 对话页顶栏：真正的磨砂——正文从它底下滚过去，模糊才看得出来 */
+html[data-mvp-skin] .rw-chat-title{
+  background:rgba(255,255,255,.66);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:inset 0 -1px 0 rgba(23,26,31,.06),inset 0 1px 0 rgba(255,255,255,.8);
+  border-bottom:0;
+}
+
+/* ── 2 阅读宽度 ───────────────────────────────────────────── */
+/* 68ch 对中文等于一行 68 个汉字。收到 34em 上下，一行 34 字左右。
+   同时去掉两端对齐：中文 justify 会把字距拉得忽松忽紧。 */
+html[data-mvp-skin] .chat-flow .turn-ai .turn-p{
+  max-width:34em;text-align:start;line-height:1.78;font-size:.9375rem;
+}
+html[data-mvp-skin] .chat-flow .turn-ai .turn-b{max-width:52rem}
+html[data-mvp-skin] .chat-flow .turn-me .turn-b{
+  max-width:40rem;background:var(--surface-2);border:0;border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+/* ── 3 卡片：不描边、不要灰标题条 ─────────────────────────── */
+html[data-mvp-skin] .kard{
+  background:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;overflow:visible;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+/* 标题条退成一行小字标签：一块只读内容不该有两种材质 */
+html[data-mvp-skin] .kard-h{
+  background:transparent;border-bottom:0;padding:var(--s4) var(--s4) 0;
+}
+html[data-mvp-skin] .kard-h strong{
+  font-size:.6875rem;font-weight:600;color:var(--ink-4);letter-spacing:.02em;
+}
+html[data-mvp-skin] .kard-h .t-xs,html[data-mvp-skin] .kard-h .mut2{font-size:.6875rem}
+html[data-mvp-skin] .kard-b{padding:var(--s3) var(--s4) var(--s4)}
+html[data-mvp-skin] .kard-f{background:transparent;border-top:1px solid var(--line-2)}
+
+/* ── 4 执行过程：这个产品最独特的东西，给它分量 ─────────────── */
+html[data-mvp-skin] .cot{border-left:1px solid var(--line);padding-left:var(--s5)}
+html[data-mvp-skin] .cot-t{font-size:.6875rem;color:var(--ink-4);letter-spacing:.02em}
+/* 原来是三列（点 / 名字 / 耗时），插进图标就成了四个孩子挤三列——
+   名字被挤到最后一列右对齐，耗时折到下一行压在说明上。
+   所以列数要跟着加，.cot-x 的跨列也要跟着改。 */
+html[data-mvp-skin] .cot-s{grid-template-columns:9px 15px minmax(0,1fr) auto;
+  gap:2px var(--s3);align-items:baseline}
+html[data-mvp-skin] .cot-s .cot-x{grid-column:3/5}
+/* 4.5rem 放不下「Mann-Whitney U」这种标签，会折成两行 */
+html[data-mvp-skin] .cot-s .cot-io{grid-template-columns:6.5rem minmax(0,1fr)}
+html[data-mvp-skin] .cot-i{width:5px;height:5px;background:var(--line);justify-self:center}
+html[data-mvp-skin] .cot-s.is-key .cot-i{background:var(--zhu)}
+html[data-mvp-skin] .cot-k{color:var(--ink-4);font-weight:500}
+html[data-mvp-skin] .cot-n{font-size:.8125rem;color:var(--ink-3)}
+html[data-mvp-skin] .cot-ms{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* ── 5 数字 ───────────────────────────────────────────────── */
+html[data-mvp-skin] .num,
+html[data-mvp-skin] .fig .v,html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .bv-bar .p,
+html[data-mvp-skin] .dv-v,html[data-mvp-skin] .sb-mx td span,
+html[data-mvp-skin] .sb-nums td,html[data-mvp-skin] .bv-meta dd{
+  font-family:var(--num);font-variant-numeric:tabular-nums;
+}
+/* 等宽只留给机器文本 */
+html[data-mvp-skin] code,html[data-mvp-skin] pre,
+html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .sb-code pre,
+html[data-mvp-skin] .bv-read code,html[data-mvp-skin] .bv-tree code{font-family:var(--mono)}
+
+/* ── 6 表格：去框，表头一条线，行与行之间不画线 ──────────────── */
+html[data-mvp-skin] .rw-table{border:0;background:transparent;border-radius:0}
+html[data-mvp-skin] .rw-table th{
+  color:var(--ink-4);font-size:.6875rem;font-weight:500;
+  border-bottom:1px solid var(--ink);padding-bottom:6px;
+}
+html[data-mvp-skin] .rw-table td{border-top:0;border-bottom:1px solid var(--line-2)}
+html[data-mvp-skin] .rw-table tbody tr:hover{background:rgba(23,26,31,.022)}
+
+/* ── 7 面板：和卡片同一套材质 ─────────────────────────────── */
+html[data-mvp-skin] .rw-panel{
+  background:rgba(255,255,255,.52);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+html[data-mvp-skin] .rw-panel>h2{
+  font-size:.6875rem;font-weight:600;color:var(--ink-4);letter-spacing:.02em;
+  display:flex;align-items:center;gap:7px;
+}
+
+/* ── 8 朱：只在「要你看一眼」的地方 ───────────────────────── */
+html[data-mvp-skin] .bv-flip,html[data-mvp-skin] .sb-limit li b{color:var(--zhu)}
+html[data-mvp-skin] .bv-bar.is-flip .t i{background:var(--zhu)}
+html[data-mvp-skin] .sb-step.is-open .sb-s{color:var(--zhu)}
+html[data-mvp-skin] .sb-step.is-open strong{color:var(--zhu)}
+html[data-mvp-skin] .dv-weak{color:var(--ink-4)}
+
+/* ── 9 我自己那几块：跟上新材质 ───────────────────────────── */
+html[data-mvp-skin] .bv-from{
+  background:rgba(243,244,246,.66);border-radius:11px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+html[data-mvp-skin] .sb-code pre,html[data-mvp-skin] .sb-recipe pre,
+html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .bv-read{
+  background:rgba(243,244,246,.7);border-radius:11px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+/* 读数那一排：比面更实一点，让数字「立」起来 */
+html[data-mvp-skin] .sb-nums>.rw-table:first-child{
+  padding:var(--s4);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(23,26,31,.04);
+}
+
+/* ── 10 图标 ──────────────────────────────────────────────── */
+html[data-mvp-skin] .ic{width:18px;height:18px;flex:0 0 18px;color:inherit}
+html[data-mvp-skin] .ic-s{width:15px;height:15px;flex:0 0 15px}
+html[data-mvp-skin] .ic-h{width:14px;height:14px;flex:0 0 14px;color:var(--ink-4)}
+/* 分组：色相只落在图标上，组名保持灰——一行里只有一处有颜色才读得出是索引 */
+html[data-mvp-skin] .group-name{display:flex;align-items:center;gap:7px}
+html[data-mvp-skin] .group-name .ic-s{color:var(--ink-4)}
+html[data-mvp-skin] .group-name.m-protein .ic-s{color:var(--m-protein)}
+html[data-mvp-skin] .group-name.m-gene    .ic-s{color:var(--m-gene)}
+html[data-mvp-skin] .group-name.m-vcell   .ic-s{color:var(--m-vcell)}
+html[data-mvp-skin] .group-name.m-brain   .ic-s{color:var(--m-brain)}
+html[data-mvp-skin] .group-name.m-virome  .ic-s{color:var(--m-virome)}
+html[data-mvp-skin] .cot-s .ic-s{color:var(--ink-4);align-self:center}
+html[data-mvp-skin] .cot-s.is-key .ic-s{color:var(--zhu)}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] *{transition-duration:.01ms!important}
+}
