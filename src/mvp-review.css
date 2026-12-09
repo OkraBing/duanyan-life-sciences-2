@@ -235,6 +235,15 @@ html[data-mvp-skin] .chat-flow .turn-ai .turn-p{text-align:justify;white-space:p
 .dataset-sections{display:flex;gap:4px;margin:16px 0;padding:3px;width:fit-content;background:#edf0f6;border-radius:8px}
 .dataset-sections button{padding:5px 12px;border:0;border-radius:6px;color:#596578;background:transparent;font:inherit;cursor:pointer}
 .dataset-sections [aria-selected=true]{background:#fff;color:#354878;box-shadow:0 1px 3px #28345520}
+.ext-search .rw-filters{display:flex;gap:10px;max-width:680px;flex-wrap:nowrap}
+.ext-search .rw-filters input[type=search]{flex:1;min-width:0;width:auto}
+.ext-results{margin-top:16px}
+.ext-results .dataset-sections{margin-top:0}
+.ext-results .dataset-sections button[aria-pressed=true]{background:#384e93;color:white;font-weight:600;box-shadow:0 1px 3px #28345520}
+.ext-row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
+.ext-row-actions>*{white-space:nowrap}
+.ext-row-actions .rw-btn.link,.ext-row-actions a{line-height:1.65;color:#344d8d}
+.ext-row-actions>*:hover{text-decoration:underline}
 .dataset-sequence{display:block;max-width:clamp(6rem,16vw,16rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-brief{white-space:normal;text-align:left}.mini-brief p{margin:0 0 .65em}.mini-brief ul{padding-inline-start:1.4em;margin:.2em 0 1em;list-style:disc}.mini-brief li+li{margin-top:.35em}.mini-brief p:last-child{margin:0}
 .mini-fig{display:grid;gap:12px;margin:14px 0}.mini-fig section{border:1px solid #dce1eb;border-radius:12px;background:white;padding:16px;min-width:0}.mini-fig h3{font-size:15px;margin:0 0 12px}.mini-stats,.mini-residues{display:flex;gap:14px 20px;flex-wrap:wrap}.mini-stats span{border-left:2px solid #7a8ec4;padding-left:8px;font-size:12px;color:#58627a}.mini-stats b{color:#26334e;margin-left:4px}.mini-residues{padding:14px 0}.mini-residues span{display:grid;text-align:right}.mini-fig small{font-size:11px;color:#677185}.mini-residues code{letter-spacing:.04em}.mini-residues mark{background:#e7ddfb;color:#523d7e}

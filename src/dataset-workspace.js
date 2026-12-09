@@ -39,6 +39,7 @@ function datasetRows(key){
     }else if(key==='imports'){
       cells=[esc(name),esc(format),esc(ref.version),file?.session?'对话自动导入<br>'+source:'用户手动上传',file?.demoFile?'已导入 · 演示 FASTA':'已导入'];
       if(id===virtualRef.id)tools=btn('预览','tcellOpen','','link');
+      if(file?.externalSource)cells[3]='综合检索下载 · '+esc(file.externalSource);
       if(/\.(fa|faa|fna|fasta)$/i.test(name))tools=btn('预览','openSequenceFile',id,'link');
       if(fastaExamples.some(example=>example.id===id))cells[3]='内置示例';
     }else{

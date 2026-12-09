@@ -1,4 +1,14 @@
-# 端砚 · 生命科学 v3.6 原型
+# 端砚 · 生命科学 v3.6.1 原型
+
+## v3.6.1 更新 · 外部数据库综合检索
+
+[打开在线原型](https://okrabing.github.io/duanyan-life-sciences-2/) · [下载 v3.6.1 发布包](https://github.com/OkraBing/duanyan-life-sciences-2/releases/download/v3.6.1/duanyan-life-sciences-v3.6.1.zip)
+
+- 在「数据库 → 综合检索」输入基因名、条目编号、官方条目链接或英文关键词，可查询 UniProtKB 的蛋白质记录和 NCBI Gene 的基因记录。试搜 `HBA1`，再点来源标签分别查看两类结果。结果区标明各来源的在线响应或示例状态。
+- 每条结果都可以收藏到「个人收藏」、下载到「文件导入」、引用官方链接到对话，或打开官方详情。蛋白质下载为 FASTA，基因条目保存为摘要 JSON。
+- 从新对话的「数据检索 → 外部数据库检索」可以用自然语言发起同一查询。历史对话「查找人血红蛋白 α 链」演示了如何关联阅读蛋白质 P69905 与基因 HBA1、HBA2。
+
+在 Windows 上解压发布包，双击「启动生命科学原型.cmd」即可打开。启动器需要 Python 3，实时检索需要联网。
 
 ## v3.6 更新
 

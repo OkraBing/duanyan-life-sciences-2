@@ -193,7 +193,7 @@ function mineData(){
   return datasetWorkspace();
 
 }
-V.data=()=>page(title('数据库')+'<div class="db-tabs" role="tablist">'+[['mine','我的数据集'],['pub','公共数据集']].map(([key,name])=>'<button role="tab" aria-selected="'+(DBT.tab===key)+'" class="db-tab'+(DBT.tab===key?' on':'')+'" data-dbtab="'+key+'">'+name+'</button>').join('')+'</div>'+(DBT.tab==='pub'?ccList():mineData()));
+V.data=()=>page(title('数据库')+'<div class="db-tabs" role="tablist">'+[['mine','我的数据集'],['pub','公共数据集'],['external','综合检索']].map(([key,name])=>'<button role="tab" aria-selected="'+(DBT.tab===key)+'" class="db-tab'+(DBT.tab===key?' on':'')+'" data-dbtab="'+key+'">'+name+'</button>').join('')+'</div>'+(DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():mineData()));
 cxgAsk=id=>{const x=CXG.rows.find(x=>x.id===id);if(x)addRef({id:'cellxgene/'+id,name:x.t,version:CXG.at||'目录快照',catalog:true});};
 scpAsk=id=>{const x=SCP.rows.find(x=>x.f===id);if(x)addRef({id:'scPerturb/'+id,name:x.f,version:SCP.ver||SCP.at||'目录快照',catalog:true});};
 // 输入框内的工具选择器与目录使用同一份可用性。

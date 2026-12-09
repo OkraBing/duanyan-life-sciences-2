@@ -1,7 +1,7 @@
 const startScenes=[
   {name:'分子与序列',tools:['protein','resist','darkvirome']},
   {name:'细胞与神经',tools:['vcell','sleep']},
-  {name:'数据检索',tools:['database','lit']}
+  {name:'数据检索',tools:['database','externaldb','lit']}
 ];
 const startPrompts={
   protein:['解读血红蛋白功能','请解释 UniProt P69905 对应蛋白的功能。'],
@@ -10,6 +10,7 @@ const startPrompts={
   vcell:['预测 T 细胞扰动','用 T_cells_control.h5ad 预测药物 A1 扰动后的表达变化，比较 CD4 记忆 T 细胞的 IL7R 表达。'],
   sleep:['比较睡眠阶段','请根据已有的神经活动记录，比较不同睡眠阶段的统计结果。'],
   database:['查找 CellChain 数据集','查找 CellChain'],
+  externaldb:['跨库查找血红蛋白','帮我在外部数据库查找人血红蛋白 α 链及对应的基因。'],
   lit:['检索相关文献','帮我查找虚拟细胞扰动预测的相关文献，列出研究问题、数据和出处。'],
 };
 const moreStartPrompts={
@@ -19,6 +20,7 @@ const moreStartPrompts={
   vcell:['比较表达分布','请比较药物 A1 扰动前后 CD4 记忆 T 细胞的 IL7R 表达分布，列出各区间占比。'],
   sleep:['解读神经活动图','请解读这份神经活动统计图，并说明各组之间的差异。'],
   database:['查找药物敏感性数据','查找药物敏感性比较'],
+  externaldb:['按编号查找 P69905','请通过外部数据库检索 P69905。'],
   lit:['按研究方法整理文献','请将相关文献按研究方法整理，并列出每篇论文的出处。'],
 };
 let startScene=0;
