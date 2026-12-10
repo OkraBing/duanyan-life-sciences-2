@@ -183,3 +183,10 @@
 .dv-band{fill:var(--surface-3);opacity:.6}
 .dv-ok{color:var(--ink)}
 .dv-weak{color:var(--ink-4)}
+
+/* 比例尺与网格：图要能量，不只是能看 */
+.bv-grid{stroke:var(--line-2);stroke-width:1}
+.bv-scale line{stroke:var(--ink-3);stroke-width:1.4}
+.bv-scale text{font-size:10px;fill:var(--ink-4)}
+.dv-thr{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:4 3}
+.dv-thr-t{font-size:10px;fill:var(--ink-3);font-weight:500}

@@ -427,4 +427,29 @@ if(typeof toolPaths!=='undefined'){
     '<path d="M12 3.8c2.1 2.3 3.3 5.2 3.3 8.2s-1.2 5.9-3.3 8.2c-2.1-2.3-3.3-5.2-3.3-8.2s1.2-5.9 3.3-8.2z"/>';
 }
 
+/* ── 13 快捷搜索：删掉每行重复的那句话 ──────────────────────
+   MVP 的五个入口，副标题都是「侧栏入口」，五行一模一样；
+   分组标题又每条都带「全部能力 · 」前缀。两处都是填位置，删掉。 */
+if(typeof gsIndex==='function'){
+  const skinPrevGsIndex=gsIndex;
+  gsIndex=()=>skinPrevGsIndex().map(r=>r.sub==='侧栏入口'?{...r,sub:''}:r);
+}
+if(typeof gsSearch==='function'){
+  const skinPrevGsSearch=gsSearch;
+  gsSearch=q=>skinPrevGsSearch(q).map(r=>
+    r.group?{...r,group:r.group.replace(/^全部能力\s*·\s*/,'')}:r);
+}
+
+/* ── 14 给卡片根写上类型，图表才知道自己属于哪条线 ───────────
+   cardHTML 原来只写 data-card（实例 id），同一张卡里的条形、树、矩阵
+   各自为政。补一个 data-ct=类型名，身份色就能从卡片根继承下去。 */
+if(typeof cardHTML==='function'){
+  const skinPrevCardHTML=cardHTML;
+  cardHTML=c=>{
+    const h=skinPrevCardHTML(c);
+    if(!h||!c||!c.t)return h;
+    return h.replace(/^(\s*<(?:section|div)\b)/,'$1 data-ct="'+String(c.t).replace(/"/g,'')+'"');
+  };
+}
+
 }

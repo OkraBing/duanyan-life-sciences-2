@@ -64,11 +64,15 @@ html[data-mvp-skin] #side{
    于是每点一下就要重新合成一次模糊层——这是点击闪动的主要来源。
    #side 在 #view 外面、不跟着重建，所以磨砂只留给它一个。
    顶栏改成高透明度的实色，压在内容上效果几乎一样。 */
+/* 再看一遍：这条顶栏是 position:static，根本不吸顶，正文不会从它底下过去。
+   那层 94% 的白底就什么都没遮，只是在纸上糊了一块比纸还白的色块，
+   上下各一条线，边缘又停在正文列之外——所以看着像贴上去的。
+   去掉底色和两条线，标题改成和对话列同宽、同左边缘的一行字。 */
 html[data-mvp-skin] .rw-chat-title{
-  background:rgba(255,255,255,.94);
-  box-shadow:inset 0 -1px 0 rgba(23,26,31,.06),inset 0 1px 0 rgba(255,255,255,.8);
-  border-bottom:0;
+  background:none;box-shadow:none;border-bottom:0;
+  width:min(100%,820px);margin:0 auto;padding:2px 0 12px;
 }
+html[data-mvp-skin] .rw-chat-title strong{font-size:.9375rem;color:var(--ink-2)}
 
 /* ── 2 阅读宽度 ───────────────────────────────────────────── */
 /* 68ch 对中文等于一行 68 个汉字。收到 34em 上下，一行 34 字左右。
@@ -655,3 +659,224 @@ html[data-mvp-skin] .ext-results td:nth-child(3){width:17rem}
 html[data-mvp-skin] .ext-results th:nth-child(4),
 html[data-mvp-skin] .ext-results td:nth-child(4){width:25rem}
 html[data-mvp-skin] .ext-results td{overflow-wrap:break-word}
+
+/* ── 29 侧栏分组 ────────────────────────────────────────────
+   量到的现状：置顶那条对话在 12px，分组里的对话在 40px，差 28px；
+   组名文字又在 55px。三种左边缘，所以看着乱。
+
+   想清楚分组是什么：它不是文件树的节点，是和「置顶」同级的一个**分节**。
+   既然是分节，那它底下的对话就该和置顶的对话站在同一条线上，
+   而不是再缩进一级。于是：
+     · 所有对话（置顶的、分组里的）左边缘一致，和「置顶 / 分组」标签对齐
+     · 组头自己是一行小标题：折叠标记占固定一格，然后是身份图标，然后是名字
+     · ＋ 和 ··· 平时不出现，悬停或键盘聚焦才出来——一行里三个常驻点击目标
+       是上一版最吵的地方，而真正常用的只有「展开 / 收起」 */
+
+/* 组头：固定三格，所有组名从同一个 x 开始 */
+html[data-mvp-skin] #chatGroups .group-row{
+  gap:0;padding:2px 0;align-items:center;
+}
+html[data-mvp-skin] #chatGroups .group-name{
+  display:grid;grid-template-columns:14px 15px minmax(0,1fr);gap:6px;
+  align-items:center;text-align:left;padding:5px 4px 5px 0;
+  font-size:.8125rem;font-weight:500;color:var(--ink-2);border-radius:7px;
+  flex:1 1 auto;min-width:0;
+}
+html[data-mvp-skin] #chatGroups .group-name:hover{background:rgba(23,26,31,.035)}
+/* 折叠标记：固定一格、小、安静，展开时转 90°——方向本身就说明了下一步 */
+html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]{
+  display:inline-grid;place-items:center;width:14px;height:14px;
+  font-size:0;color:var(--ink-4);
+}
+/* 用一个正方形的两条边画折角，而不是 0×0 的不等边三角：
+   方块的旋转中心就是它的视觉中心，所以展开 / 收起之间箭头不会左右跳。 */
+html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]::before{
+  content:"";width:5px;height:5px;margin-left:-2px;
+  border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;
+  border-radius:0 0 1px 0;
+  transform:rotate(-45deg);transform-origin:50% 50%;
+  transition:transform .14s ease;
+}
+html[data-mvp-skin] #chatGroups .group-name[aria-expanded="true"]>span[aria-hidden]::before{
+  transform:rotate(45deg);
+}
+html[data-mvp-skin] #chatGroups .group-name .ic-s{width:15px;height:15px}
+
+/* 组里的对话和置顶的对话同一条左边缘 */
+html[data-mvp-skin] #mvSidebarHistory #chatGroups .history-item,
+html[data-mvp-skin] #chatGroups section .history-item{
+  margin-inline-start:0!important;margin-left:0!important;padding-left:0;
+}
+html[data-mvp-skin] #chatGroups section .history-item [data-history-open]{padding-left:var(--s2)}
+
+/* ＋ 和 ··· 收起来，用到才出现 */
+html[data-mvp-skin] #chatGroups [data-group-chat],
+html[data-mvp-skin] #chatGroups [data-group-menu]{
+  opacity:0;transition:opacity .12s ease;
+}
+html[data-mvp-skin] #chatGroups .group-row:hover [data-group-chat],
+html[data-mvp-skin] #chatGroups .group-row:hover [data-group-menu],
+html[data-mvp-skin] #chatGroups [data-group-chat]:focus-visible,
+html[data-mvp-skin] #chatGroups [data-group-menu]:focus-visible{opacity:1}
+/* 组与组之间留一口气，分节才读得出来 */
+html[data-mvp-skin] #chatGroups>section+section{margin-top:var(--s3)}
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]::before,
+  html[data-mvp-skin] #chatGroups [data-group-chat],
+  html[data-mvp-skin] #chatGroups [data-group-menu]{transition:none}
+}
+
+/* ── 30 侧栏底部那颗未读点 ──────────────────────────────────
+   原来是 8px 的近黑圆点外加一圈 2px 纯白描边，压在铃铛右上角：
+   又大、又黑、白圈还和浅灰侧栏不是一个底色，所以看起来像贴上去的。
+   未读是「有新东西」，归朱管；描边改成侧栏自己的底色，让它嵌进去而不是浮上来。 */
+html[data-mvp-skin] #side .nav-n{
+  width:6px!important;height:6px!important;
+  background:var(--zhu)!important;
+  box-shadow:0 0 0 2px #F0F1F4!important;
+}
+
+/* ── 31 快捷搜索（⌘K）──────────────────────────────────────
+   原来突兀在三处：
+     · 输入框下面压着一条 2px 近黑的实线（--dry 在 MVP 是 #2E333A），
+       一道黑杠横穿整个弹窗，比里面所有内容都重
+     · 每行左边一个 26px 的灰色实心方块装图标，五行下来是五个灰方块，
+       图标本身反而看不清
+     · 每行第二行都写「侧栏入口」，五行一模一样，不提供任何信息
+   改法：黑杠换成一条细墨蓝；灰方块去掉，图标直接站在行里（和侧栏导航一致）；
+   重复的副标题删掉，分组标题也不再每条都带「全部能力 · 」前缀。 */
+html[data-mvp-skin] .gs-dlg{width:min(560px,calc(100vw - 32px));margin-top:13vh}
+html[data-mvp-skin] .gs-dlg::backdrop{background:rgba(14,17,22,.22)}
+html[data-mvp-skin] .gs-box{
+  border-radius:14px;border-color:var(--line-2);
+  box-shadow:0 1px 2px rgba(14,17,22,.05),0 18px 44px -12px rgba(14,17,22,.22);
+}
+/* 一条细墨蓝代替那道黑杠；没有焦点时只是普通分隔线 */
+html[data-mvp-skin] .gs-bar{height:48px;padding:0 14px;gap:11px;color:var(--ink-4)}
+html[data-mvp-skin] .gs-dlg .gs-bar:focus-within{box-shadow:inset 0 -1.5px 0 rgba(59,95,155,.55)}
+html[data-mvp-skin] .gs-input{font-size:14.5px}
+/* 底部那行已经写了「esc 关闭」，输入框右边就不必再放一个 esc 按钮；
+   触屏没有键盘，才把它留下来 */
+@media(pointer:fine){html[data-mvp-skin] .gs-close{display:none}}
+
+html[data-mvp-skin] .gs-list{padding:6px;max-height:min(400px,54vh)}
+html[data-mvp-skin] .gs-group{
+  padding:10px 10px 5px;font-size:11px;letter-spacing:.02em;color:var(--ink-4);
+}
+html[data-mvp-skin] .gs-row{min-height:34px;padding:6px 10px;gap:11px;border-radius:7px}
+/* 图标不再坐在灰方块里，和侧栏导航同一种尺寸、同一种颜色 */
+html[data-mvp-skin] .gs-ic{
+  width:16px;height:16px;background:none;border-radius:0;color:var(--ink-4);
+}
+html[data-mvp-skin] .gs-ic svg{width:16px;height:16px}
+html[data-mvp-skin] .gs-label{font-size:13.5px;font-weight:450;color:var(--ink)}
+html[data-mvp-skin] .gs-sub{font-size:11.5px}
+/* 选中：一层淡墨蓝，比灰块轻，也看得出是「选中」而不是「不可用」 */
+html[data-mvp-skin] .gs-row.is-on{background:rgba(59,95,155,.075)}
+html[data-mvp-skin] .gs-row.is-on .gs-ic,
+html[data-mvp-skin] .gs-row.is-on .gs-enter{color:#3B5F9B}
+html[data-mvp-skin] .gs-row.is-on .gs-label{font-weight:500}
+
+/* ── 32 对话里的图表 ────────────────────────────────────────
+   现状的毛病，一条一条说：
+     · 条形是 14–16px 的全圆角胶囊。那是下载进度条的样子，不是数据的样子。
+       而且 0.5% 的那根在 760px 的槽里只有 4px，等于什么都没画。
+     · 数字用正文字体，列与列之间对不齐；千分位在图里是逗号、在正文里是细空格。
+     · 发育树的节点圆 5px 空心、连线横贯整张卡，读起来像组织架构图。
+     · 混淆矩阵的热度是灰的，对角线和非对角线要盯着看才分得出。
+     · 整套图只有黑白灰，两个板块的图摆在一起分不出是谁的数据。
+
+   改法：
+     · 条形瘦到 7px、圆角 2px，短到看不见的给 3px 下限
+     · 所有读数走 --num + tabular-nums，右对齐，列宽收紧
+     · 每个板块一个身份色，只上在「数据本身」上（条形、节点、热度），
+       文字、坐标、网格一律留给墨。脑机理用 --m-brain，暗病毒用 --m-virome。
+       波形和轨迹是原始记录，照旧用墨画，不染色。 */
+
+/* 身份色挂在卡片根上（cardHTML 被覆盖成会写 data-ct），
+   这样一张卡里所有的图——条形、树、矩阵——是同一个色系。 */
+html[data-mvp-skin] [data-ct^="sb"]{--viz:var(--m-brain)}
+html[data-mvp-skin] [data-ct^="dv"]{--viz:var(--m-virome)}
+
+/* 条形：细、方、看得见 */
+/* 标签列原来固定 9.5rem，REM / N1 这种两三个字符的标签前面空一大片；
+   末列 3.5rem 又装不下「低于总体线」，于是那两行折成两行、行高翻倍。
+   标签列改成贴着内容（上限 11rem），末列给足一行。 */
+html[data-mvp-skin] .bv-bar{
+  grid-template-columns:minmax(3.5rem,11rem) minmax(0,1fr) 4.5rem 5rem;gap:var(--s3);
+}
+html[data-mvp-skin] .bv-bar .p{white-space:nowrap}
+html[data-mvp-skin] .bv-bar .t,html[data-mvp-skin] .dv-t{
+  height:7px;border-radius:2px;background:var(--line-2);
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
+}
+html[data-mvp-skin] .bv-bar .t i,html[data-mvp-skin] .dv-t i{
+  border-radius:2px;min-width:3px;background:var(--viz,var(--ink-2));opacity:1;
+}
+/* 参照行比本次浅一档，一眼分得出哪根是「这次」 */
+html[data-mvp-skin] .bv-bar.is-ref .t i{background:var(--viz,var(--ink-2));opacity:.42}
+html[data-mvp-skin] .bv-bar.is-low .t i{
+  background:none;box-shadow:inset 0 0 0 1px var(--viz,var(--ink-3));opacity:.5;
+}
+html[data-mvp-skin] .bv-bar.is-ok .t i,html[data-mvp-skin] .bv-bar.is-flip .t i{
+  background:var(--viz,var(--ink-2));
+}
+/* 基线刻度：原来是一条贴着槽的黑竖线，和条形一样重。
+   改成一条短的、出头的细线，像坐标上的刻度，而不是另一根数据。 */
+html[data-mvp-skin] .sb-ref{
+  top:-5px;bottom:-5px;border-left-width:1px;border-left-color:var(--ink-3);opacity:.45;
+}
+
+/* 读数：等宽对齐的数字，列宽收紧 */
+html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .dv-v,
+html[data-mvp-skin] .bv-bar .p,html[data-mvp-skin] .dv-u,
+html[data-mvp-skin] .sb-s,html[data-mvp-skin] .sb-cell span{
+  font-family:var(--num);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+}
+html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .dv-v{font-weight:600;letter-spacing:-.01em}
+html[data-mvp-skin] .bv-bar .p{text-align:right}
+
+/* 漏斗：行距收一档，别让五级流程占掉一屏 */
+/* 流水线：条形去掉之后，每段剩「名字 + 读数 + 单位」，
+   收敛比写在两段之间的连接线上。 */
+html[data-mvp-skin] .dv-stage{
+  grid-template-columns:minmax(0,1fr) auto 2rem;gap:var(--s4);
+  align-items:baseline;padding:7px var(--s2);
+}
+html[data-mvp-skin] .dv-v{font-size:1.0625rem}
+html[data-mvp-skin] .dv-link{
+  display:flex;align-items:center;gap:var(--s3);padding:0 var(--s2);
+  color:var(--ink-4);font-size:.75rem;line-height:1.5;
+}
+html[data-mvp-skin] .dv-rule{
+  flex:0 0 auto;width:1px;height:18px;margin-left:3px;background:var(--line);
+}
+
+/* 发育树：节点点小一号，连线退到最浅的一档——它只是接线，不是数据 */
+html[data-mvp-skin] .dv-node line,html[data-mvp-skin] .dv-spine{
+  stroke:var(--line-2);stroke-width:1;
+}
+html[data-mvp-skin] .dv-node circle{r:3.4px;stroke-width:1.2;stroke:var(--ink-4)}
+html[data-mvp-skin] .dv-node.is-new circle{fill:var(--viz);stroke:var(--viz)}
+html[data-mvp-skin] .dv-node.is-new text{fill:var(--ink);font-weight:600}
+html[data-mvp-skin] .dv-node text{font-size:11.5px}
+
+/* 混淆矩阵：热度换成板块色，对角线用同色描边，不再靠灰度分辨 */
+html[data-mvp-skin] .sb-cell{
+  background:color-mix(in srgb,var(--viz,var(--ink-2)) calc(var(--w)*30%),transparent);
+  padding:var(--s2) var(--s4);
+}
+html[data-mvp-skin] .sb-cell.is-diag{box-shadow:inset 0 0 0 1.5px var(--viz,var(--ink-2))}
+
+/* 图例和直方图跟着板块色走 */
+html[data-mvp-skin] .sb-k1{background:var(--viz,var(--ink-2))}
+html[data-mvp-skin] .sb-b1{fill:var(--viz,var(--ink-2));opacity:.8}
+html[data-mvp-skin] .sb-step.is-open .sb-i{color:var(--viz,var(--ink-2))}
+
+/* 对话卡片里的小表：表头那条墨线是给数据页的整版表准备的，
+   放进一张聊天卡里就成了横穿卡片的黑杠。卡片里降一档。 */
+html[data-mvp-skin] .kard .rw-table th{border-bottom-color:var(--line)}
+
+/* pLDDT 曲线是推算出来的量，跟着板块色走；原始记录（波形、轨迹）仍用墨 */
+html[data-mvp-skin] .dv-plddt-l{stroke:var(--viz,var(--ink-2))}
+

@@ -6650,6 +6650,13 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .dv-ok{color:var(--ink)}
 .dv-weak{color:var(--ink-4)}
 
+/* 比例尺与网格：图要能量，不只是能看 */
+.bv-grid{stroke:var(--line-2);stroke-width:1}
+.bv-scale line{stroke:var(--ink-3);stroke-width:1.4}
+.bv-scale text{font-size:10px;fill:var(--ink-4)}
+.dv-thr{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:4 3}
+.dv-thr-t{font-size:10px;fill:var(--ink-3);font-weight:500}
+
 /* ── 皮肤 A · 记录本 ─────────────────────────────────────────
    2026-12-09 定稿。用户在三个方向里选了 A，并要求：加轻微拟物的磨砂、
    数字换现代字形、补图标、加一点颜色。
@@ -6716,11 +6723,15 @@ html[data-mvp-skin] #side{
    于是每点一下就要重新合成一次模糊层——这是点击闪动的主要来源。
    #side 在 #view 外面、不跟着重建，所以磨砂只留给它一个。
    顶栏改成高透明度的实色，压在内容上效果几乎一样。 */
+/* 再看一遍：这条顶栏是 position:static，根本不吸顶，正文不会从它底下过去。
+   那层 94% 的白底就什么都没遮，只是在纸上糊了一块比纸还白的色块，
+   上下各一条线，边缘又停在正文列之外——所以看着像贴上去的。
+   去掉底色和两条线，标题改成和对话列同宽、同左边缘的一行字。 */
 html[data-mvp-skin] .rw-chat-title{
-  background:rgba(255,255,255,.94);
-  box-shadow:inset 0 -1px 0 rgba(23,26,31,.06),inset 0 1px 0 rgba(255,255,255,.8);
-  border-bottom:0;
+  background:none;box-shadow:none;border-bottom:0;
+  width:min(100%,820px);margin:0 auto;padding:2px 0 12px;
 }
+html[data-mvp-skin] .rw-chat-title strong{font-size:.9375rem;color:var(--ink-2)}
 
 /* ── 2 阅读宽度 ───────────────────────────────────────────── */
 /* 68ch 对中文等于一行 68 个汉字。收到 34em 上下，一行 34 字左右。
@@ -7307,6 +7318,227 @@ html[data-mvp-skin] .ext-results td:nth-child(3){width:17rem}
 html[data-mvp-skin] .ext-results th:nth-child(4),
 html[data-mvp-skin] .ext-results td:nth-child(4){width:25rem}
 html[data-mvp-skin] .ext-results td{overflow-wrap:break-word}
+
+/* ── 29 侧栏分组 ────────────────────────────────────────────
+   量到的现状：置顶那条对话在 12px，分组里的对话在 40px，差 28px；
+   组名文字又在 55px。三种左边缘，所以看着乱。
+
+   想清楚分组是什么：它不是文件树的节点，是和「置顶」同级的一个**分节**。
+   既然是分节，那它底下的对话就该和置顶的对话站在同一条线上，
+   而不是再缩进一级。于是：
+     · 所有对话（置顶的、分组里的）左边缘一致，和「置顶 / 分组」标签对齐
+     · 组头自己是一行小标题：折叠标记占固定一格，然后是身份图标，然后是名字
+     · ＋ 和 ··· 平时不出现，悬停或键盘聚焦才出来——一行里三个常驻点击目标
+       是上一版最吵的地方，而真正常用的只有「展开 / 收起」 */
+
+/* 组头：固定三格，所有组名从同一个 x 开始 */
+html[data-mvp-skin] #chatGroups .group-row{
+  gap:0;padding:2px 0;align-items:center;
+}
+html[data-mvp-skin] #chatGroups .group-name{
+  display:grid;grid-template-columns:14px 15px minmax(0,1fr);gap:6px;
+  align-items:center;text-align:left;padding:5px 4px 5px 0;
+  font-size:.8125rem;font-weight:500;color:var(--ink-2);border-radius:7px;
+  flex:1 1 auto;min-width:0;
+}
+html[data-mvp-skin] #chatGroups .group-name:hover{background:rgba(23,26,31,.035)}
+/* 折叠标记：固定一格、小、安静，展开时转 90°——方向本身就说明了下一步 */
+html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]{
+  display:inline-grid;place-items:center;width:14px;height:14px;
+  font-size:0;color:var(--ink-4);
+}
+/* 用一个正方形的两条边画折角，而不是 0×0 的不等边三角：
+   方块的旋转中心就是它的视觉中心，所以展开 / 收起之间箭头不会左右跳。 */
+html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]::before{
+  content:"";width:5px;height:5px;margin-left:-2px;
+  border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;
+  border-radius:0 0 1px 0;
+  transform:rotate(-45deg);transform-origin:50% 50%;
+  transition:transform .14s ease;
+}
+html[data-mvp-skin] #chatGroups .group-name[aria-expanded="true"]>span[aria-hidden]::before{
+  transform:rotate(45deg);
+}
+html[data-mvp-skin] #chatGroups .group-name .ic-s{width:15px;height:15px}
+
+/* 组里的对话和置顶的对话同一条左边缘 */
+html[data-mvp-skin] #mvSidebarHistory #chatGroups .history-item,
+html[data-mvp-skin] #chatGroups section .history-item{
+  margin-inline-start:0!important;margin-left:0!important;padding-left:0;
+}
+html[data-mvp-skin] #chatGroups section .history-item [data-history-open]{padding-left:var(--s2)}
+
+/* ＋ 和 ··· 收起来，用到才出现 */
+html[data-mvp-skin] #chatGroups [data-group-chat],
+html[data-mvp-skin] #chatGroups [data-group-menu]{
+  opacity:0;transition:opacity .12s ease;
+}
+html[data-mvp-skin] #chatGroups .group-row:hover [data-group-chat],
+html[data-mvp-skin] #chatGroups .group-row:hover [data-group-menu],
+html[data-mvp-skin] #chatGroups [data-group-chat]:focus-visible,
+html[data-mvp-skin] #chatGroups [data-group-menu]:focus-visible{opacity:1}
+/* 组与组之间留一口气，分节才读得出来 */
+html[data-mvp-skin] #chatGroups>section+section{margin-top:var(--s3)}
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]::before,
+  html[data-mvp-skin] #chatGroups [data-group-chat],
+  html[data-mvp-skin] #chatGroups [data-group-menu]{transition:none}
+}
+
+/* ── 30 侧栏底部那颗未读点 ──────────────────────────────────
+   原来是 8px 的近黑圆点外加一圈 2px 纯白描边，压在铃铛右上角：
+   又大、又黑、白圈还和浅灰侧栏不是一个底色，所以看起来像贴上去的。
+   未读是「有新东西」，归朱管；描边改成侧栏自己的底色，让它嵌进去而不是浮上来。 */
+html[data-mvp-skin] #side .nav-n{
+  width:6px!important;height:6px!important;
+  background:var(--zhu)!important;
+  box-shadow:0 0 0 2px #F0F1F4!important;
+}
+
+/* ── 31 快捷搜索（⌘K）──────────────────────────────────────
+   原来突兀在三处：
+     · 输入框下面压着一条 2px 近黑的实线（--dry 在 MVP 是 #2E333A），
+       一道黑杠横穿整个弹窗，比里面所有内容都重
+     · 每行左边一个 26px 的灰色实心方块装图标，五行下来是五个灰方块，
+       图标本身反而看不清
+     · 每行第二行都写「侧栏入口」，五行一模一样，不提供任何信息
+   改法：黑杠换成一条细墨蓝；灰方块去掉，图标直接站在行里（和侧栏导航一致）；
+   重复的副标题删掉，分组标题也不再每条都带「全部能力 · 」前缀。 */
+html[data-mvp-skin] .gs-dlg{width:min(560px,calc(100vw - 32px));margin-top:13vh}
+html[data-mvp-skin] .gs-dlg::backdrop{background:rgba(14,17,22,.22)}
+html[data-mvp-skin] .gs-box{
+  border-radius:14px;border-color:var(--line-2);
+  box-shadow:0 1px 2px rgba(14,17,22,.05),0 18px 44px -12px rgba(14,17,22,.22);
+}
+/* 一条细墨蓝代替那道黑杠；没有焦点时只是普通分隔线 */
+html[data-mvp-skin] .gs-bar{height:48px;padding:0 14px;gap:11px;color:var(--ink-4)}
+html[data-mvp-skin] .gs-dlg .gs-bar:focus-within{box-shadow:inset 0 -1.5px 0 rgba(59,95,155,.55)}
+html[data-mvp-skin] .gs-input{font-size:14.5px}
+/* 底部那行已经写了「esc 关闭」，输入框右边就不必再放一个 esc 按钮；
+   触屏没有键盘，才把它留下来 */
+@media(pointer:fine){html[data-mvp-skin] .gs-close{display:none}}
+
+html[data-mvp-skin] .gs-list{padding:6px;max-height:min(400px,54vh)}
+html[data-mvp-skin] .gs-group{
+  padding:10px 10px 5px;font-size:11px;letter-spacing:.02em;color:var(--ink-4);
+}
+html[data-mvp-skin] .gs-row{min-height:34px;padding:6px 10px;gap:11px;border-radius:7px}
+/* 图标不再坐在灰方块里，和侧栏导航同一种尺寸、同一种颜色 */
+html[data-mvp-skin] .gs-ic{
+  width:16px;height:16px;background:none;border-radius:0;color:var(--ink-4);
+}
+html[data-mvp-skin] .gs-ic svg{width:16px;height:16px}
+html[data-mvp-skin] .gs-label{font-size:13.5px;font-weight:450;color:var(--ink)}
+html[data-mvp-skin] .gs-sub{font-size:11.5px}
+/* 选中：一层淡墨蓝，比灰块轻，也看得出是「选中」而不是「不可用」 */
+html[data-mvp-skin] .gs-row.is-on{background:rgba(59,95,155,.075)}
+html[data-mvp-skin] .gs-row.is-on .gs-ic,
+html[data-mvp-skin] .gs-row.is-on .gs-enter{color:#3B5F9B}
+html[data-mvp-skin] .gs-row.is-on .gs-label{font-weight:500}
+
+/* ── 32 对话里的图表 ────────────────────────────────────────
+   现状的毛病，一条一条说：
+     · 条形是 14–16px 的全圆角胶囊。那是下载进度条的样子，不是数据的样子。
+       而且 0.5% 的那根在 760px 的槽里只有 4px，等于什么都没画。
+     · 数字用正文字体，列与列之间对不齐；千分位在图里是逗号、在正文里是细空格。
+     · 发育树的节点圆 5px 空心、连线横贯整张卡，读起来像组织架构图。
+     · 混淆矩阵的热度是灰的，对角线和非对角线要盯着看才分得出。
+     · 整套图只有黑白灰，两个板块的图摆在一起分不出是谁的数据。
+
+   改法：
+     · 条形瘦到 7px、圆角 2px，短到看不见的给 3px 下限
+     · 所有读数走 --num + tabular-nums，右对齐，列宽收紧
+     · 每个板块一个身份色，只上在「数据本身」上（条形、节点、热度），
+       文字、坐标、网格一律留给墨。脑机理用 --m-brain，暗病毒用 --m-virome。
+       波形和轨迹是原始记录，照旧用墨画，不染色。 */
+
+/* 身份色挂在卡片根上（cardHTML 被覆盖成会写 data-ct），
+   这样一张卡里所有的图——条形、树、矩阵——是同一个色系。 */
+html[data-mvp-skin] [data-ct^="sb"]{--viz:var(--m-brain)}
+html[data-mvp-skin] [data-ct^="dv"]{--viz:var(--m-virome)}
+
+/* 条形：细、方、看得见 */
+/* 标签列原来固定 9.5rem，REM / N1 这种两三个字符的标签前面空一大片；
+   末列 3.5rem 又装不下「低于总体线」，于是那两行折成两行、行高翻倍。
+   标签列改成贴着内容（上限 11rem），末列给足一行。 */
+html[data-mvp-skin] .bv-bar{
+  grid-template-columns:minmax(3.5rem,11rem) minmax(0,1fr) 4.5rem 5rem;gap:var(--s3);
+}
+html[data-mvp-skin] .bv-bar .p{white-space:nowrap}
+html[data-mvp-skin] .bv-bar .t,html[data-mvp-skin] .dv-t{
+  height:7px;border-radius:2px;background:var(--line-2);
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
+}
+html[data-mvp-skin] .bv-bar .t i,html[data-mvp-skin] .dv-t i{
+  border-radius:2px;min-width:3px;background:var(--viz,var(--ink-2));opacity:1;
+}
+/* 参照行比本次浅一档，一眼分得出哪根是「这次」 */
+html[data-mvp-skin] .bv-bar.is-ref .t i{background:var(--viz,var(--ink-2));opacity:.42}
+html[data-mvp-skin] .bv-bar.is-low .t i{
+  background:none;box-shadow:inset 0 0 0 1px var(--viz,var(--ink-3));opacity:.5;
+}
+html[data-mvp-skin] .bv-bar.is-ok .t i,html[data-mvp-skin] .bv-bar.is-flip .t i{
+  background:var(--viz,var(--ink-2));
+}
+/* 基线刻度：原来是一条贴着槽的黑竖线，和条形一样重。
+   改成一条短的、出头的细线，像坐标上的刻度，而不是另一根数据。 */
+html[data-mvp-skin] .sb-ref{
+  top:-5px;bottom:-5px;border-left-width:1px;border-left-color:var(--ink-3);opacity:.45;
+}
+
+/* 读数：等宽对齐的数字，列宽收紧 */
+html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .dv-v,
+html[data-mvp-skin] .bv-bar .p,html[data-mvp-skin] .dv-u,
+html[data-mvp-skin] .sb-s,html[data-mvp-skin] .sb-cell span{
+  font-family:var(--num);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+}
+html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .dv-v{font-weight:600;letter-spacing:-.01em}
+html[data-mvp-skin] .bv-bar .p{text-align:right}
+
+/* 漏斗：行距收一档，别让五级流程占掉一屏 */
+/* 流水线：条形去掉之后，每段剩「名字 + 读数 + 单位」，
+   收敛比写在两段之间的连接线上。 */
+html[data-mvp-skin] .dv-stage{
+  grid-template-columns:minmax(0,1fr) auto 2rem;gap:var(--s4);
+  align-items:baseline;padding:7px var(--s2);
+}
+html[data-mvp-skin] .dv-v{font-size:1.0625rem}
+html[data-mvp-skin] .dv-link{
+  display:flex;align-items:center;gap:var(--s3);padding:0 var(--s2);
+  color:var(--ink-4);font-size:.75rem;line-height:1.5;
+}
+html[data-mvp-skin] .dv-rule{
+  flex:0 0 auto;width:1px;height:18px;margin-left:3px;background:var(--line);
+}
+
+/* 发育树：节点点小一号，连线退到最浅的一档——它只是接线，不是数据 */
+html[data-mvp-skin] .dv-node line,html[data-mvp-skin] .dv-spine{
+  stroke:var(--line-2);stroke-width:1;
+}
+html[data-mvp-skin] .dv-node circle{r:3.4px;stroke-width:1.2;stroke:var(--ink-4)}
+html[data-mvp-skin] .dv-node.is-new circle{fill:var(--viz);stroke:var(--viz)}
+html[data-mvp-skin] .dv-node.is-new text{fill:var(--ink);font-weight:600}
+html[data-mvp-skin] .dv-node text{font-size:11.5px}
+
+/* 混淆矩阵：热度换成板块色，对角线用同色描边，不再靠灰度分辨 */
+html[data-mvp-skin] .sb-cell{
+  background:color-mix(in srgb,var(--viz,var(--ink-2)) calc(var(--w)*30%),transparent);
+  padding:var(--s2) var(--s4);
+}
+html[data-mvp-skin] .sb-cell.is-diag{box-shadow:inset 0 0 0 1.5px var(--viz,var(--ink-2))}
+
+/* 图例和直方图跟着板块色走 */
+html[data-mvp-skin] .sb-k1{background:var(--viz,var(--ink-2))}
+html[data-mvp-skin] .sb-b1{fill:var(--viz,var(--ink-2));opacity:.8}
+html[data-mvp-skin] .sb-step.is-open .sb-i{color:var(--viz,var(--ink-2))}
+
+/* 对话卡片里的小表：表头那条墨线是给数据页的整版表准备的，
+   放进一张聊天卡里就成了横穿卡片的黑杠。卡片里降一档。 */
+html[data-mvp-skin] .kard .rw-table th{border-bottom-color:var(--line)}
+
+/* pLDDT 曲线是推算出来的量，跟着板块色走；原始记录（波形、轨迹）仍用墨 */
+html[data-mvp-skin] .dv-plddt-l{stroke:var(--viz,var(--ink-2))}
+
 
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
@@ -36417,34 +36649,50 @@ CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'<
    两组各画一条代表轨迹，右边是转向角分布。
    轨迹是演示数据，所以不标绝对坐标，只标视场框。 */
 function sbTrackSvg(seed,bias){
-  const rnd=bvRand(seed),W=300,H=220,pts=[];
-  let x=150,y=110,a=0;
+  const rnd=bvRand(seed),W=300,H=228,pts=[];
+  let x=150,y=106,a=0;
   for(let i=0;i<220;i++){
     a+=(rnd()-0.5+bias)*0.8;x+=Math.cos(a)*2.9;y+=Math.sin(a)*2.9;
     if(x<16||x>W-16){a=Math.PI-a;x=Math.max(16,Math.min(W-16,x))}
-    if(y<16||y>H-16){a=-a;y=Math.max(16,Math.min(H-16,y))}
+    if(y<16||y>H-32){a=-a;y=Math.max(16,Math.min(H-32,y))}
     pts.push(x.toFixed(1)+','+y.toFixed(1));
   }
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一尾鱼的游动轨迹">'+
-    '<rect class="bv-field" x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'"/>'+
+  /* 比例尺：场地按 60 mm 培养皿算，画面上 284 单位 = 60 mm，
+     所以 10 mm 是 47.3 单位。没有比例尺的轨迹图只能看个形状，
+     看不出鱼游了多远——这是行为学图最常被挑的一条。 */
+  const last=pts[pts.length-1].split(',');
+  const sb=(W-16-8)/6;
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一尾鱼的游动轨迹，场地 60 mm">'+
+    '<rect class="bv-field" x="8" y="8" width="'+(W-16)+'" height="'+(H-40)+'"/>'+
     '<polyline class="bv-path" points="'+pts.join(' ')+'"/>'+
-    '<circle class="bv-start" cx="150" cy="110" r="3.5"/></svg>';
+    '<circle class="bv-start" cx="150" cy="106" r="3.5"><title>起点</title></circle>'+
+    '<circle class="bv-end" cx="'+last[0]+'" cy="'+last[1]+'" r="3"><title>终点</title></circle>'+
+    '<g class="bv-scale"><line x1="'+(W-8-sb)+'" y1="'+(H-18)+'" x2="'+(W-8)+'" y2="'+(H-18)+'"/>'+
+    '<text x="'+(W-8-sb/2)+'" y="'+(H-6)+'" text-anchor="middle">10 mm</text></g>'+
+    '<text class="bv-unit" x="8" y="'+(H-6)+'">起点 ○　终点 ●</text></svg>';
 }
 function sbHistSvg(){
-  const bins=[['‹-90',4,9],['-90~-45',7,14],['-45~0',12,21],['0~45',26,19],['45~90',31,16],['›90',20,21]];
-  const W=320,H=190,pad=34,bw=(W-pad-12)/bins.length,max=34;
+  const bins=[['\u2039-90',4,9],['-90~-45',7,14],['-45~0',12,21],['0~45',26,19],['45~90',31,16],['\u203a90',20,21]];
+  const W=320,H=212,pad=30,base=H-44,top=18,bw=(W-pad-12)/bins.length,max=35;
+  const y=v=>base-v/max*(base-top);
+  /* 原来只有一条底线，柱子悬在空中，读不出 26 和 31 差多少。
+     补上 10 / 20 / 30 三条浅网格和刻度数字——直方图的刻度不是装饰。 */
+  const grid=[10,20,30].map(v=>'<line class="bv-grid" x1="'+pad+'" y1="'+y(v).toFixed(1)+
+    '" x2="'+(W-12)+'" y2="'+y(v).toFixed(1)+'"/>'+
+    '<text class="bv-unit" x="'+(pad-6)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end">'+v+'</text>').join('');
   const bars=bins.map(([lab,t,c],i)=>{
     const x=pad+i*bw;
-    return '<g><rect class="sb-b1" x="'+(x+3).toFixed(1)+'" y="'+(H-30-t/max*(H-60)).toFixed(1)+
-      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(t/max*(H-60)).toFixed(1)+'"><title>处理组 '+t+'%</title></rect>'+
-      '<rect class="sb-b2" x="'+(x+bw/2+1).toFixed(1)+'" y="'+(H-30-c/max*(H-60)).toFixed(1)+
-      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(c/max*(H-60)).toFixed(1)+'"><title>对照组 '+c+'%</title></rect>'+
-      '<text class="bv-unit" x="'+(x+bw/2).toFixed(1)+'" y="'+(H-16)+'" text-anchor="middle">'+esc(lab)+'</text></g>';
+    return '<g><rect class="sb-b1" x="'+(x+3).toFixed(1)+'" y="'+y(t).toFixed(1)+
+      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(base-y(t)).toFixed(1)+'"><title>处理组 '+t+'%</title></rect>'+
+      '<rect class="sb-b2" x="'+(x+bw/2+1).toFixed(1)+'" y="'+y(c).toFixed(1)+
+      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(base-y(c)).toFixed(1)+'"><title>对照组 '+c+'%</title></rect>'+
+      '<text class="bv-unit" x="'+(x+bw/2).toFixed(1)+'" y="'+(base+14)+'" text-anchor="middle">'+esc(lab)+'</text></g>';
   }).join('');
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="两组转向角分布直方图">'+
-    '<title>转向角分布（度）</title>'+bars+
-    '<line class="bv-ax" x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-12)+'" y2="'+(H-30)+'"/>'+
-    '<text class="bv-unit" x="6" y="22">%</text></svg>';
+    '<title>转向角分布（度）</title>'+grid+bars+
+    '<line class="bv-ax" x1="'+pad+'" y1="'+base+'" x2="'+(W-12)+'" y2="'+base+'"/>'+
+    '<text class="bv-unit" x="'+(pad-6)+'" y="'+(top-4)+'" text-anchor="end">%</text>'+
+    '<text class="bv-unit" x="'+((pad+W-12)/2)+'" y="'+(H-4)+'" text-anchor="middle">转向角（度）</text></svg>';
 }
 CARD.sbTrack=()=>'<div class="kard-h"><strong class="t-md">行为轨迹与转向角分布</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">演示数据</span></div>'+
@@ -36642,23 +36890,24 @@ const dvReconSession='example-nexominer-recon';
    所以不画成一个量的漏斗，画成分段的流水线，每段标自己的单位。
    硬把它们画成同一个漏斗会让人以为蛋白是从 vOTU 里「漏」出来的。 */
 const dvStages=[
- ['宿主文库',91870,'个','5,653 个宿主物种的宏转录组'],
- ['病毒基因组',381715,'条','组装 + 病毒序列判定后保留'],
- ['vOTU',63938,'个','按 90% aa identity 聚类到种级'],
- ['蛋白',2360333,'个','从 vOTU 代表序列预测'],
- ['蛋白家族',639737,'个','蛋白聚类，No-hit 的那批在这一层']
+ ['宿主文库',91870,'个','5,653 个宿主物种的宏转录组','平均每个文库判出 4.2 条病毒基因组'],
+ ['病毒基因组',381715,'条','组装 + 病毒序列判定后保留','按 90% aa identity，平均 6.0 条并成 1 个 vOTU'],
+ ['vOTU',63938,'个','按 90% aa identity 聚类到种级','每个 vOTU 的代表序列平均预测出 36.9 个蛋白'],
+ ['蛋白',2360333,'个','从 vOTU 代表序列预测','平均 3.7 个蛋白归进同一个家族'],
+ ['蛋白家族',639737,'个','蛋白聚类，No-hit 的那批在这一层','']
 ];
-CARD.dvFunnel=()=>{
-  const max=Math.max(...dvStages.map(s=>s[1]));
-  return '<div class="kard-h"><strong class="t-md">挖掘流水线</strong>'+
-    '<span class="grow"></span><span class="t-xs mut2">NexoMiner 材料规模</span></div>'+
-    '<div class="kard-b dv-funnel">'+dvStages.map(([n,v,u,d],i)=>
-     '<div class="dv-stage"><span class="dv-n"><strong>'+esc(n)+'</strong><span>'+esc(d)+'</span></span>'+
-     '<span class="dv-t"><i style="width:'+Math.max(4,Math.sqrt(v/max)*100).toFixed(1)+'%"></i></span>'+
-     '<span class="dv-v num">'+v.toLocaleString()+'</span><span class="dv-u">'+esc(u)+'</span></div>'+
-     (i<dvStages.length-1?'<div class="dv-arrow" aria-hidden="true">↓</div>':'')).join('')+
-    hint('五段的单位不同，条长按平方根缩放，只用来看量级，不能横着比。')+'</div>';
-};
+/* 这里原来画了五根条，长度按平方根缩放，底下再写一句「不能横着比」。
+   一张不让比较的条形图没有存在理由——读者第一眼就会去比。
+   五段的单位本来就不同（文库 / 条 / vOTU / 蛋白 / 家族），
+   真正能比的是段与段之间的收敛比，所以把它写在连接处，条形去掉。 */
+CARD.dvFunnel=()=>
+  '<div class="kard-h"><strong class="t-md">挖掘流水线</strong>'+
+  '<span class="grow"></span><span class="t-xs mut2">NexoMiner 材料规模</span></div>'+
+  '<div class="kard-b dv-funnel">'+dvStages.map(([n,v,u,d,r],i)=>
+   '<div class="dv-stage"><span class="dv-n"><strong>'+esc(n)+'</strong><span>'+esc(d)+'</span></span>'+
+   '<span class="dv-v num">'+v.toLocaleString()+'</span><span class="dv-u">'+esc(u)+'</span></div>'+
+   (r?'<div class="dv-link"><span class="dv-rule" aria-hidden="true"></span>'+esc(r)+'</div>':'')).join('')+
+  '</div>';
 
 /* ── 新颖度分层 ─────────────────────────────────────────────── */
 const dvTiers=[['已知种',21470],['种级新',29850],['属级新',8179],['科级新',4128],['目级及以上新',311]];
@@ -36733,20 +36982,35 @@ CARD.dvStruct=()=>'<div class="kard-h"><strong class="t-md">结构比对看板</
   '<span class="grow"></span><span class="t-xs mut2">vOTU_00417 · No-hit 家族</span></div>'+
   '<div class="kard-b dv-struct">'+
   '<div class="dv-plddt"><span class="sb-cap">预测置信度 pLDDT</span>'+
-  (()=>{const W=560,H=86,rnd=bvRand(7),pts=[];
-    for(let i=0;i<=120;i++){
-      const t=i/120;const edge=Math.min(t,1-t);
-      const v=Math.min(97,Math.max(32,46+edge*190+(rnd()-0.5)*9));
-      pts.push((24+t*(W-40)).toFixed(1)+','+(H-12-(v-30)/70*(H-28)).toFixed(1));
+  /* 原来这张图只有「100」和「30」两个游离的数字，没有坐标轴、没有刻度，
+     曲线还被 Math.min(97,…) 削平成一条直线。补上 50 / 70 / 90 三条刻度，
+     70 那条是判低置信的阈值，单独画成虚线并标出来——这张图的全部意义
+     就是「哪一段能用」，阈值不画出来等于没画。 */
+  (()=>{const W=560,H=124,L=34,R=10,T=10,B=22,rnd=bvRand(7),pts=[];
+    const N=604,lo=30,hi=100;
+    const y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+    const x=t=>L+t*(W-L-R);
+    const ss=(e,a0,b0)=>{const u=Math.max(0,Math.min(1,(e-a0)/(b0-a0)));return u*u*(3-2*u)};
+    for(let i=0;i<=160;i++){
+      const t=i/160,edge=Math.min(t,1-t)*2;
+      const v=36+56*ss(edge,.08,.42)+(rnd()-0.5)*7;
+      pts.push(x(t).toFixed(1)+','+y(Math.max(lo,Math.min(hi,v))).toFixed(1));
     }
-    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="沿残基的预测置信度曲线">'+
+    const ticks=[50,90].map(v=>'<line class="bv-grid" x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(v).toFixed(1)+'"/>'+
+      '<text class="bv-unit" x="'+(L-6)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end">'+v+'</text>').join('');
+    const xt=[[1,0],[200,200/N],[400,400/N],[604,1]].map(([lab,t])=>
+      '<text class="bv-unit" x="'+x(t).toFixed(1)+'" y="'+(H-7)+'" text-anchor="'+(t===0?'start':t===1?'end':'middle')+'">'+lab+'</text>').join('');
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="沿残基的预测置信度曲线，阈值 70">'+
       '<title>pLDDT 沿残基分布</title>'+
-      '<rect class="dv-band" x="24" y="'+(H-12-(70-30)/70*(H-28))+'" width="'+(W-40)+'" height="'+((70-30)/70*(H-28))+'"/>'+
+      '<rect class="dv-band" x="'+L+'" y="'+y(70).toFixed(1)+'" width="'+(W-L-R)+'" height="'+(y(lo)-y(70)).toFixed(1)+'"/>'+
+      ticks+
+      '<line class="dv-thr" x1="'+L+'" y1="'+y(70).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(70).toFixed(1)+'"/>'+
+      '<text class="dv-thr-t" x="'+(L-6)+'" y="'+(y(70)+3.5).toFixed(1)+'" text-anchor="end">70</text>'+
       '<polyline class="dv-plddt-l" points="'+pts.join(' ')+'"/>'+
-      '<text class="bv-unit" x="4" y="16">100</text><text class="bv-unit" x="10" y="'+(H-6)+'">30</text>'+
-      '<text class="bv-unit" x="24" y="'+(H-2)+'">残基 1</text>'+
-      '<text class="bv-unit" x="'+(W-60)+'" y="'+(H-2)+'">604</text></svg>';})()+
-  hint('灰带以下为低置信区（pLDDT < 70），集中在 N 端 1–46 和 C 端 571–604。比对只用核心区 201–468。')+'</div>'+
+      '<line class="bv-ax" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+y(lo).toFixed(1)+'"/>'+
+      '<line class="bv-ax" x1="'+L+'" y1="'+y(lo).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(lo).toFixed(1)+'"/>'+
+      xt+'</svg>';})()+
+  hint('横轴是残基编号。虚线 70 以下为低置信区，集中在 N 端 1–46 和 C 端 571–604；比对只用核心区 201–468。')+'</div>'+
   table(['参考结构','注释','TM-score','RMSD (Å)','判断'],
     dvHits.map(([id,ann,tm,rms,note])=>tr(['<code>'+esc(id)+'</code>',esc(ann),
       '<b class="num'+(tm>=0.5?' dv-ok':' dv-weak')+'">'+tm.toFixed(2)+'</b>',
@@ -37281,6 +37545,31 @@ if(typeof toolPaths!=='undefined'){
   toolPaths.externaldb='<circle cx="12" cy="12" r="8.2"/>'+
     '<path d="M3.8 12h16.4"/>'+
     '<path d="M12 3.8c2.1 2.3 3.3 5.2 3.3 8.2s-1.2 5.9-3.3 8.2c-2.1-2.3-3.3-5.2-3.3-8.2s1.2-5.9 3.3-8.2z"/>';
+}
+
+/* ── 13 快捷搜索：删掉每行重复的那句话 ──────────────────────
+   MVP 的五个入口，副标题都是「侧栏入口」，五行一模一样；
+   分组标题又每条都带「全部能力 · 」前缀。两处都是填位置，删掉。 */
+if(typeof gsIndex==='function'){
+  const skinPrevGsIndex=gsIndex;
+  gsIndex=()=>skinPrevGsIndex().map(r=>r.sub==='侧栏入口'?{...r,sub:''}:r);
+}
+if(typeof gsSearch==='function'){
+  const skinPrevGsSearch=gsSearch;
+  gsSearch=q=>skinPrevGsSearch(q).map(r=>
+    r.group?{...r,group:r.group.replace(/^全部能力\s*·\s*/,'')}:r);
+}
+
+/* ── 14 给卡片根写上类型，图表才知道自己属于哪条线 ───────────
+   cardHTML 原来只写 data-card（实例 id），同一张卡里的条形、树、矩阵
+   各自为政。补一个 data-ct=类型名，身份色就能从卡片根继承下去。 */
+if(typeof cardHTML==='function'){
+  const skinPrevCardHTML=cardHTML;
+  cardHTML=c=>{
+    const h=skinPrevCardHTML(c);
+    if(!h||!c||!c.t)return h;
+    return h.replace(/^(\s*<(?:section|div)\b)/,'$1 data-ct="'+String(c.t).replace(/"/g,'')+'"');
+  };
 }
 
 }

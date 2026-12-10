@@ -21,23 +21,24 @@ const dvReconSession='example-nexominer-recon';
    所以不画成一个量的漏斗，画成分段的流水线，每段标自己的单位。
    硬把它们画成同一个漏斗会让人以为蛋白是从 vOTU 里「漏」出来的。 */
 const dvStages=[
- ['宿主文库',91870,'个','5,653 个宿主物种的宏转录组'],
- ['病毒基因组',381715,'条','组装 + 病毒序列判定后保留'],
- ['vOTU',63938,'个','按 90% aa identity 聚类到种级'],
- ['蛋白',2360333,'个','从 vOTU 代表序列预测'],
- ['蛋白家族',639737,'个','蛋白聚类，No-hit 的那批在这一层']
+ ['宿主文库',91870,'个','5,653 个宿主物种的宏转录组','平均每个文库判出 4.2 条病毒基因组'],
+ ['病毒基因组',381715,'条','组装 + 病毒序列判定后保留','按 90% aa identity，平均 6.0 条并成 1 个 vOTU'],
+ ['vOTU',63938,'个','按 90% aa identity 聚类到种级','每个 vOTU 的代表序列平均预测出 36.9 个蛋白'],
+ ['蛋白',2360333,'个','从 vOTU 代表序列预测','平均 3.7 个蛋白归进同一个家族'],
+ ['蛋白家族',639737,'个','蛋白聚类，No-hit 的那批在这一层','']
 ];
-CARD.dvFunnel=()=>{
-  const max=Math.max(...dvStages.map(s=>s[1]));
-  return '<div class="kard-h"><strong class="t-md">挖掘流水线</strong>'+
-    '<span class="grow"></span><span class="t-xs mut2">NexoMiner 材料规模</span></div>'+
-    '<div class="kard-b dv-funnel">'+dvStages.map(([n,v,u,d],i)=>
-     '<div class="dv-stage"><span class="dv-n"><strong>'+esc(n)+'</strong><span>'+esc(d)+'</span></span>'+
-     '<span class="dv-t"><i style="width:'+Math.max(4,Math.sqrt(v/max)*100).toFixed(1)+'%"></i></span>'+
-     '<span class="dv-v num">'+v.toLocaleString()+'</span><span class="dv-u">'+esc(u)+'</span></div>'+
-     (i<dvStages.length-1?'<div class="dv-arrow" aria-hidden="true">↓</div>':'')).join('')+
-    hint('五段的单位不同，条长按平方根缩放，只用来看量级，不能横着比。')+'</div>';
-};
+/* 这里原来画了五根条，长度按平方根缩放，底下再写一句「不能横着比」。
+   一张不让比较的条形图没有存在理由——读者第一眼就会去比。
+   五段的单位本来就不同（文库 / 条 / vOTU / 蛋白 / 家族），
+   真正能比的是段与段之间的收敛比，所以把它写在连接处，条形去掉。 */
+CARD.dvFunnel=()=>
+  '<div class="kard-h"><strong class="t-md">挖掘流水线</strong>'+
+  '<span class="grow"></span><span class="t-xs mut2">NexoMiner 材料规模</span></div>'+
+  '<div class="kard-b dv-funnel">'+dvStages.map(([n,v,u,d,r],i)=>
+   '<div class="dv-stage"><span class="dv-n"><strong>'+esc(n)+'</strong><span>'+esc(d)+'</span></span>'+
+   '<span class="dv-v num">'+v.toLocaleString()+'</span><span class="dv-u">'+esc(u)+'</span></div>'+
+   (r?'<div class="dv-link"><span class="dv-rule" aria-hidden="true"></span>'+esc(r)+'</div>':'')).join('')+
+  '</div>';
 
 /* ── 新颖度分层 ─────────────────────────────────────────────── */
 const dvTiers=[['已知种',21470],['种级新',29850],['属级新',8179],['科级新',4128],['目级及以上新',311]];
@@ -112,20 +113,35 @@ CARD.dvStruct=()=>'<div class="kard-h"><strong class="t-md">结构比对看板</
   '<span class="grow"></span><span class="t-xs mut2">vOTU_00417 · No-hit 家族</span></div>'+
   '<div class="kard-b dv-struct">'+
   '<div class="dv-plddt"><span class="sb-cap">预测置信度 pLDDT</span>'+
-  (()=>{const W=560,H=86,rnd=bvRand(7),pts=[];
-    for(let i=0;i<=120;i++){
-      const t=i/120;const edge=Math.min(t,1-t);
-      const v=Math.min(97,Math.max(32,46+edge*190+(rnd()-0.5)*9));
-      pts.push((24+t*(W-40)).toFixed(1)+','+(H-12-(v-30)/70*(H-28)).toFixed(1));
+  /* 原来这张图只有「100」和「30」两个游离的数字，没有坐标轴、没有刻度，
+     曲线还被 Math.min(97,…) 削平成一条直线。补上 50 / 70 / 90 三条刻度，
+     70 那条是判低置信的阈值，单独画成虚线并标出来——这张图的全部意义
+     就是「哪一段能用」，阈值不画出来等于没画。 */
+  (()=>{const W=560,H=124,L=34,R=10,T=10,B=22,rnd=bvRand(7),pts=[];
+    const N=604,lo=30,hi=100;
+    const y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+    const x=t=>L+t*(W-L-R);
+    const ss=(e,a0,b0)=>{const u=Math.max(0,Math.min(1,(e-a0)/(b0-a0)));return u*u*(3-2*u)};
+    for(let i=0;i<=160;i++){
+      const t=i/160,edge=Math.min(t,1-t)*2;
+      const v=36+56*ss(edge,.08,.42)+(rnd()-0.5)*7;
+      pts.push(x(t).toFixed(1)+','+y(Math.max(lo,Math.min(hi,v))).toFixed(1));
     }
-    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="沿残基的预测置信度曲线">'+
+    const ticks=[50,90].map(v=>'<line class="bv-grid" x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(v).toFixed(1)+'"/>'+
+      '<text class="bv-unit" x="'+(L-6)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end">'+v+'</text>').join('');
+    const xt=[[1,0],[200,200/N],[400,400/N],[604,1]].map(([lab,t])=>
+      '<text class="bv-unit" x="'+x(t).toFixed(1)+'" y="'+(H-7)+'" text-anchor="'+(t===0?'start':t===1?'end':'middle')+'">'+lab+'</text>').join('');
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="沿残基的预测置信度曲线，阈值 70">'+
       '<title>pLDDT 沿残基分布</title>'+
-      '<rect class="dv-band" x="24" y="'+(H-12-(70-30)/70*(H-28))+'" width="'+(W-40)+'" height="'+((70-30)/70*(H-28))+'"/>'+
+      '<rect class="dv-band" x="'+L+'" y="'+y(70).toFixed(1)+'" width="'+(W-L-R)+'" height="'+(y(lo)-y(70)).toFixed(1)+'"/>'+
+      ticks+
+      '<line class="dv-thr" x1="'+L+'" y1="'+y(70).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(70).toFixed(1)+'"/>'+
+      '<text class="dv-thr-t" x="'+(L-6)+'" y="'+(y(70)+3.5).toFixed(1)+'" text-anchor="end">70</text>'+
       '<polyline class="dv-plddt-l" points="'+pts.join(' ')+'"/>'+
-      '<text class="bv-unit" x="4" y="16">100</text><text class="bv-unit" x="10" y="'+(H-6)+'">30</text>'+
-      '<text class="bv-unit" x="24" y="'+(H-2)+'">残基 1</text>'+
-      '<text class="bv-unit" x="'+(W-60)+'" y="'+(H-2)+'">604</text></svg>';})()+
-  hint('灰带以下为低置信区（pLDDT < 70），集中在 N 端 1–46 和 C 端 571–604。比对只用核心区 201–468。')+'</div>'+
+      '<line class="bv-ax" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+y(lo).toFixed(1)+'"/>'+
+      '<line class="bv-ax" x1="'+L+'" y1="'+y(lo).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(lo).toFixed(1)+'"/>'+
+      xt+'</svg>';})()+
+  hint('横轴是残基编号。虚线 70 以下为低置信区，集中在 N 端 1–46 和 C 端 571–604；比对只用核心区 201–468。')+'</div>'+
   table(['参考结构','注释','TM-score','RMSD (Å)','判断'],
     dvHits.map(([id,ann,tm,rms,note])=>tr(['<code>'+esc(id)+'</code>',esc(ann),
       '<b class="num'+(tm>=0.5?' dv-ok':' dv-weak')+'">'+tm.toFixed(2)+'</b>',

@@ -38,34 +38,50 @@ CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'<
    两组各画一条代表轨迹，右边是转向角分布。
    轨迹是演示数据，所以不标绝对坐标，只标视场框。 */
 function sbTrackSvg(seed,bias){
-  const rnd=bvRand(seed),W=300,H=220,pts=[];
-  let x=150,y=110,a=0;
+  const rnd=bvRand(seed),W=300,H=228,pts=[];
+  let x=150,y=106,a=0;
   for(let i=0;i<220;i++){
     a+=(rnd()-0.5+bias)*0.8;x+=Math.cos(a)*2.9;y+=Math.sin(a)*2.9;
     if(x<16||x>W-16){a=Math.PI-a;x=Math.max(16,Math.min(W-16,x))}
-    if(y<16||y>H-16){a=-a;y=Math.max(16,Math.min(H-16,y))}
+    if(y<16||y>H-32){a=-a;y=Math.max(16,Math.min(H-32,y))}
     pts.push(x.toFixed(1)+','+y.toFixed(1));
   }
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一尾鱼的游动轨迹">'+
-    '<rect class="bv-field" x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'"/>'+
+  /* 比例尺：场地按 60 mm 培养皿算，画面上 284 单位 = 60 mm，
+     所以 10 mm 是 47.3 单位。没有比例尺的轨迹图只能看个形状，
+     看不出鱼游了多远——这是行为学图最常被挑的一条。 */
+  const last=pts[pts.length-1].split(',');
+  const sb=(W-16-8)/6;
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一尾鱼的游动轨迹，场地 60 mm">'+
+    '<rect class="bv-field" x="8" y="8" width="'+(W-16)+'" height="'+(H-40)+'"/>'+
     '<polyline class="bv-path" points="'+pts.join(' ')+'"/>'+
-    '<circle class="bv-start" cx="150" cy="110" r="3.5"/></svg>';
+    '<circle class="bv-start" cx="150" cy="106" r="3.5"><title>起点</title></circle>'+
+    '<circle class="bv-end" cx="'+last[0]+'" cy="'+last[1]+'" r="3"><title>终点</title></circle>'+
+    '<g class="bv-scale"><line x1="'+(W-8-sb)+'" y1="'+(H-18)+'" x2="'+(W-8)+'" y2="'+(H-18)+'"/>'+
+    '<text x="'+(W-8-sb/2)+'" y="'+(H-6)+'" text-anchor="middle">10 mm</text></g>'+
+    '<text class="bv-unit" x="8" y="'+(H-6)+'">起点 ○　终点 ●</text></svg>';
 }
 function sbHistSvg(){
-  const bins=[['‹-90',4,9],['-90~-45',7,14],['-45~0',12,21],['0~45',26,19],['45~90',31,16],['›90',20,21]];
-  const W=320,H=190,pad=34,bw=(W-pad-12)/bins.length,max=34;
+  const bins=[['\u2039-90',4,9],['-90~-45',7,14],['-45~0',12,21],['0~45',26,19],['45~90',31,16],['\u203a90',20,21]];
+  const W=320,H=212,pad=30,base=H-44,top=18,bw=(W-pad-12)/bins.length,max=35;
+  const y=v=>base-v/max*(base-top);
+  /* 原来只有一条底线，柱子悬在空中，读不出 26 和 31 差多少。
+     补上 10 / 20 / 30 三条浅网格和刻度数字——直方图的刻度不是装饰。 */
+  const grid=[10,20,30].map(v=>'<line class="bv-grid" x1="'+pad+'" y1="'+y(v).toFixed(1)+
+    '" x2="'+(W-12)+'" y2="'+y(v).toFixed(1)+'"/>'+
+    '<text class="bv-unit" x="'+(pad-6)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end">'+v+'</text>').join('');
   const bars=bins.map(([lab,t,c],i)=>{
     const x=pad+i*bw;
-    return '<g><rect class="sb-b1" x="'+(x+3).toFixed(1)+'" y="'+(H-30-t/max*(H-60)).toFixed(1)+
-      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(t/max*(H-60)).toFixed(1)+'"><title>处理组 '+t+'%</title></rect>'+
-      '<rect class="sb-b2" x="'+(x+bw/2+1).toFixed(1)+'" y="'+(H-30-c/max*(H-60)).toFixed(1)+
-      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(c/max*(H-60)).toFixed(1)+'"><title>对照组 '+c+'%</title></rect>'+
-      '<text class="bv-unit" x="'+(x+bw/2).toFixed(1)+'" y="'+(H-16)+'" text-anchor="middle">'+esc(lab)+'</text></g>';
+    return '<g><rect class="sb-b1" x="'+(x+3).toFixed(1)+'" y="'+y(t).toFixed(1)+
+      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(base-y(t)).toFixed(1)+'"><title>处理组 '+t+'%</title></rect>'+
+      '<rect class="sb-b2" x="'+(x+bw/2+1).toFixed(1)+'" y="'+y(c).toFixed(1)+
+      '" width="'+(bw/2-4).toFixed(1)+'" height="'+(base-y(c)).toFixed(1)+'"><title>对照组 '+c+'%</title></rect>'+
+      '<text class="bv-unit" x="'+(x+bw/2).toFixed(1)+'" y="'+(base+14)+'" text-anchor="middle">'+esc(lab)+'</text></g>';
   }).join('');
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="两组转向角分布直方图">'+
-    '<title>转向角分布（度）</title>'+bars+
-    '<line class="bv-ax" x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-12)+'" y2="'+(H-30)+'"/>'+
-    '<text class="bv-unit" x="6" y="22">%</text></svg>';
+    '<title>转向角分布（度）</title>'+grid+bars+
+    '<line class="bv-ax" x1="'+pad+'" y1="'+base+'" x2="'+(W-12)+'" y2="'+base+'"/>'+
+    '<text class="bv-unit" x="'+(pad-6)+'" y="'+(top-4)+'" text-anchor="end">%</text>'+
+    '<text class="bv-unit" x="'+((pad+W-12)/2)+'" y="'+(H-4)+'" text-anchor="middle">转向角（度）</text></svg>';
 }
 CARD.sbTrack=()=>'<div class="kard-h"><strong class="t-md">行为轨迹与转向角分布</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">演示数据</span></div>'+
