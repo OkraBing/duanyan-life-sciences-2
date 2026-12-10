@@ -31,14 +31,21 @@
 }
 
 /* ── 1 纸与场 ─────────────────────────────────────────────── */
-html[data-mvp-skin] body{
+/* 原来这里是 background-attachment:fixed。它是重绘杀手——任何布局变化
+   都要把整张背景重画一遍，而这个产品每次点击都整块重建 #view，
+   于是每点一下就闪一下。改成一个固定定位的伪元素层，只合成一次。 */
+html[data-mvp-skin] body{background:var(--paper)}
+html[data-mvp-skin] body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
     radial-gradient(110% 70% at 50% -8%, rgba(59,95,155,.045) 0%, rgba(59,95,155,0) 58%),
-    linear-gradient(180deg,#FFFFFF 0%, var(--paper) 42%) fixed;
+    linear-gradient(180deg,#FFFFFF 0%, var(--paper) 42%);
+  transform:translateZ(0);
 }
 /* 纸纹：3.5% 的细颗粒。端砚是一方砚台，纸和石的颗粒是这名字自带的。 */
 html[data-mvp-skin] body::after{
   content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  transform:translateZ(0);
   background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'/%3E%3C/svg%3E");
 }
 html[data-mvp-skin] #app,html[data-mvp-skin] #main{position:relative;z-index:1}
@@ -46,15 +53,19 @@ html[data-mvp-skin] #view{background:transparent}
 
 /* 侧栏：半透明磨砂，右边不画竖线，靠色调分界 */
 html[data-mvp-skin] #side{
+  will-change:transform;
   background:rgba(243,244,246,.72)!important;
   -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
   box-shadow:inset -1px 0 0 rgba(23,26,31,.045);
 }
 
 /* 对话页顶栏：真正的磨砂——正文从它底下滚过去，模糊才看得出来 */
+/* 这里原本也是磨砂。它在 #view 里，每次 render 都被重建，
+   于是每点一下就要重新合成一次模糊层——这是点击闪动的主要来源。
+   #side 在 #view 外面、不跟着重建，所以磨砂只留给它一个。
+   顶栏改成高透明度的实色，压在内容上效果几乎一样。 */
 html[data-mvp-skin] .rw-chat-title{
-  background:rgba(255,255,255,.66);
-  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  background:rgba(255,255,255,.94);
   box-shadow:inset 0 -1px 0 rgba(23,26,31,.06),inset 0 1px 0 rgba(255,255,255,.8);
   border-bottom:0;
 }
@@ -72,9 +83,12 @@ html[data-mvp-skin] .chat-flow .turn-me .turn-b{
 }
 
 /* ── 3 卡片：不描边、不要灰标题条 ─────────────────────────── */
+/* 这里原本也有 backdrop-filter。卡片每次 render 都重建，每个都是一个
+   独立合成层，重建时从头合成一次就是一次闪。它们本来就贴在近白的纸面上，
+   换成不透明的半白，肉眼几乎看不出差别，但少了几十个合成层。
+   磨砂只留给真正浮起来、且不跟着重建的三样：侧栏、对话顶栏、输入框。 */
 html[data-mvp-skin] .kard{
-  background:rgba(255,255,255,.52);
-  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  background:#FCFCFD;
   border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
   border-radius:13px;overflow:visible;
   box-shadow:
@@ -133,8 +147,7 @@ html[data-mvp-skin] .rw-table tbody tr:hover{background:rgba(23,26,31,.022)}
 
 /* ── 7 面板：和卡片同一套材质 ─────────────────────────────── */
 html[data-mvp-skin] .rw-panel{
-  background:rgba(255,255,255,.52);
-  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  background:#FCFCFD;
   border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
   border-radius:13px;
   box-shadow:
@@ -155,10 +168,7 @@ html[data-mvp-skin] .sb-step.is-open strong{color:var(--zhu)}
 html[data-mvp-skin] .dv-weak{color:var(--ink-4)}
 
 /* ── 9 我自己那几块：跟上新材质 ───────────────────────────── */
-html[data-mvp-skin] .bv-from{
-  background:rgba(243,244,246,.66);border-radius:11px;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-}
+html[data-mvp-skin] .bv-from{background:var(--surface-2);border-radius:11px}
 html[data-mvp-skin] .sb-code pre,html[data-mvp-skin] .sb-recipe pre,
 html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .bv-read{
   background:rgba(243,244,246,.7);border-radius:11px;
@@ -324,8 +334,7 @@ html[data-mvp-skin] .rw-home::before{
 /* 场景胶囊原本是带投影的浮层材质，下面的方向卡却是描边方块——
    同一层级两种做法。投影只给真正浮起来的东西，这一排不是。 */
 html[data-mvp-skin] .start-scenes{
-  background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
 }
 html[data-mvp-skin] .start-scenes [aria-pressed=true]{
   background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(23,26,31,.07);
@@ -333,8 +342,7 @@ html[data-mvp-skin] .start-scenes [aria-pressed=true]{
 /* 输入框上方一大片死区：textarea 只有 82px，外框却高得多 */
 html[data-mvp-skin] .rw-home .research-composer{
   border:1px solid rgba(23,26,31,.07)!important;border-top-color:rgba(255,255,255,.9)!important;
-  background:rgba(255,255,255,.74);
-  -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  background:rgba(255,255,255,.96);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -22px rgba(23,26,31,.2)!important;
 }
 html[data-mvp-skin] .rw-home textarea#ask{height:62px!important;min-height:48px!important}
@@ -370,4 +378,25 @@ html[data-mvp-skin] .rw-table td{padding-top:10px;padding-bottom:10px;line-heigh
 /* 纯数值的列右对齐并等宽：3 / 320 / 1260 左对齐时个位对不齐，扫一眼比不了大小 */
 html[data-mvp-skin] .rw-table td.num,html[data-mvp-skin] .rw-table th.num{
   text-align:right;font-variant-numeric:tabular-nums;
+}
+
+/* ── 17 模型服务接入的表：先让它装得下 ──────────────────────
+   量出来的事实：表格实际宽 993px，容器只有 946px，横向溢出 47px。
+   最后那个「操作」列是 position:sticky，于是它浮在滚动内容之上，
+   把「更新时间」压掉了一半——截图上看到的「更新」就是这么来的。
+
+   溢出的来源是接口地址那一列：一条完整 URL 占了 288px。
+   URL 对这一页来说是「能认出是哪个服务」就够了，不需要逐字读，
+   所以给它定宽加省略号，把 47px 让出来，表就不滚了，sticky 也不压谁了。 */
+html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:fixed;width:100%}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(1){width:12rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(2){width:5.5rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(3){width:5.5rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(4){width:11rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(5){width:6.5rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(6){width:6rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(7){width:12.5rem}
+/* URL 一行装不下就截断，鼠标悬停看全文（title 原本就有） */
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(4){
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
