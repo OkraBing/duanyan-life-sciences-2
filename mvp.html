@@ -7711,6 +7711,51 @@ html[data-mvp-skin] .skin-more-list>*{
 }
 html[data-mvp-skin] .skin-more-list>*:hover:not(:disabled){background:var(--surface-2)}
 
+/* ── 38 五条线各自一个身份色 ────────────────────────────────
+   脑机理和暗病毒已经按 data-ct 挂上了，这里补齐另外三条，
+   并给虚拟细胞定出三档明度（UMAP 上三个亚型用同色相区分）。
+   规矩不变：身份色只上在数据本身，文字、坐标、网格留给墨；
+   「要你看一眼」的那一两处交给朱。 */
+:root{
+  --m-vcell-1:#918FB8;--m-vcell-2:#6B689C;--m-vcell-3:#474571;
+}
+html[data-mvp-skin] [data-ct="proteinReply"],
+html[data-mvp-skin] [data-ct="miniDesign"]{--viz:var(--m-protein)}
+html[data-mvp-skin] [data-ct="dnaContinuation"],
+html[data-mvp-skin] [data-ct="rangeScore"],
+html[data-mvp-skin] [data-ct="reviewRun"]{--viz:var(--m-gene)}
+html[data-mvp-skin] [data-ct="virtualCell"],
+html[data-mvp-skin] [data-ct="tcellPreview"]{--viz:var(--m-vcell)}
+
+/* 图例：色块着色，文字归墨 */
+html[data-mvp-skin] .cell-key{
+  display:inline-flex;align-items:center;gap:5px;margin-right:var(--s4);
+  color:var(--ink-3);font-size:.75rem;
+}
+html[data-mvp-skin] .cell-key i{
+  width:9px;height:9px;border-radius:2px;flex:0 0 auto;
+}
+
+/* 微蛋白那张图里剩下的两处旧色：
+   · Ca²⁺ 位点的高亮是淡紫 #e7ddfb/#523d7e——紫现在是虚拟细胞的色，
+     而这是「标出来让你看」的注记，归朱
+   · 两个读数左边各挂一条 2px 的蓝紫竖线（#7a8ec4），当强调色用；
+     它实际的职责是分隔两个读数，降成普通的线 */
+/* 不能加 padding：这是等宽序列，任何额外宽度都会改变每行能排几个残基，
+   上一版就把末尾的「NV」挤到了下一行。只换颜色。 */
+html[data-mvp-skin] .mini-residues mark{
+  background:var(--zhu-soft)!important;color:var(--zhu)!important;
+  border-radius:2px;padding:0!important;
+}
+html[data-mvp-skin] .mini-stats span{border-left-color:var(--line)!important}
+html[data-mvp-skin] .mini-stats b{color:var(--ink)!important}
+html[data-mvp-skin] .mini-fig section{
+  border-color:var(--line-2)!important;background:var(--surface)!important;
+  border-radius:var(--r3)!important;
+}
+html[data-mvp-skin] .mini-fig small,
+html[data-mvp-skin] .mini-stats span{color:var(--ink-4)!important}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -35015,7 +35060,7 @@ userMessageBody=m=>{
 customElements.define('mini-protein-structure',class extends HTMLElement{
   connectedCallback(){
     const root=this.shadowRoot||this.attachShadow({mode:'open'});
-    root.innerHTML='<style>:host{display:block}canvas{display:block;background:#f6f7fb;width:100%;height:260px;touch-action:none;cursor:grab;border-radius:8px}footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:#657086}button{font:inherit;color:inherit;border:1px solid #dce1eb;border-radius:5px;background:white;cursor:pointer}</style><canvas tabindex="0" aria-label="螺旋束示意，拖动或使用方向键旋转"></canvas><footer>演示构象 · 拖动旋转<button type="button">复位</button></footer>';
+    root.innerHTML='<style>:host{display:block}canvas{display:block;background:var(--surface-2,#f6f7fb);width:100%;height:260px;touch-action:none;cursor:grab;border-radius:8px}footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--ink-4,#657086)}button{font:inherit;color:inherit;border:1px solid var(--line-2,#dce1eb);border-radius:5px;background:white;cursor:pointer}</style><canvas tabindex="0" aria-label="螺旋束示意，拖动或使用方向键旋转"></canvas><footer>演示构象 · 拖动旋转<button type="button">复位</button></footer>';
     const chain=[];
     for(let h=0;h<4;h++){
       const n=h===3?12:20;
@@ -35101,15 +35146,16 @@ customElements.define('dna-sequence-reader',class extends HTMLElement{
     const root=this.shadowRoot||this.attachShadow({mode:'open'});
     const prefix=this.getAttribute('prefix'),suffix=this.getAttribute('suffix'),sequence=prefix+suffix;
     root.innerHTML=`<style>
-      :host{display:block;min-width:0;margin:14px 0;color:#25324b;font:13px/1.5 system-ui,sans-serif}
-      section{border:1px solid #dce1eb;border-radius:12px;padding:16px;background:#fff}
+      :host{display:block;min-width:0;margin:14px 0;color:var(--ink,#25324b);font:13px/1.5 var(--sans,system-ui,sans-serif)}
+      section{border:1px solid var(--line-2,#dce1eb);border-radius:12px;padding:16px;background:#fff}
       header,.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h3{font-size:15px;margin:0}
-      small,.pos{color:#637087}.legend{margin:10px 0 14px}.legend span{padding:2px 7px;border-radius:4px;font-size:12px}
-      .input{background:#e8eefb;color:#354e83}.output{background:#f5e8d6;color:#754519}
+      small,.pos{color:var(--ink-4,#637087)}.legend{margin:10px 0 14px}.legend span{padding:2px 7px;border-radius:4px;font-size:12px}
+      .input{background:var(--surface-2,#e8eefb);color:var(--ink-3,#354e83)}
+      .output{background:color-mix(in srgb,var(--m-gene,#4E8C8A) 15%,white);color:#2F5C59}
       .line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:1ch;margin:4px 0}
       .grid{font:14px/1.7 ui-monospace,Consolas,monospace;font-variant-ligatures:none}.bases{position:relative;white-space:pre}.pos{text-align:right}
-      .boundary{padding-top:20px}.flag{position:absolute;top:-19px;font:11px/16px system-ui,sans-serif;color:#794819;white-space:nowrap}
-      .tick{position:absolute;bottom:100%;height:5px;border-left:1px solid #935c25}
+      .boundary{padding-top:20px}.flag{position:absolute;top:-19px;font:11px/16px var(--sans,system-ui,sans-serif);color:var(--zhu,#794819);white-space:nowrap}
+      .tick{position:absolute;bottom:100%;height:5px;border-left:1px solid var(--zhu,#935c25)}
     </style><section><header><h3>DNA 序列阅读器</h3><small>共 ${sequence.length} bp</small></header>
     <div class="legend"><span class="input">输入 · ${prefix.length} bp</span><span class="output">模拟续写 · ${suffix.length} bp</span></div><div class="grid"></div></section>`;
     const grid=root.querySelector('.grid');
@@ -35338,7 +35384,11 @@ const predictedTcells = {"genes":["CD3D","CD3E","IL7R","CCR7","CD8A","NKG7","GZM
 
 const tcellGroups=['CD4 memory','CD4 naive','CD8 effector'];
 const cellLabels={'CD4 memory':'CD4 记忆 T 细胞','CD4 naive':'CD4 初始 T 细胞','CD8 effector':'CD8 效应 T 细胞'};
-const cellColors=['#805bb0','#4688b1','#319b89'];
+/* 三个亚型原来是紫 / 蓝 / 青三个不相干的色相，而且那个青（#319b89）
+   和基因线的 --m-gene 撞在同一族。改成虚拟细胞自己色相（243°）上的明度梯：
+   UMAP 上三簇本来就分得开，颜色只负责贴标签，单色相梯比三个杂色更稳、
+   也更不怕色觉差异。 */
+const cellColors=['var(--m-vcell-1,#918FB8)','var(--m-vcell-2,#6B689C)','var(--m-vcell-3,#474571)'];
 const cellStates={};
 const cellDatasets={control:tcellData,predicted:predictedTcells};
 function cellState(key){return cellStates[key]??={group:'全部',color:'细胞亚型',layer:'X',page:0,size:8};}
@@ -35353,11 +35403,14 @@ function cellScatter(d,ids,s){
   const gene=d.genes.indexOf(s.color),max=gene>=0?Math.max(...d.x.map(row=>row[gene])):1;
   const dots=ids.map(i=>{
     const [x,y]=d.coords[i].map((v,j)=>(v-lo[j])/(hi[j]-lo[j]));
-    const color=gene<0?cellColors[tcellGroups.indexOf(d.types[i])]:'hsl(215,65%,'+(90-55*d.x[i][gene]/max)+'%)';
-    return '<circle cx="'+(35+x*480)+'" cy="'+(190-y*170)+'" r="3.6" fill="'+color+'"><title>'+d.ids[i]+' · '+cellLabels[d.types[i]]+(gene<0?'':' · '+s.color+' '+d.x[i][gene])+'</title></circle>';
+    /* 表达着色原来是 hsl(215°)，正好是蛋白质线的色相——挪到虚拟细胞的 243° */
+    const color=gene<0?cellColors[tcellGroups.indexOf(d.types[i])]:'hsl(243,38%,'+(88-52*d.x[i][gene]/max)+'%)';
+    return '<circle cx="'+(35+x*480)+'" cy="'+(190-y*170)+'" r="3.6" style="fill:'+color+'"><title>'+d.ids[i]+' · '+cellLabels[d.types[i]]+(gene<0?'':' · '+s.color+' '+d.x[i][gene])+'</title></circle>';
   });
-  return '<svg class="cell-scatter" viewBox="0 0 550 220" role="img" aria-label="细胞分布 UMAP"><path d="M22 9V199H530" fill="none" stroke="#ccd2db"/>'+dots.join('')+'<text x="465" y="216">UMAP 1</text><text x="4" y="16">2</text></svg>'+
-    '<small>'+(gene<0?tcellGroups.map((g,i)=>'<span style="color:'+cellColors[i]+'">● '+cellLabels[g]+'</span>').join('　'):'着色范围　0 — '+max+'（归一化表达）')+'</small>';
+  return '<svg class="cell-scatter" viewBox="0 0 550 220" role="img" aria-label="细胞分布 UMAP"><path d="M22 9V199H530" fill="none" style="stroke:var(--line,#ccd2db)"/>'+dots.join('')+'<text x="465" y="216">UMAP 1</text><text x="4" y="16">2</text></svg>'+
+    '<small>'+(gene<0?tcellGroups.map((g,i)=>/* 颜色上在色块上，字留给墨：把色相直接当文字色，浅的那一档在白底只有
+   2.9:1，读不了。 */
+      '<span class="cell-key"><i style="background:'+cellColors[i]+'"></i>'+cellLabels[g]+'</span>').join('　'):'着色范围　0 — '+max+'（归一化表达）')+'</small>';
 }
 function cellExplorer(key){
   const d=cellDatasets[key],s=cellState(key),ids=d.ids.map((_,i)=>i).filter(i=>s.group==='全部'||d.types[i]===s.group);
@@ -35391,18 +35444,20 @@ function cellStats(d,gene,group){
 }
 function distributionCard(){
   const {gene,group}=distribution,sets=[tcellData,predictedTcells].map(d=>cellStats(d,gene,group));
-  const colors=['#4877bc','#de873e'],labels=['扰动前实测','扰动后预测'],bins=['等于 0','(0, 2]','(2, 4]','大于 4'];
+  /* 原来是蓝 / 橙两个对立色。这是「参照 vs 本次」，不是两个并列的类别——
+   用同一个色相、不同深浅，和暗病毒那张召回率对照一个规矩。 */
+  const colors=['color-mix(in srgb,var(--m-vcell,#5C5A86) 42%,white)','var(--m-vcell,#5C5A86)'],labels=['扰动前实测','扰动后预测'],bins=['等于 0','(0, 2]','(2, 4]','大于 4'];
   const bars=bins.map((label,i)=>{
     const left=56+i*119;
     return sets.map((s,j)=>{
       const pct=100*s.bins[i]/s.n,h=1.35*pct,x=left+34*j,y=145-h;
       const tip=labels[j]+' · '+label+'：'+Number(pct.toFixed(1))+'%，'+s.bins[i]+' / '+s.n;
-      return '<g tabindex="0" data-cell-tip="'+tip+'" aria-label="'+tip+'"><rect x="'+x+'" y="10" width="30" height="135" fill="transparent"/><rect x="'+x+'" y="'+y+'" width="30" height="'+h+'" rx="2" fill="'+colors[j]+'"/></g>';
+      return '<g tabindex="0" data-cell-tip="'+tip+'" aria-label="'+tip+'"><rect x="'+x+'" y="10" width="30" height="135" fill="transparent"/><rect x="'+x+'" y="'+y+'" width="30" height="'+h+'" rx="2" style="fill:'+colors[j]+'"/></g>';
     }).join('')+'<text x="'+(left+32)+'" y="166" text-anchor="middle">'+label+'</text>';
   }).join('');
   const controls=cellSelect('基因','gene',tcellData.genes,gene)+cellSelect('细胞亚型','group',['全部',...tcellGroups],group);
   const high=sets.map(s=>100*(s.bins[2]+s.bins[3])/s.n),delta=high[1]-high[0];
-  return '<section class="cell-comparison"><h3>表达分布对比</h3><div class="cell-controls">'+controls.replaceAll('data-cell-key','data-compare-key')+'</div><div class="cell-legend">'+labels.map((v,i)=>'<span style="color:'+colors[i]+'">● '+v+'（'+sets[i].n+'）</span>').join('　')+'</div><svg role="group" aria-label="各表达区间的组内占比" viewBox="0 0 535 175">'+[0,25,50,75,100].map(p=>'<text x="37" y="'+(149-p*1.35)+'" text-anchor="end">'+p+'%</text><path stroke="#e3e7ee" d="M43 '+(145-p*1.35)+'h480"/>').join('')+bars+'</svg><output aria-live="polite"></output><p>'+gene+' 表达值大于 2 的占比从 '+Number(high[0].toFixed(1))+'% 变为 '+Number(high[1].toFixed(1))+'%，相差 '+Number(Math.abs(delta).toFixed(1))+' 个百分点。</p></section>';
+  return '<section class="cell-comparison"><h3>表达分布对比</h3><div class="cell-controls">'+controls.replaceAll('data-cell-key','data-compare-key')+'</div><div class="cell-legend">'+labels.map((v,i)=>'<span class="cell-key"><i style="background:'+colors[i]+'"></i>'+v+'（'+sets[i].n+'）</span>').join('')+'</div><svg role="group" aria-label="各表达区间的组内占比" viewBox="0 0 535 175">'+[0,25,50,75,100].map(p=>'<text x="37" y="'+(149-p*1.35)+'" text-anchor="end">'+p+'%</text><path style="stroke:var(--line-2,#e3e7ee)" d="M43 '+(145-p*1.35)+'h480"/>').join('')+bars+'</svg><output aria-live="polite"></output><p>'+gene+' 表达值大于 2 的占比从 '+Number(high[0].toFixed(1))+'% 变为 '+Number(high[1].toFixed(1))+'%，相差 '+Number(Math.abs(delta).toFixed(1))+' 个百分点。</p></section>';
 }
 document.addEventListener('change',e=>{const k=e.target.dataset.compareKey;if(k){distribution[k]=e.target.value;e.target.closest('.cell-comparison').outerHTML=distributionCard();}});
 for(const event of ['pointerover','focusin'])document.addEventListener(event,e=>{const bar=e.target.closest?.('[data-cell-tip]');if(bar)bar.closest('section').querySelector('output').textContent=bar.dataset.cellTip;});

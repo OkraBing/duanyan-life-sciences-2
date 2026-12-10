@@ -6,18 +6,20 @@ function cellStats(d,gene,group){
 }
 function distributionCard(){
   const {gene,group}=distribution,sets=[tcellData,predictedTcells].map(d=>cellStats(d,gene,group));
-  const colors=['#4877bc','#de873e'],labels=['扰动前实测','扰动后预测'],bins=['等于 0','(0, 2]','(2, 4]','大于 4'];
+  /* 原来是蓝 / 橙两个对立色。这是「参照 vs 本次」，不是两个并列的类别——
+   用同一个色相、不同深浅，和暗病毒那张召回率对照一个规矩。 */
+  const colors=['color-mix(in srgb,var(--m-vcell,#5C5A86) 42%,white)','var(--m-vcell,#5C5A86)'],labels=['扰动前实测','扰动后预测'],bins=['等于 0','(0, 2]','(2, 4]','大于 4'];
   const bars=bins.map((label,i)=>{
     const left=56+i*119;
     return sets.map((s,j)=>{
       const pct=100*s.bins[i]/s.n,h=1.35*pct,x=left+34*j,y=145-h;
       const tip=labels[j]+' · '+label+'：'+Number(pct.toFixed(1))+'%，'+s.bins[i]+' / '+s.n;
-      return '<g tabindex="0" data-cell-tip="'+tip+'" aria-label="'+tip+'"><rect x="'+x+'" y="10" width="30" height="135" fill="transparent"/><rect x="'+x+'" y="'+y+'" width="30" height="'+h+'" rx="2" fill="'+colors[j]+'"/></g>';
+      return '<g tabindex="0" data-cell-tip="'+tip+'" aria-label="'+tip+'"><rect x="'+x+'" y="10" width="30" height="135" fill="transparent"/><rect x="'+x+'" y="'+y+'" width="30" height="'+h+'" rx="2" style="fill:'+colors[j]+'"/></g>';
     }).join('')+'<text x="'+(left+32)+'" y="166" text-anchor="middle">'+label+'</text>';
   }).join('');
   const controls=cellSelect('基因','gene',tcellData.genes,gene)+cellSelect('细胞亚型','group',['全部',...tcellGroups],group);
   const high=sets.map(s=>100*(s.bins[2]+s.bins[3])/s.n),delta=high[1]-high[0];
-  return '<section class="cell-comparison"><h3>表达分布对比</h3><div class="cell-controls">'+controls.replaceAll('data-cell-key','data-compare-key')+'</div><div class="cell-legend">'+labels.map((v,i)=>'<span style="color:'+colors[i]+'">● '+v+'（'+sets[i].n+'）</span>').join('　')+'</div><svg role="group" aria-label="各表达区间的组内占比" viewBox="0 0 535 175">'+[0,25,50,75,100].map(p=>'<text x="37" y="'+(149-p*1.35)+'" text-anchor="end">'+p+'%</text><path stroke="#e3e7ee" d="M43 '+(145-p*1.35)+'h480"/>').join('')+bars+'</svg><output aria-live="polite"></output><p>'+gene+' 表达值大于 2 的占比从 '+Number(high[0].toFixed(1))+'% 变为 '+Number(high[1].toFixed(1))+'%，相差 '+Number(Math.abs(delta).toFixed(1))+' 个百分点。</p></section>';
+  return '<section class="cell-comparison"><h3>表达分布对比</h3><div class="cell-controls">'+controls.replaceAll('data-cell-key','data-compare-key')+'</div><div class="cell-legend">'+labels.map((v,i)=>'<span class="cell-key"><i style="background:'+colors[i]+'"></i>'+v+'（'+sets[i].n+'）</span>').join('')+'</div><svg role="group" aria-label="各表达区间的组内占比" viewBox="0 0 535 175">'+[0,25,50,75,100].map(p=>'<text x="37" y="'+(149-p*1.35)+'" text-anchor="end">'+p+'%</text><path style="stroke:var(--line-2,#e3e7ee)" d="M43 '+(145-p*1.35)+'h480"/>').join('')+bars+'</svg><output aria-live="polite"></output><p>'+gene+' 表达值大于 2 的占比从 '+Number(high[0].toFixed(1))+'% 变为 '+Number(high[1].toFixed(1))+'%，相差 '+Number(Math.abs(delta).toFixed(1))+' 个百分点。</p></section>';
 }
 document.addEventListener('change',e=>{const k=e.target.dataset.compareKey;if(k){distribution[k]=e.target.value;e.target.closest('.cell-comparison').outerHTML=distributionCard();}});
 for(const event of ['pointerover','focusin'])document.addEventListener(event,e=>{const bar=e.target.closest?.('[data-cell-tip]');if(bar)bar.closest('section').querySelector('output').textContent=bar.dataset.cellTip;});

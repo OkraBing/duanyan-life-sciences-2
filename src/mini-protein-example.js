@@ -27,7 +27,7 @@ userMessageBody=m=>{
 customElements.define('mini-protein-structure',class extends HTMLElement{
   connectedCallback(){
     const root=this.shadowRoot||this.attachShadow({mode:'open'});
-    root.innerHTML='<style>:host{display:block}canvas{display:block;background:#f6f7fb;width:100%;height:260px;touch-action:none;cursor:grab;border-radius:8px}footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:#657086}button{font:inherit;color:inherit;border:1px solid #dce1eb;border-radius:5px;background:white;cursor:pointer}</style><canvas tabindex="0" aria-label="螺旋束示意，拖动或使用方向键旋转"></canvas><footer>演示构象 · 拖动旋转<button type="button">复位</button></footer>';
+    root.innerHTML='<style>:host{display:block}canvas{display:block;background:var(--surface-2,#f6f7fb);width:100%;height:260px;touch-action:none;cursor:grab;border-radius:8px}footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--ink-4,#657086)}button{font:inherit;color:inherit;border:1px solid var(--line-2,#dce1eb);border-radius:5px;background:white;cursor:pointer}</style><canvas tabindex="0" aria-label="螺旋束示意，拖动或使用方向键旋转"></canvas><footer>演示构象 · 拖动旋转<button type="button">复位</button></footer>';
     const chain=[];
     for(let h=0;h<4;h++){
       const n=h===3?12:20;

@@ -1051,3 +1051,48 @@ html[data-mvp-skin] .skin-more-list>*{
   text-align:left;padding:6px 9px;border-radius:6px;white-space:nowrap;
 }
 html[data-mvp-skin] .skin-more-list>*:hover:not(:disabled){background:var(--surface-2)}
+
+/* ── 38 五条线各自一个身份色 ────────────────────────────────
+   脑机理和暗病毒已经按 data-ct 挂上了，这里补齐另外三条，
+   并给虚拟细胞定出三档明度（UMAP 上三个亚型用同色相区分）。
+   规矩不变：身份色只上在数据本身，文字、坐标、网格留给墨；
+   「要你看一眼」的那一两处交给朱。 */
+:root{
+  --m-vcell-1:#918FB8;--m-vcell-2:#6B689C;--m-vcell-3:#474571;
+}
+html[data-mvp-skin] [data-ct="proteinReply"],
+html[data-mvp-skin] [data-ct="miniDesign"]{--viz:var(--m-protein)}
+html[data-mvp-skin] [data-ct="dnaContinuation"],
+html[data-mvp-skin] [data-ct="rangeScore"],
+html[data-mvp-skin] [data-ct="reviewRun"]{--viz:var(--m-gene)}
+html[data-mvp-skin] [data-ct="virtualCell"],
+html[data-mvp-skin] [data-ct="tcellPreview"]{--viz:var(--m-vcell)}
+
+/* 图例：色块着色，文字归墨 */
+html[data-mvp-skin] .cell-key{
+  display:inline-flex;align-items:center;gap:5px;margin-right:var(--s4);
+  color:var(--ink-3);font-size:.75rem;
+}
+html[data-mvp-skin] .cell-key i{
+  width:9px;height:9px;border-radius:2px;flex:0 0 auto;
+}
+
+/* 微蛋白那张图里剩下的两处旧色：
+   · Ca²⁺ 位点的高亮是淡紫 #e7ddfb/#523d7e——紫现在是虚拟细胞的色，
+     而这是「标出来让你看」的注记，归朱
+   · 两个读数左边各挂一条 2px 的蓝紫竖线（#7a8ec4），当强调色用；
+     它实际的职责是分隔两个读数，降成普通的线 */
+/* 不能加 padding：这是等宽序列，任何额外宽度都会改变每行能排几个残基，
+   上一版就把末尾的「NV」挤到了下一行。只换颜色。 */
+html[data-mvp-skin] .mini-residues mark{
+  background:var(--zhu-soft)!important;color:var(--zhu)!important;
+  border-radius:2px;padding:0!important;
+}
+html[data-mvp-skin] .mini-stats span{border-left-color:var(--line)!important}
+html[data-mvp-skin] .mini-stats b{color:var(--ink)!important}
+html[data-mvp-skin] .mini-fig section{
+  border-color:var(--line-2)!important;background:var(--surface)!important;
+  border-radius:var(--r3)!important;
+}
+html[data-mvp-skin] .mini-fig small,
+html[data-mvp-skin] .mini-stats span{color:var(--ink-4)!important}

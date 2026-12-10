@@ -36,15 +36,16 @@ customElements.define('dna-sequence-reader',class extends HTMLElement{
     const root=this.shadowRoot||this.attachShadow({mode:'open'});
     const prefix=this.getAttribute('prefix'),suffix=this.getAttribute('suffix'),sequence=prefix+suffix;
     root.innerHTML=`<style>
-      :host{display:block;min-width:0;margin:14px 0;color:#25324b;font:13px/1.5 system-ui,sans-serif}
-      section{border:1px solid #dce1eb;border-radius:12px;padding:16px;background:#fff}
+      :host{display:block;min-width:0;margin:14px 0;color:var(--ink,#25324b);font:13px/1.5 var(--sans,system-ui,sans-serif)}
+      section{border:1px solid var(--line-2,#dce1eb);border-radius:12px;padding:16px;background:#fff}
       header,.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h3{font-size:15px;margin:0}
-      small,.pos{color:#637087}.legend{margin:10px 0 14px}.legend span{padding:2px 7px;border-radius:4px;font-size:12px}
-      .input{background:#e8eefb;color:#354e83}.output{background:#f5e8d6;color:#754519}
+      small,.pos{color:var(--ink-4,#637087)}.legend{margin:10px 0 14px}.legend span{padding:2px 7px;border-radius:4px;font-size:12px}
+      .input{background:var(--surface-2,#e8eefb);color:var(--ink-3,#354e83)}
+      .output{background:color-mix(in srgb,var(--m-gene,#4E8C8A) 15%,white);color:#2F5C59}
       .line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:1ch;margin:4px 0}
       .grid{font:14px/1.7 ui-monospace,Consolas,monospace;font-variant-ligatures:none}.bases{position:relative;white-space:pre}.pos{text-align:right}
-      .boundary{padding-top:20px}.flag{position:absolute;top:-19px;font:11px/16px system-ui,sans-serif;color:#794819;white-space:nowrap}
-      .tick{position:absolute;bottom:100%;height:5px;border-left:1px solid #935c25}
+      .boundary{padding-top:20px}.flag{position:absolute;top:-19px;font:11px/16px var(--sans,system-ui,sans-serif);color:var(--zhu,#794819);white-space:nowrap}
+      .tick{position:absolute;bottom:100%;height:5px;border-left:1px solid var(--zhu,#935c25)}
     </style><section><header><h3>DNA 序列阅读器</h3><small>共 ${sequence.length} bp</small></header>
     <div class="legend"><span class="input">输入 · ${prefix.length} bp</span><span class="output">模拟续写 · ${suffix.length} bp</span></div><div class="grid"></div></section>`;
     const grid=root.querySelector('.grid');
