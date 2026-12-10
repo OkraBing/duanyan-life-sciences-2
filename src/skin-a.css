@@ -308,3 +308,66 @@ html[data-mvp-skin] .tool-bilingual small{
   display:block;font-size:.75rem;color:var(--ink-4);font-weight:400;margin-top:2px;
 }
 html[data-mvp-skin] .rw-tool-grid{align-items:start}
+
+/* ── 14 对话落地页 ──────────────────────────────────────────
+   先说一个量过的事实：标题、场景胶囊、方向卡、输入框、示例，
+   五块全都居中在同一条轴上（1440 宽时是 836）。看着「标题偏右」
+   是错觉——背景图是 `right top` 锚在画布右边的，图的重心在右边，
+   内容的重心在中间，两个重心不重合，就读成了内容歪了。
+
+   所以改的是图，不是内容：把图和内容锚在同一条轴上。 */
+html[data-mvp-skin] .rw-home::before{
+  background-position:center top;
+  background-size:min(100%,1180px) auto;
+  opacity:.52;
+}
+/* 场景胶囊原本是带投影的浮层材质，下面的方向卡却是描边方块——
+   同一层级两种做法。投影只给真正浮起来的东西，这一排不是。 */
+html[data-mvp-skin] .start-scenes{
+  background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+html[data-mvp-skin] .start-scenes [aria-pressed=true]{
+  background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(23,26,31,.07);
+}
+/* 输入框上方一大片死区：textarea 只有 82px，外框却高得多 */
+html[data-mvp-skin] .rw-home .research-composer{
+  border:1px solid rgba(23,26,31,.07)!important;border-top-color:rgba(255,255,255,.9)!important;
+  background:rgba(255,255,255,.74);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -22px rgba(23,26,31,.2)!important;
+}
+html[data-mvp-skin] .rw-home textarea#ask{height:62px!important;min-height:48px!important}
+/* 示例链接：和方向卡拉开，别贴着输入框 */
+html[data-mvp-skin] .start-prompts{margin-top:var(--s4)}
+
+/* ── 15 状态胶囊：把颜色收回到那颗点上 ─────────────────────
+   这个项目自己的规矩是：状态色只出现在 6px 圆点上，不做底色、
+   不做文字色、不做整行高亮——「点已经说明了状态，文字不用再说第二遍」。
+   现在是彩色底 + 彩色文字 + 彩色点，三重编码，表格里一排橙色胶囊
+   比任何一列数据都抢眼，而它传递的信息量最小。 */
+html[data-mvp-skin] .rw-status{
+  background:transparent;color:var(--ink-2);padding:0;font-weight:400;
+}
+html[data-mvp-skin] .rw-status[data-tone=ok]{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin] .rw-status[data-tone=warn]{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin] .rw-status[data-tone=error]{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin] .rw-status::before{background:var(--ink-4)}
+html[data-mvp-skin] .rw-status[data-tone=ok]::before{background:var(--ok)}
+html[data-mvp-skin] .rw-status[data-tone=warn]::before{background:#8A6A3E}
+html[data-mvp-skin] .rw-status[data-tone=error]::before{background:var(--err)}
+
+/* ── 16 表格通则 ────────────────────────────────────────────
+   表头底色、数值右对齐、行高——这几条原本只给了数据库页，
+   其实所有表都该一样。 */
+html[data-mvp-skin] .rw-table thead tr,
+html[data-mvp-skin] .rw-table thead th{background:transparent}
+html[data-mvp-skin] .rw-table th{
+  color:var(--ink-4);font-size:.6875rem;font-weight:500;white-space:nowrap;
+  border-bottom:1px solid var(--ink);padding-bottom:6px;
+}
+html[data-mvp-skin] .rw-table td{padding-top:10px;padding-bottom:10px;line-height:1.6}
+/* 纯数值的列右对齐并等宽：3 / 320 / 1260 左对齐时个位对不齐，扫一眼比不了大小 */
+html[data-mvp-skin] .rw-table td.num,html[data-mvp-skin] .rw-table th.num{
+  text-align:right;font-variant-numeric:tabular-nums;
+}

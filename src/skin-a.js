@@ -83,6 +83,24 @@ const SKIN_H2=[
  [/分类层级/,'tier'],[/结构与保守基序/,'cell'],[/结构比对命中/,'tier'],
  [/送检对账/,'stat'],[/回传明细/,'tier'],[/综合检索/,'db'],[/命中/,'tier'],
 ];
+
+/* 纯数值单元格标成 .num：表格是通用 tr() 拼的，没有列语义，
+   所以按内容判断——整列都是数字才算数值列，免得把「3 分」这种也右对齐。 */
+function skinNumCols(root){
+  if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll('.rw-table table').forEach(t=>{
+    if(t._skinNum)return;t._skinNum=1;
+    const rows=[...t.tBodies[0]?.rows||[]];
+    if(rows.length<2)return;
+    const n=rows[0].cells.length;
+    for(let c=0;c<n;c++){
+      const vals=rows.map(r=>(r.cells[c]?.textContent||'').trim());
+      if(!vals.every(v=>/^[\d,]+$/.test(v)))continue;
+      rows.forEach(r=>r.cells[c]&&r.cells[c].classList.add('num'));
+      const th=t.tHead?.rows[0]?.cells[c];if(th)th.classList.add('num');
+    }
+  });
+}
 function skinPaint(root){
   if(!root||!root.querySelectorAll)return;
   root.querySelectorAll('.group-name').forEach(b=>{
@@ -95,6 +113,7 @@ function skinPaint(root){
     const mark=b.querySelector('span[aria-hidden]');
     (mark||b).insertAdjacentHTML(mark?'afterend':'afterbegin',skinIcon(hit[1],'ic-s'));
   });
+  skinNumCols(root);
   root.querySelectorAll('.rw-panel>h2').forEach(h=>{
     if(h._skin)return;h._skin=1;
     const t=h.textContent||'';
@@ -148,6 +167,14 @@ if(typeof catalogToolName==='function'){
   catalogToolName=function(v){
     return skinPrevCatalog(v).replace('<small>（','<small>').replace('）</small>','</small>');
   };
+}
+
+
+/* 三个示例链接后面挂的「↗」是模板化痕迹（设计规范里点名禁止的那类）：
+   它既不表示外链，也不表示方向，纯装饰。去掉。 */
+if(typeof startGuide==='function'){
+  const skinPrevGuide=startGuide;
+  startGuide=function(){return skinPrevGuide.apply(this,arguments).split(' ↗<').join('<');};
 }
 
 }
