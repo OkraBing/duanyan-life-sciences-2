@@ -7053,6 +7053,46 @@ html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(4)
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 
+/* 页签拍平之后，原来那一排二级页签不用了；搜索框留在原位 */
+html[data-mvp-skin] .ds-bar .dataset-sections{display:none}
+html[data-mvp-skin] .ds-bar{border-bottom:0;margin:var(--s4) 0 var(--s3);min-height:34px}
+html[data-mvp-skin] .ds-bar .rw-filters{margin:0 0 0 auto}
+html[data-mvp-skin] .db-tabs.is-flat{gap:var(--s5)}
+
+/* 个人收藏的列宽：上一轮我给 table-layout:fixed 定了名称/序列/来源/操作
+   四列，唯独漏了「简介」，于是它只分到剩下的 72px，
+   「模拟输入序列 · 100 bp」被挤成六行竖排。
+   改成：简介吃剩余宽度，其余各自定死。 */
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(2),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(2){width:11rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(3){width:auto}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4){width:13rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(5){width:9.5rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(6){width:11.5rem}
+/* 序列是等宽串，一行装不下就截断，别换行 */
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4) .dataset-sequence{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* ── 18 工具卡重排：不给图标空出一整列 ─────────────────────
+   原来卡是 flex row，图标是第一个子项，于是它在左边占掉**整张卡高度**
+   的一列；标题下面的描述和链接都被挤在右半边，图标底下那一大块是空的。
+
+   改成：图标浮在左上，眉题和标题绕着它排；描述和链接 clear 掉浮动，
+   从卡的左边缘起、用满整张卡的宽度。图标还在原位，列没了。 */
+html[data-mvp-skin] .rw-tool-card{display:block}
+html[data-mvp-skin] .rw-tool-card>div{display:block;min-width:0}
+html[data-mvp-skin] .rw-tool-card .rw-tool-tile{
+  float:left;margin:2px var(--s3) var(--s2) 0;
+}
+html[data-mvp-skin] .rw-tool-card p{clear:both;margin-top:var(--s3)}
+/* 标题行绕图标时别顶在图标正上方 */
+html[data-mvp-skin] .rw-tool-card .rw-discipline{padding-top:1px}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -36776,6 +36816,35 @@ if(typeof catalogToolName==='function'){
 if(typeof startGuide==='function'){
   const skinPrevGuide=startGuide;
   startGuide=function(){return skinPrevGuide.apply(this,arguments).split(' ↗<').join('<');};
+}
+
+
+/* ── 5 数据库页：两层页签拍平成一层 ──────────────────────────
+   上一轮我把二级页签和一级统一成同一种语言，结果是两排一模一样的
+   下划线页签叠在一起——tab 套 tab 反而更实了。
+
+   其实「我的数据集」这一级没有内容，它只是三个子页签的筐。筐里的东西
+   摆出来，筐本身就不用占一行：
+     个人收藏 · 文件导入 · 任务结果 · 公共数据集 · 综合检索
+   五个平级，一行放完，少一层嵌套也少一行高度。 */
+const SKIN_DBTABS=[
+ ['mine:favorites','个人收藏'],['mine:imports','文件导入'],['mine:results','任务结果'],
+ ['pub:','公共数据集'],['external:','综合检索']
+];
+actions.dbPick=id=>{
+  const [tab,sec]=String(id).split(':');
+  DBT.tab=tab; if(sec)DBT.section=sec;
+  go('data');
+};
+if(typeof V!=='undefined'&&V.data){
+  V.data=()=>{
+    const cur=DBT.tab==='mine'?('mine:'+(DBT.section||'favorites')):(DBT.tab+':');
+    const tabs='<div class="db-tabs is-flat" role="tablist">'+SKIN_DBTABS.map(([k,n])=>
+      '<button role="tab" aria-selected="'+(k===cur)+'" class="db-tab'+(k===cur?' on':'')+
+      '" data-rw="dbPick" data-id="'+k+'">'+esc(n)+'</button>').join('')+'</div>';
+    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():mineData();
+    return page(title('数据库')+tabs+body);
+  };
 }
 
 }

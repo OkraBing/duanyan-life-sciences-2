@@ -177,4 +177,33 @@ if(typeof startGuide==='function'){
   startGuide=function(){return skinPrevGuide.apply(this,arguments).split(' ↗<').join('<');};
 }
 
+
+/* ── 5 数据库页：两层页签拍平成一层 ──────────────────────────
+   上一轮我把二级页签和一级统一成同一种语言，结果是两排一模一样的
+   下划线页签叠在一起——tab 套 tab 反而更实了。
+
+   其实「我的数据集」这一级没有内容，它只是三个子页签的筐。筐里的东西
+   摆出来，筐本身就不用占一行：
+     个人收藏 · 文件导入 · 任务结果 · 公共数据集 · 综合检索
+   五个平级，一行放完，少一层嵌套也少一行高度。 */
+const SKIN_DBTABS=[
+ ['mine:favorites','个人收藏'],['mine:imports','文件导入'],['mine:results','任务结果'],
+ ['pub:','公共数据集'],['external:','综合检索']
+];
+actions.dbPick=id=>{
+  const [tab,sec]=String(id).split(':');
+  DBT.tab=tab; if(sec)DBT.section=sec;
+  go('data');
+};
+if(typeof V!=='undefined'&&V.data){
+  V.data=()=>{
+    const cur=DBT.tab==='mine'?('mine:'+(DBT.section||'favorites')):(DBT.tab+':');
+    const tabs='<div class="db-tabs is-flat" role="tablist">'+SKIN_DBTABS.map(([k,n])=>
+      '<button role="tab" aria-selected="'+(k===cur)+'" class="db-tab'+(k===cur?' on':'')+
+      '" data-rw="dbPick" data-id="'+k+'">'+esc(n)+'</button>').join('')+'</div>';
+    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():mineData();
+    return page(title('数据库')+tabs+body);
+  };
+}
+
 }
