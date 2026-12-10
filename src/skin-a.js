@@ -146,8 +146,12 @@ if(typeof datasetWorkspace==='function'){
   const skinPrevWorkspace=datasetWorkspace;
   datasetWorkspace=function(){
     const html=skinPrevWorkspace.apply(this,arguments);
+    /* 页签拍平之后，原来那一排二级页签要从 DOM 里拿掉，不能只用 CSS 藏：
+       role=tablist 还在，屏幕阅读器和键盘照样会走到一排看不见的页签。
+       从 .dataset-sections 开头一直删到 .rw-filters 之前。 */
     return html
-      .replace('<div class="dataset-sections"','<div class="ds-bar"><div class="dataset-sections"')
+      .replace(/<div class="dataset-sections"[\s\S]*?<div class="rw-filters">/,
+               '<div class="ds-bar"><div class="rw-filters">')
       .replace('<div data-dataset-body>',
                '</div><div data-dataset-body data-ds-section="'+(DBT.section||'favorites')+'">');
   };

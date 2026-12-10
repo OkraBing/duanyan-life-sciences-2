@@ -7053,8 +7053,8 @@ html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(4)
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 
-/* 页签拍平之后，原来那一排二级页签不用了；搜索框留在原位 */
-html[data-mvp-skin] .ds-bar .dataset-sections{display:none}
+/* 旧的二级页签已经在 skin-a.js 里从 DOM 删掉了，不靠 CSS 藏——
+   只藏不删的话 role=tablist 还在，键盘和读屏软件照样走得到。 */
 html[data-mvp-skin] .ds-bar{border-bottom:0;margin:var(--s4) 0 var(--s3);min-height:34px}
 html[data-mvp-skin] .ds-bar .rw-filters{margin:0 0 0 auto}
 html[data-mvp-skin] .db-tabs.is-flat{gap:var(--s5)}
@@ -36839,8 +36839,12 @@ if(typeof datasetWorkspace==='function'){
   const skinPrevWorkspace=datasetWorkspace;
   datasetWorkspace=function(){
     const html=skinPrevWorkspace.apply(this,arguments);
+    /* 页签拍平之后，原来那一排二级页签要从 DOM 里拿掉，不能只用 CSS 藏：
+       role=tablist 还在，屏幕阅读器和键盘照样会走到一排看不见的页签。
+       从 .dataset-sections 开头一直删到 .rw-filters 之前。 */
     return html
-      .replace('<div class="dataset-sections"','<div class="ds-bar"><div class="dataset-sections"')
+      .replace(/<div class="dataset-sections"[\s\S]*?<div class="rw-filters">/,
+               '<div class="ds-bar"><div class="rw-filters">')
       .replace('<div data-dataset-body>',
                '</div><div data-dataset-body data-ds-section="'+(DBT.section||'favorites')+'">');
   };
