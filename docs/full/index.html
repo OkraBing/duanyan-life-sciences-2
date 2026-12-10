@@ -7145,6 +7145,169 @@ html[data-mvp-skin] #view select:focus-visible{
   html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(6){display:none}
 }
 
+/* ── 20 Harness 与模型：两个选项并排 ──────────────────────── */
+html[data-mvp-skin] .skin-pick{
+  display:inline-flex;align-items:center;gap:6px;
+}
+html[data-mvp-skin] .skin-pick+.skin-pick{margin-left:var(--s4)}
+html[data-mvp-skin] .skin-pick-l{
+  font-size:.6875rem;color:var(--ink-4);white-space:nowrap;
+}
+html[data-mvp-skin] .skin-pick .ctl-sel{margin:0}
+
+/* ── 21 弹窗统一 ────────────────────────────────────────────
+   这个产品里有七八套各自实现的弹窗：modal() 用 #dlg 配 .card-h/.card-b，
+   formDialog() 用 .rw-dialog 配 <h2>，再加历史搜索、全局搜索、定时任务、
+   批量新建、排期、自治实验室各一套。结构一时统一不了，但外观可以：
+   同一个面、同一个圆角、同一种投影、同一条分隔线、按钮一律靠右。 */
+html[data-mvp-skin] dialog{
+  border:0;padding:0;border-radius:14px;background:var(--surface);color:var(--ink-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 2px 6px rgba(23,26,31,.06),
+    0 28px 64px -28px rgba(23,26,31,.34);
+}
+html[data-mvp-skin] dialog::backdrop{background:rgba(23,26,31,.26)}
+
+/* 标题区：一个弹窗只能有一个标题 */
+html[data-mvp-skin] dialog .card-h:first-child,
+html[data-mvp-skin] dialog>form>h2{
+  padding:var(--s5) var(--s5) var(--s3);margin:0;
+  font-size:.9375rem;font-weight:600;color:var(--ink);
+  border-bottom:1px solid var(--line-2);
+}
+html[data-mvp-skin] dialog .card-h:first-child strong{font-size:.9375rem;font-weight:600}
+/* 正文里不许再出现第二个标题级别的东西 */
+html[data-mvp-skin] dialog .card-b>.col>strong:first-child,
+html[data-mvp-skin] dialog .card-b>strong:first-child{
+  font-size:.875rem;font-weight:600;color:var(--ink);
+}
+html[data-mvp-skin] dialog .card-b{padding:var(--s5)}
+html[data-mvp-skin] dialog>form>h2+*{margin-top:var(--s4)}
+
+/* 动作区：一律靠右，主按钮在最右 */
+html[data-mvp-skin] dialog .card-h:last-child,
+html[data-mvp-skin] dialog .rw-dialog-actions{
+  padding:var(--s3) var(--s5) var(--s5);
+  border-top:1px solid var(--line-2);justify-content:flex-end;gap:var(--s2);
+}
+/* 不可恢复的操作：红字描边，不做红色实心 */
+html[data-mvp-skin] dialog .btn-danger{
+  background:transparent;color:var(--err);box-shadow:inset 0 0 0 1px var(--err);
+}
+html[data-mvp-skin] dialog .btn-danger:hover{background:var(--err-soft)}
+
+/* ── 22 侧栏：入口固定，只有历史滚 ────────────────────────── */
+html[data-mvp-skin] .skin-side-top{flex:0 0 auto;min-height:0}
+
+/* ── 23 落地页：方向胶囊和示例与上面同一条中轴 ──────────────
+   标题和场景胶囊是居中的，下面这两排却靠左——一屏两套对齐基准。
+   既然这一屏是居中构图，就让它们都回到那条轴上。 */
+html[data-mvp-skin] .start-row>div{justify-content:center}
+html[data-mvp-skin] .start-prompts>div{justify-content:center}
+
+/* ── 24 logo 的底 ──────────────────────────────────────────
+   标记本身一个点都没动（path 和 circle 原样），只是在它后面垫了一块
+   很淡的透明底：用已有的墨蓝 7%，上沿一条内高光。
+   收起侧栏时这块底就是它的触点，比一个浮在灰底上的图形更像个按钮。 */
+html[data-mvp-skin] .brand-mark{
+  background:rgba(59,95,155,.07);
+  border-radius:11px;padding:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(59,95,155,.05);
+}
+html[data-mvp-skin] .brand-home:hover .brand-mark{background:rgba(59,95,155,.11)}
+
+/* ── 25 工具卡：定高、可点、一个动作 ──────────────────────── */
+html[data-mvp-skin] .rw-tool-card{
+  display:flex;flex-direction:column;height:15.5rem;cursor:pointer;
+  transition:box-shadow .14s ease,transform .14s ease;
+}
+html[data-mvp-skin] .rw-tool-card>div{flex:1 1 auto;min-height:0}
+html[data-mvp-skin] .rw-tool-card:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(23,26,31,.05),
+             0 16px 32px -18px rgba(23,26,31,.22);
+}
+html[data-mvp-skin] .rw-tool-card:focus-visible{outline:2px solid var(--dry);outline-offset:2px}
+/* 描述最多三行，完整的在详情页 */
+html[data-mvp-skin] .rw-tool-card p{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-bottom:var(--s3);
+}
+/* 动作区钉在底部，所有卡的按钮在同一条线上 */
+html[data-mvp-skin] .rw-tool-foot{
+  margin-top:auto;padding-top:var(--s2);display:flex;clear:both;
+}
+html[data-mvp-skin] .rw-btn-outline{
+  padding:6px 14px;border-radius:var(--r1);background:var(--surface);
+  color:var(--ink);font-size:.8125rem;font-weight:500;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.12),0 1px 1px rgba(23,26,31,.03);
+}
+html[data-mvp-skin] .rw-btn-outline:hover{
+  background:var(--surface-2);box-shadow:inset 0 0 0 1px rgba(23,26,31,.2);
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] .rw-tool-card{transition:none}
+}
+
+/* ── 26 评测集卡片：和工具卡同一套 ────────────────────────── */
+html[data-mvp-skin] .cc-card{
+  display:flex;flex-direction:column;height:15.5rem;cursor:pointer;
+  background:#FCFCFD;border:1px solid rgba(23,26,31,.055);
+  border-top-color:rgba(255,255,255,.85);border-radius:13px;padding:var(--s5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px rgba(23,26,31,.025),
+             0 12px 28px -16px rgba(23,26,31,.14);
+  transition:box-shadow .14s ease;
+}
+html[data-mvp-skin] .cc-card:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(23,26,31,.05),
+             0 16px 32px -18px rgba(23,26,31,.22);
+}
+html[data-mvp-skin] .cc-card:focus-visible{outline:2px solid var(--dry);outline-offset:2px}
+html[data-mvp-skin] .cc-card .cc-family{
+  align-self:flex-start;font-size:.6875rem;color:var(--ink-4);
+  background:var(--surface-2);border-radius:999px;padding:2px 9px;margin-bottom:var(--s3);
+}
+/* 标题不再是链接——整张卡就是那个链接 */
+html[data-mvp-skin] .cc-card h3{
+  margin:0 0 var(--s2);font-size:.9375rem;font-weight:600;color:var(--ink);
+}
+html[data-mvp-skin] .cc-card p{
+  margin:0 0 var(--s3);font-size:.8125rem;color:var(--ink-3);line-height:1.65;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+html[data-mvp-skin] .cc-card small{font-size:.75rem;color:var(--ink-4)}
+html[data-mvp-skin] .cc-card footer{margin-top:auto;padding-top:var(--s3);display:flex}
+@media (prefers-reduced-motion:reduce){html[data-mvp-skin] .cc-card{transition:none}}
+
+/* ── 27 综合检索的候选词 ──────────────────────────────────── */
+html[data-mvp-skin] .skin-tries{
+  display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);
+}
+html[data-mvp-skin] .skin-tries-l{font-size:.6875rem;color:var(--ink-4);margin-right:2px}
+html[data-mvp-skin] .skin-try{
+  padding:4px 11px;border-radius:999px;background:var(--surface-2);
+  color:var(--ink-2);font-size:.8125rem;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.06);
+}
+html[data-mvp-skin] .skin-try:hover{background:var(--surface-3);color:var(--ink)}
+html[data-mvp-skin] .ext-search .rw-filters{max-width:none}
+html[data-mvp-skin] .ext-search .rw-filters input{flex:1 1 auto;max-width:34rem}
+
+/* ── 28 综合检索结果表：切来源时列宽不许跳 ────────────────────
+   这张表原本是自动列宽：点「全部 / UniProtKB / NCBI Gene」换一批行，
+   列宽就跟着内容重新算一遍，整张表在眼皮底下抖一下。
+   筛选换的是行，不该连带换版面——所以把四列定死。 */
+html[data-mvp-skin] .ext-results .rw-table table{table-layout:fixed;width:100%}
+html[data-mvp-skin] .ext-results th:nth-child(1),
+html[data-mvp-skin] .ext-results td:nth-child(1){width:8.5rem}
+html[data-mvp-skin] .ext-results th:nth-child(2),
+html[data-mvp-skin] .ext-results td:nth-child(2){width:auto}
+html[data-mvp-skin] .ext-results th:nth-child(3),
+html[data-mvp-skin] .ext-results td:nth-child(3){width:17rem}
+html[data-mvp-skin] .ext-results th:nth-child(4),
+html[data-mvp-skin] .ext-results td:nth-child(4){width:25rem}
+html[data-mvp-skin] .ext-results td{overflow-wrap:break-word}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -36795,6 +36958,50 @@ function skinNumCols(root){
     }
   });
 }
+
+/* ── 6 Harness 和模型拆成两个选项 ────────────────────────────
+   v3.6 把这两个 .ctl-sel 一起塞进了同一个 <details class="rw-settings">，
+   摘要只显示模型名——于是「这次用哪个 Harness」既看不见也要点两层才改得了。
+
+   它们是两个不同的决定：Harness 决定谁来跑，模型决定谁来答。
+   拆成并排两个带标签的选择器，当前值各自写在脸上。 */
+function skinSplitPickers(root){
+  if(!root||!root.querySelector)return;
+  const box=root.querySelector('.research-send-controls');if(!box)return;
+  const det=box.querySelector('details.rw-settings');if(!det)return;
+  const sels=[...det.querySelectorAll('.ctl-sel')];
+  if(sels.length<2)return;
+  const frag=document.createDocumentFragment();
+  ['Harness','模型'].forEach((name,i)=>{
+    if(!sels[i])return;
+    const wrap=document.createElement('span');
+    wrap.className='skin-pick';
+    const lab=document.createElement('span');
+    lab.className='skin-pick-l';lab.textContent=name;
+    wrap.append(lab,sels[i]);
+    frag.append(wrap);
+  });
+  det.replaceWith(frag);
+}
+
+/* ── 8 侧栏：入口不跟着历史滚 ────────────────────────────────
+   #side 本身不滚，滚的是中间那个 flex:1 的容器——可是四个入口
+   （新建对话 / 批量任务 / 数据库 / 专家工具）和对话历史都在它里面，
+   所以历史一滚，入口跟着滚走了。
+
+   历史是会长到一千多像素的，入口永远只有那四个。把入口挪到滚动区外面，
+   只留历史在里面滚。render 之后再做一次，因为导航是会重绘的。 */
+function skinSidebarSplit(){
+  const side=document.getElementById('side');if(!side)return;
+  const sc=[...side.children].find(e=>getComputedStyle(e).overflowY==='auto');
+  if(!sc)return;
+  const hist=sc.querySelector('#mvSidebarHistory');
+  if(!hist||sc.firstChild===hist)return;          /* 已经分好了 */
+  let top=side.querySelector(':scope>.skin-side-top');
+  if(!top){top=document.createElement('div');top.className='skin-side-top';
+    sc.parentNode.insertBefore(top,sc);}
+  while(sc.firstChild&&sc.firstChild!==hist)top.append(sc.firstChild);
+}
 function skinPaint(root){
   if(!root||!root.querySelectorAll)return;
   root.querySelectorAll('.group-name').forEach(b=>{
@@ -36808,6 +37015,7 @@ function skinPaint(root){
     (mark||b).insertAdjacentHTML(mark?'afterend':'afterbegin',skinIcon(hit[1],'ic-s'));
   });
   skinNumCols(root);
+  skinSplitPickers(root);
   root.querySelectorAll('.rw-panel>h2').forEach(h=>{
     if(h._skin)return;h._skin=1;
     const t=h.textContent||'';
@@ -36820,6 +37028,7 @@ render=function(){
   const r=skinPrevRender.apply(this,arguments);
   skinPaint(document.getElementById('view'));
   skinPaint(document.getElementById('side'));
+  skinSidebarSplit();
   return r;
 };
 /* 侧栏的分组是单独重绘的，不走 render */
@@ -36902,6 +37111,176 @@ if(typeof V!=='undefined'&&V.data){
     const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():mineData();
     return page(title('数据库')+tabs+body);
   };
+}
+
+
+/* ── 7 删除对话的弹窗：不要两个标题 ──────────────────────────
+   原来标题是「删除对话」，正文第一行又放了一个 <strong> 写对话名，
+   于是一个弹窗里两级标题叠在一起，而且那个名字孤零零一行，
+   既不是标题也不像句子的一部分。
+
+   对话名本来就该长在句子里：「删除「新对话」后，…」。
+   不改 index.html 本体，整函数覆盖掉。 */
+if(typeof sessDel==='function'){
+  sessDel=function(x){
+    modal('删除对话',
+      '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
+      '</strong>」后，这条对话不再出现在列表里，且无法恢复。'+
+      '由它发起的任务与结果不受影响，仍留在所属项目里。</p>','删除',()=>{
+      const i=SESSIONS.indexOf(x);if(i>=0)SESSIONS.splice(i,1);
+      if(S.sid===x.id)S.sid=null;
+      setTimeout(render,0);toast('已删除');
+    });
+    /* 产品自己就有 .btn-danger。只加不减的话 .btn-pri 还在同一个按钮上，
+       两个类打架、黑色实心赢——不可恢复的操作看起来反而像默认的安全选项。
+       所以是把 btn-pri 摘掉，换成 btn-danger，不是叠上去。 */
+    const ok=document.querySelector('#dlg [value="ok"]');
+    if(ok){ok.classList.remove('btn-pri');ok.classList.add('btn-danger');}
+  };
+}
+
+
+/* ── 9 工具卡重做 ────────────────────────────────────────────
+   四条改动：
+     1 整张卡可点，点进详情 —— 所以「查看详情」这个链接没必要存在了，
+       卡片本身就是那个链接
+     2 「添加到对话」从文字链改成线框按钮：它是这张卡上唯一的动作，
+       该长得像个动作
+     3 卡片定高，每行对齐；描述超出就截断（完整的在详情页）
+     4 「扰动预测评测榜单」挪进详情页
+
+   第 4 条多说一句。那行字只有虚拟细胞这一张卡有，挤在底部会把这张卡
+   顶高一行，整行就不齐了；而且卡片现在只负责两件事——这是什么工具、
+   加不加进对话。一个只属于某个工具的二级入口是第三件事，它该待在详情页，
+   那儿有地方说清楚它是什么。 */
+if(typeof toolShelf==='function'){
+  toolShelf=function(){
+    const groups=new Map();
+    for(const tool of sceneTools){
+      const name=toolTaxonomy[tool.key]?.category||'通用工具';
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push(tool);
+    }
+    const card=t=>{
+      const tax=toolTaxonomy[t.key];
+      return '<article class="rw-panel rw-tool-card" role="button" tabindex="0"'
+        +' data-rw="toolDetail" data-id="'+esc(t.key)+'"'
+        +' aria-label="'+esc(t.zh)+'　查看详情">'
+        +'<span class="rw-tool-tile">'+toolIcon(t.key)+'</span><div>'
+        +(tax?'<div class="rw-discipline">'+esc(tax.path.at(-1))+'</div>':'')
+        +'<h3>'+catalogToolName(t)+'</h3>'
+        +'<p>'+esc(t.summary)+'</p></div>'
+        +'<footer class="rw-tool-foot">'
+        +'<button type="button" class="rw-btn rw-btn-outline" data-rw="chooseTool"'
+        +' data-id="'+esc(t.key)+'">添加到对话</button></footer></article>';
+    };
+    const ordered=[...groups].sort(([a],[b])=>(parseInt(a,10)||Infinity)-(parseInt(b,10)||Infinity));
+    return page(title('工具')+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
+      const heading=esc(toolTaxonomy[tools[0].key]?.group||name);
+      return '<section aria-label="'+heading+'"><h2>'+heading+'</h2>'
+        +'<div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
+    }).join('')+'</div>');
+  };
+  /* mvp-review.js 里是 V.shelf=toolShelf，按引用存的——
+     只改函数名，路由还指着旧的那个。这一行才是真正换上去。 */
+  if(typeof V!=='undefined')V.shelf=toolShelf;
+}
+/* 整张卡可点：键盘也要能进去 */
+document.addEventListener('keydown',e=>{
+  const card=e.target.closest&&e.target.closest('.rw-tool-card[data-rw]');
+  if(!card||e.target!==card)return;
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  e.preventDefault();card.click();
+});
+/* 评测榜单挪进详情页 */
+if(typeof V!=='undefined'&&V.tooldetail){
+  const skinPrevDetail=V.tooldetail;
+  V.tooldetail=function(){
+    const html=skinPrevDetail.apply(this,arguments);
+    if(currentDetailTool!=='vcell')return html;
+    return html.replace('</nav>',btn('扰动预测评测榜单','benchOpen','','link')+'</nav>');
+  };
+}
+
+
+/* ── 10 评测集卡片：和工具卡同一套 ──────────────────────────
+   原来一张卡上有三个可点的东西：标题是链接、「查看详情」是按钮、
+   「下载」是文字链——三个入口里有两个去同一个地方。
+   和工具卡同样处理：整张卡可点进详情，标题不再单独做链接，
+   只留「下载」一个动作，做成线框按钮。 */
+if(typeof ccList==='function'){
+  ccList=function(){
+    return '<section class="cc-public"><h2>评测集</h2><div class="cc-grid">'+
+      ccCatalog.map(d=>
+        '<article class="cc-card" role="button" tabindex="0" data-rw="ccOpen"'+
+        ' data-id="'+esc(d.key)+'" aria-label="'+esc(d.name)+'　查看详情">'+
+        '<span class="cc-family">CellChain</span>'+
+        '<h3>'+esc(d.name)+'</h3><p>'+esc(d.desc)+'</p>'+
+        '<small>'+d.cases+' 个案例 · '+d.instances+' 个证据条件实例</small>'+
+        '<footer><button type="button" class="rw-btn rw-btn-outline"'+
+        ' data-rw="ccDownload" data-id="'+esc(d.key)+'">下载</button></footer></article>'
+      ).join('')+'</div></section>';
+  };
+}
+/* 整张卡可点的那几类，键盘都要能进去 */
+document.addEventListener('keydown',e=>{
+  const card=e.target.closest&&e.target.closest('.cc-card[data-rw]');
+  if(!card||e.target!==card)return;
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  e.preventDefault();card.click();
+});
+
+
+/* ── 11 综合检索：试搜改成填槽 ───────────────────────────────
+   原来「试搜：人血红蛋白 α 链」点下去直接就搜了——它既是例子又是动作，
+   于是人没机会看清楚这个框到底能输入什么，也没机会在搜之前改一改。
+
+   改成：点候选只把词填进输入框并聚焦，搜不搜由「搜索」键决定。
+   候选也从一个变成三个，因为这个框接受三种不同形状的输入
+   （中文名、UniProt 编号、基因符号），一个例子说明不了这件事。 */
+const SKIN_EXT_TRY=['人血红蛋白 α 链','P69905','HBA1'];
+if(typeof externalSearchPage==='function'){
+  externalSearchPage=function(){
+    const s=extState,rows=s.rows.filter(r=>s.filter==='全部'||r.source===s.filter);
+    const chips=SKIN_EXT_TRY.map(q=>
+      '<button type="button" class="skin-try" data-rw="extExample" data-id="'+esc(q)+'">'+
+      esc(q)+'</button>').join('');
+    return '<section class="rw-panel ext-search"><h2>综合检索</h2>'+
+      '<form data-ext-form class="rw-filters">'+
+      '<input name="query" type="search" required maxlength="240" aria-label="公共数据库关键词"'+
+      ' placeholder="输入基因名、蛋白质编号或官方链接" value="'+esc(s.query)+'">'+
+      '<button class="rw-btn primary">搜索</button></form>'+
+      '<div class="skin-tries"><span class="skin-tries-l">试试</span>'+chips+'</div>'+
+      hint('跨 UniProtKB 和 NCBI Gene 查找。点候选只会把词填进去，搜不搜由你决定。')+
+      '</section>'+
+      (s.pending?hint('正在查询公共数据库…'):s.notes.length?
+        '<section class="rw-panel ext-results"><div class="dataset-sections" role="group"'+
+        ' aria-label="按数据库来源筛选">'+['全部','UniProtKB','NCBI Gene'].map(k=>
+          '<button aria-pressed="'+(k===s.filter)+'" data-rw="extFilter" data-id="'+k+'">'+k+
+          '</button>').join('')+'</div>'+hint(s.notes.join('　｜　'))+
+        (rows.length?extRows(rows):hint('暂无匹配结果，可更换来源、关键词或编号。'))+'</section>':'');
+  };
+}
+/* 只填，不搜 */
+actions.extExample=q=>{
+  extState.query=String(q||'');
+  render();
+  const input=document.querySelector('[data-ext-form] [name=query]');
+  if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+};
+
+
+/* ── 12 外部数据库检索换成联网图标 ──────────────────────────
+   external-search.js 里是 toolPaths.externaldb=toolPaths.database，
+   两个检索工具共用同一个圆柱——图标的职责是「一眼分出这是哪个」，
+   两个长一样等于没有图标。
+
+   外部检索的关键差别不是「数据库」，是「要出网去别人家查」，
+   所以换成地球：一个圆加一条经线一条纬线，15px 下也认得出。 */
+if(typeof toolPaths!=='undefined'){
+  toolPaths.externaldb='<circle cx="12" cy="12" r="8.2"/>'+
+    '<path d="M3.8 12h16.4"/>'+
+    '<path d="M12 3.8c2.1 2.3 3.3 5.2 3.3 8.2s-1.2 5.9-3.3 8.2c-2.1-2.3-3.3-5.2-3.3-8.2s1.2-5.9 3.3-8.2z"/>';
 }
 
 }
