@@ -928,10 +928,12 @@ html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
 html[data-mvp-skin] [data-ds-section="all"] td:nth-child(3){width:6rem}
 html[data-mvp-skin] [data-ds-section="all"] th:nth-child(4),
 html[data-mvp-skin] [data-ds-section="all"] td:nth-child(4){width:4.5rem}
+/* 「状态」原来 8.5rem，「UniProt P69905 · 142 aa」第六个字就省略号了；
+   「来源」给了 15rem 却大多只有「对话产物」四个字。对调配额。 */
 html[data-mvp-skin] [data-ds-section="all"] th:nth-child(5),
-html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5){width:8.5rem}
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5){width:13rem}
 html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
-html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){width:15rem}
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){width:11.5rem}
 html[data-mvp-skin] .ds-1l{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-mvp-skin] [data-ds-section="all"] th:nth-child(7),
 html[data-mvp-skin] [data-ds-section="all"] td:nth-child(7){width:13rem}
@@ -950,3 +952,39 @@ html[data-mvp-skin] [data-ds-section="all"] td:nth-child(7){width:13rem}
   html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
   html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){display:none}
 }
+
+/* ── 34 工具条：筛选贴左，动作靠右，控件同高 ────────────────
+   量到的现状（1440 下，数据库「我的文件」）：
+     页签 x=311、表格 x=311，但整条筛选条从 x=745 起，左边空了 434px。
+     原因是 .ds-bar .rw-filters 上还留着 margin-left:auto——
+     那是「二级页签在左、筛选在右」时代的写法，页签拍平之后左边没东西了。
+   同一条里还有三种高度：筛选按钮 30、搜索框 37、导入文件 37，
+   基线也差 4px（y=145 / 141）。
+
+   规则定下来，三个页面共用：
+     · 决定「看什么」的（筛选器、分段）贴左，和它下面那张表同一条左边缘
+     · 「做什么」的（搜索、导入、新建）推到右端
+     · 一条里所有控件同高 34px，垂直居中对齐 */
+html[data-mvp-skin] .ds-bar .rw-filters{
+  margin:0!important;width:100%;gap:var(--s2);align-items:center;
+}
+/* 搜索框也是筛选：它和筛选器一起贴左，按阅读顺序排（先选来源，再搜名字）。
+   真正推到右端的只有「导入文件」这种动作——批量任务页的搜索也在左边，
+   两页这样才是同一套规矩。 */
+html[data-mvp-skin] .ds-bar [data-rw="openFileImport"]{margin-left:auto}
+
+/* 高度取 32，不是 34：产品里有一条 #view .ctl-dd{height:32px!important}，
+   全站的下拉框都是 32。与其跟它打架，不如让工具条里其余控件跟上它——
+   下拉框本来就是这类条里最常出现的控件。 */
+html[data-mvp-skin] .ds-kind,
+html[data-mvp-skin] .ext-results .dataset-sections>button{height:32px}
+html[data-mvp-skin] .rw-filters input,
+html[data-mvp-skin] .rw-filters select,
+html[data-mvp-skin] .rw-filters .btn,
+html[data-mvp-skin] .rw-filters .rw-btn{
+  height:32px;min-height:32px;padding-top:0;padding-bottom:0;
+  display:inline-flex;align-items:center;
+}
+/* 批量任务那条：搜索框 37 高、状态下拉 32 高、两者还差 2px 基线。
+   统一之后一条线上三件东西齐平。 */
+html[data-mvp-skin] .rw-filters{align-items:center}
