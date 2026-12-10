@@ -95,7 +95,8 @@ function skinNumCols(root){
     const n=rows[0].cells.length;
     for(let c=0;c<n;c++){
       const vals=rows.map(r=>(r.cells[c]?.textContent||'').trim());
-      if(!vals.every(v=>/^[\d,]+$/.test(v)))continue;
+      /* 小数也算数值：vOTU 表的 aai 列是 0.41 / 0.58 这种，原来的正则漏了点号 */
+      if(!vals.every(v=>/^[\d,]+(\.\d+)?$/.test(v)))continue;
       rows.forEach(r=>r.cells[c]&&r.cells[c].classList.add('num'));
       const th=t.tHead?.rows[0]?.cells[c];if(th)th.classList.add('num');
     }

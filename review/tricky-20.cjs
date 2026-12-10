@@ -87,11 +87,18 @@ async function auditPage(name){
 
     /* ③ 横向溢出 */
     [...V.querySelectorAll('*')].forEach(e=>{
-      if(e.scrollWidth-e.clientWidth>8&&getComputedStyle(e).overflowX!=='visible'){
-        const cls=String(e.className||'').split(' ')[0]||e.tagName;
-        if(!/rw-table|tbl-wrap|bv-raw|sb-code|dv-tree|bv-table-scroll|pre/.test(cls))
-          out.push(['③','「'+cls+'」横向溢出 '+(e.scrollWidth-e.clientWidth)+'px']);
-      }});
+      const st=getComputedStyle(e);
+      if(e.scrollWidth-e.clientWidth<=8||st.overflowX==='visible')return;
+      const cls=String(e.className||'').split(' ')[0]||e.tagName;
+      /* 这几种「溢出」是设计好的，不算问题：
+         .sr 是屏幕阅读器专用的 1px 隐藏文本；
+         带省略号的单元格本来就靠裁切；
+         代码块、原文、系统树本来就该横向滚。 */
+      if(/^sr$/.test(cls))return;
+      if(st.textOverflow==='ellipsis')return;
+      if(/rw-table|tbl-wrap|bv-raw|sb-code|dv-tree|bv-table-scroll|pre/i.test(cls))return;
+      out.push(['③','「'+cls+'」横向溢出 '+(e.scrollWidth-e.clientWidth)+'px']);
+      });
 
     /* ④ 重叠：只看同级的块状兄弟，重叠超过 6px 才算 */
     const blocks=[...V.querySelectorAll('.rw-panel,.kard,.rw-tool-card')].filter(vis);
@@ -165,11 +172,14 @@ async function auditPage(name){
       out.push(['⑪','界面上出现 emoji']);
 
     /* ⑫ 空态要有出路 */
+    /* 只认真正的空态：这句话是容器里唯一的内容，且以「暂无/还没有」开头。
+       夹在图表下面的脚注里带个「不」字，不是空态。 */
     [...V.querySelectorAll('.rw-hint,.empty,.rw-empty')].filter(vis).forEach(e=>{
       const t=e.textContent.trim();
-      if(!/暂无|没有|还没|空/.test(t))return;
-      const near=e.parentElement;
-      if(!near||!near.querySelector('button,a'))
+      if(!/^(暂无|还没有|没有任何)/.test(t))return;
+      const box=e.parentElement;
+      if(!box||box.children.length>1)return;
+      if(!box.querySelector('button,a'))
         out.push(['⑫','空态「'+t.slice(0,16)+'」没给下一步']);
     });
 
@@ -179,7 +189,10 @@ async function auditPage(name){
     });
 
     /* ⑭ 图标一套 */
-    const icons=[...V.querySelectorAll('svg')].filter(vis);
+    /* 只数图标：图表、结构图、系统树也是 svg，但它们不是图标，
+       尺寸本来就该各不相同。 */
+    const icons=[...V.querySelectorAll('svg.ic,svg.ic-s,svg.ic-h,svg.rw-tool-icon,'+
+      'button>svg,a>svg')].filter(vis);
     const widths=new Set(icons.map(s=>Math.round(s.getBoundingClientRect().width)));
     if(widths.size>5)out.push(['⑭','同一页 '+widths.size+' 种图标尺寸：'+[...widths].sort((a,b)=>a-b).join('/')]);
 
@@ -227,9 +240,16 @@ for(const [w,r] of [[1024,'⑰'],[768,'⑱']]){
         o.push('整页横向滚动 '+(document.documentElement.scrollWidth-document.documentElement.clientWidth)+'px');
       [...V.querySelectorAll('*')].forEach(e=>{
         const rect=e.getBoundingClientRect();
-        if(rect.right>innerWidth+6){const cls=String(e.className||'').split(' ')[0]||e.tagName;
-          if(!/rw-table|tbl-wrap|bv-raw|sb-code|dv-tree|pre/.test(cls))
-            o.push('「'+cls+'」超出右边缘 '+Math.round(rect.right-innerWidth)+'px');}});
+        if(rect.right<=innerWidth+6)return;
+        const cls=String(e.className||'').split(' ')[0]||e.tagName;
+        if(/rw-table|tbl-wrap|bv-raw|sb-code|dv-tree|pre/.test(cls))return;
+        /* 祖先本来就能横向滚的，内容是够得着的，不算塌 */
+        let a=e.parentElement,scrollable=false;
+        while(a&&a!==document.body){const s2=getComputedStyle(a);
+          if(/auto|scroll/.test(s2.overflowX)&&a.scrollWidth>a.clientWidth){scrollable=true;break}
+          a=a.parentElement;}
+        if(scrollable)return;
+        o.push('「'+cls+'」超出右边缘 '+Math.round(rect.right-innerWidth)+'px');});
       return [...new Set(o)].slice(0,3);
     });
     for(const m of bad)note(r,name+' @'+w,m);
@@ -239,10 +259,14 @@ await p.setViewportSize({width:1440,height:900});
 
 /* ⑲ 焦点可见 */
 await p.evaluate(()=>go('shelf'));await p.waitForTimeout(250);
+/* 必须用键盘走：programmatic .focus() 不会触发 :focus-visible，
+   拿它判「焦点看不看得见」会得到假结论。 */
+await p.evaluate(()=>document.querySelector('#view button')?.blur());
+await p.keyboard.press('Tab');await p.keyboard.press('Tab');
 const focus=await p.evaluate(()=>{
-  const b=document.querySelector('#view button');if(!b)return null;
-  b.focus();const s=getComputedStyle(b);
-  return {轮廓:s.outlineStyle+' '+s.outlineWidth,阴影:s.boxShadow.slice(0,40)};
+  const b=document.activeElement;if(!b||b===document.body)return null;
+  const s=getComputedStyle(b);
+  return {标签:b.tagName,轮廓:s.outlineStyle+' '+s.outlineWidth,阴影:s.boxShadow.slice(0,40)};
 });
 if(focus&&focus.轮廓.startsWith('none')&&!/rgb/.test(focus.阴影))
   note('⑲','专家工具','按钮获得焦点后看不出来（无轮廓也无焦点环）');

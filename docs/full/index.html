@@ -7093,6 +7093,58 @@ html[data-mvp-skin] .rw-tool-card p{clear:both;margin-top:var(--s3)}
 /* 标题行绕图标时别顶在图标正上方 */
 html[data-mvp-skin] .rw-tool-card .rw-discipline{padding-top:1px}
 
+/* ── 19 二十轮审查修到的 ───────────────────────────────────── */
+
+/* ⑮ 阅读宽度：对话正文早就收到 34em 了，但卡片和面板里的说明文字漏了，
+   在宽屏上一行 60–81 字。给它们同一条线。 */
+html[data-mvp-skin] .rw-tool-card p,
+html[data-mvp-skin] .kard-b>.rw-hint,
+html[data-mvp-skin] .rw-panel>.rw-hint,
+html[data-mvp-skin] .bv-from,
+html[data-mvp-skin] .bv-sum,
+html[data-mvp-skin] .sb-limit li,
+html[data-mvp-skin] .note{max-width:40em}
+
+/* ⑲ 焦点可见：键盘走到按钮上要看得出来。
+   用焦点环而不是默认轮廓，和这一层的材质一致。 */
+html[data-mvp-skin] #view button:focus-visible,
+html[data-mvp-skin] #side button:focus-visible,
+html[data-mvp-skin] #view a:focus-visible,
+html[data-mvp-skin] #view input:focus-visible,
+html[data-mvp-skin] #view select:focus-visible{
+  outline:2px solid var(--dry);outline-offset:2px;border-radius:var(--r1);
+}
+
+/* ⑰⑱ 窄屏：这些表的列宽是按 1440 定死的（table-layout:fixed + rem），
+   到 1100 以下就撑破容器，只能横向滚。
+   窄屏下放开定宽让列自己压缩；再窄就把次要列收起来——
+   横向滚动在表格里是最后手段，不是默认答案。 */
+@media (max-width:1100px){
+  html[data-mvp-skin] [data-dataset-body] table,
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:auto}
+  html[data-mvp-skin] [data-dataset-body] th,
+  html[data-mvp-skin] [data-dataset-body] td,
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th,
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td{width:auto!important}
+}
+@media (max-width:860px){
+  /* 文件导入：收起「版本」和「导入来源」，名称 / 格式 / 状态 / 操作留着 */
+  html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(5),
+  html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(5){display:none}
+  /* 个人收藏：收起「序列」 */
+  html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4){display:none}
+  /* 模型服务接入：收起「凭证名称」「已授权 / 模型数」「更新时间」 */
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(2),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(2),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(5),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(5),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(6),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(6){display:none}
+}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -36736,7 +36788,8 @@ function skinNumCols(root){
     const n=rows[0].cells.length;
     for(let c=0;c<n;c++){
       const vals=rows.map(r=>(r.cells[c]?.textContent||'').trim());
-      if(!vals.every(v=>/^[\d,]+$/.test(v)))continue;
+      /* 小数也算数值：vOTU 表的 aai 列是 0.41 / 0.58 这种，原来的正则漏了点号 */
+      if(!vals.every(v=>/^[\d,]+(\.\d+)?$/.test(v)))continue;
       rows.forEach(r=>r.cells[c]&&r.cells[c].classList.add('num'));
       const th=t.tHead?.rows[0]?.cells[c];if(th)th.classList.add('num');
     }
