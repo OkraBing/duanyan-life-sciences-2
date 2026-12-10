@@ -995,3 +995,59 @@ html[data-mvp-skin] .ds-count{
   font-size:.8125rem;color:var(--ink-4);
   font-family:var(--num);font-variant-numeric:tabular-nums;
 }
+
+/* ── 35 次要文字的灰度：一个值，三十七处 ────────────────────
+   六十轮里对比度那一轮报了 37 处，全是同一个颜色：#78818F。
+   它来自 mvp-mode.css 把 --ink-4 重定义成了 #78818F，
+   比 2026-11-23 定稿的 #626B78 浅一档。
+   在卡片底色（#FCFCFD）上只有 3.84:1，低于 AA 的 4.5——
+   而且掉进去的不只是辅助信息：卡片标题「挖掘流水线」、耗时、
+   百分比、CoT 的步骤类型、输入框上的「Harness」「模型」全在里面。
+   改回定稿值，5.3:1。 */
+/* 选择器要跟 mvp-mode.css 那条同形，它是
+   :root[data-mvp-skin="graphite"]:not([data-theme="dark"])，比 html[data-mvp-skin] 更specific。 */
+:root[data-mvp-skin="graphite"]:not([data-theme="dark"]){--ink-4:#626B78}
+
+/* ── 36 展开执行过程的那一下 ────────────────────────────────
+   「执行过程 8 步 11630 ms」是每条回答上都要点的那个开关，
+   量出来只有 142×18——18px 高的点击目标，鼠标要瞄准，触屏基本点不中。
+   撑到 28px，并且把整行都变成热区（原来只有文字那一段可点）。 */
+html[data-mvp-skin] .cot-t{
+  min-height:28px;display:inline-flex;align-items:center;gap:var(--s2);
+  padding:5px 8px;margin-left:-8px;border-radius:7px;
+}
+html[data-mvp-skin] .cot-t:hover{background:rgba(23,26,31,.035)}
+
+/* ── 37 对话页的圆角收敛 ────────────────────────────────────
+   量到一页里有五种圆角：13px（卡片）、8px（下拉、发送）、7px（我刚加的
+   执行过程开关）、6px（图标按钮、工具选择器）、5px（回复下面那排
+   复制 / 有帮助 / 分享）。五种里有四种都是「控件」，差 1–3px，
+   不传达任何区别，只是各写各的。
+   收成两种：控件一律 8px，卡片 13px。 */
+html[data-mvp-skin] .cot-t,
+html[data-mvp-skin] .reply-actions button,
+html[data-mvp-skin] .ctl-ic,
+html[data-mvp-skin] .rw-picker-toggle{border-radius:8px}
+
+/* 行内动作折叠出来的 ··· */
+html[data-mvp-skin] .skin-more{position:relative;display:inline-block}
+html[data-mvp-skin] .skin-more>summary{
+  list-style:none;cursor:pointer;color:var(--ink-4);padding:2px 7px;border-radius:7px;
+  line-height:1;font-size:.875rem;
+}
+html[data-mvp-skin] .skin-more>summary::-webkit-details-marker{display:none}
+html[data-mvp-skin] .skin-more>summary:hover{background:var(--surface-2);color:var(--ink-2)}
+html[data-mvp-skin] .skin-more>summary:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+/* position:absolute 会让列表脱离 <details> 的收起槽，于是没展开也看得见——
+   必须自己把收起态写出来。 */
+html[data-mvp-skin] details.skin-more:not([open]) .skin-more-list{display:none}
+html[data-mvp-skin] .skin-more-list{
+  position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:8rem;
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:9px;
+  box-shadow:0 1px 2px rgba(14,17,22,.05),0 10px 26px -8px rgba(14,17,22,.2);
+}
+html[data-mvp-skin] .skin-more-list>*{
+  text-align:left;padding:6px 9px;border-radius:6px;white-space:nowrap;
+}
+html[data-mvp-skin] .skin-more-list>*:hover:not(:disabled){background:var(--surface-2)}

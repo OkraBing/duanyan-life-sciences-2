@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:760},deviceScaleFactor:2});
+await p.route(/^https?:/,r=>r.abort());
+await p.goto('file://'+path.resolve('mvp.html'));
+await p.waitForFunction(()=>typeof S!=='undefined');await p.waitForTimeout(700);
+await p.evaluate(()=>go('data'));await p.waitForTimeout(500);
+await p.locator('#view').screenshot({path:'review/_data_final.png'});
+await p.evaluate(()=>go('tasklist'));await p.waitForTimeout(500);
+await p.locator('#view').screenshot({path:'review/_tasks_final.png'});
+await b.close()})();

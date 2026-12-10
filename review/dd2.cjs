@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+await p.route(/^https?:/,r=>r.abort());
+await p.goto('file://'+path.resolve('mvp.html'));
+await p.waitForFunction(()=>typeof S!=='undefined');await p.waitForTimeout(700);
+const probe=async(label)=>console.log(label,JSON.stringify(await p.evaluate(()=>{
+ const R=e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}};
+ const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>1&&r.height>1&&s.opacity!=='0'&&s.visibility!=='hidden'};
+ const root=document.querySelector('dialog[open]')||document.getElementById('view');
+ const out=[];
+ root.querySelectorAll('.ctl-dd,select,input[type=search]').forEach(e=>{if(vis(e))out.push({t:(e.getAttribute('aria-label')||e.textContent||e.placeholder||'').trim().slice(0,16),cls:(typeof e.className==='string'?e.className:'').slice(0,20),...R(e)})});
+ return out;
+}),null,0));
+await probe('首页输入框:');
+await p.evaluate(()=>go('set'));await p.waitForTimeout(400);await probe('设置:');
+await p.evaluate(()=>go('apikey'));await p.waitForTimeout(400);await probe('APIKey:');
+await p.evaluate(()=>go('data'));await p.waitForTimeout(400);
+await p.evaluate(()=>{document.querySelector('[data-dataset-id]').click()});await p.waitForTimeout(300);
+await p.evaluate(()=>{[...document.querySelectorAll('.rw-bulk button')].find(b=>b.textContent.includes('批量创建任务'))?.click()});
+await p.waitForTimeout(500);await probe('批量创建任务弹窗:');
+await b.close()})();

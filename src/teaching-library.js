@@ -516,7 +516,7 @@ actions.supplyProtein=(id,b)=>{
 replyBody=m=>{
   const card=m.cards?.length===1&&m.cards[0];
   if(card?.t==='proteinReply')return proteinMarkdown(m.text)+
-    (card.key==='hemoglobin'?' <a href="'+uniprotSource+'" target="_blank" rel="noopener">查看 UniProt 条目</a>':'');
+    (card.key==='hemoglobin'?' <a href="'+uniprotSource+'" target="_blank" rel="noopener" aria-label="查看 UniProt 条目（在新标签页打开 uniprot.org）">查看 UniProt 条目<span aria-hidden="true"> ↗</span></a>':'');
   const r=card?.t==='reviewRun'&&getRun(card.run);
   if(!r||!r.artifact)return m.html||esc(m.text);
   const a=r.artifact;
@@ -531,7 +531,7 @@ replyBody=m=>{
   if(a.file===teachingCases.pastedProtein.file)return a.body.split('\n\n').map(line=>esc(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')).join('<br><br>');
   if(a.file==='P69905.md'){
     const intro=a.file==='P69905.md'?'你发来的链接指向 UniProt 的 P69905 条目，对应人血红蛋白 α 链。':'你粘贴的序列有 142 个氨基酸，与本地 UniProt 快照中的 P69905 完全匹配，对应人血红蛋白 α 链。';
-    return esc(intro+'它是血红蛋白的一个亚基。α 链上的血红素可以结合氧，和其他亚基一起帮助红细胞把氧从肺运送到身体各处。')+' <a href="'+uniprotSource+'" target="_blank" rel="noopener">查看 UniProt 条目</a>';
+    return esc(intro+'它是血红蛋白的一个亚基。α 链上的血红素可以结合氧，和其他亚基一起帮助红细胞把氧从肺运送到身体各处。')+' <a href="'+uniprotSource+'" target="_blank" rel="noopener" aria-label="查看 UniProt 条目（在新标签页打开 uniprot.org）">查看 UniProt 条目<span aria-hidden="true"> ↗</span></a>';
   }
   if(a.file==='LNK-01.fasta')return '按你的要求，教学示例给出的候选 LNK-01 是 <code>GGGGSGGGGSGS</code>。它正好有 12 个残基，由 9 个甘氨酸和 3 个丝氨酸组成。';
   if(a.file==='LNK-01.md')return 'LNK-01 里有 9 个甘氨酸和 3 个丝氨酸，符合你对长度和组成的要求。它在实际蛋白中能否起到预期的连接作用，还需要实验验证。';

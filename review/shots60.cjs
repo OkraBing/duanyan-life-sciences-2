@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:860},deviceScaleFactor:2});
+await p.route(/^https?:/,r=>r.abort());
+await p.goto('file://'+path.resolve('mvp.html'));
+await p.waitForFunction(()=>typeof S!=='undefined');await p.waitForTimeout(800);
+await p.evaluate(()=>go('chat'));await p.waitForTimeout(600);
+await p.screenshot({path:'review/_60_home.png'});
+await p.evaluate(()=>go('set'));await p.waitForTimeout(600);
+await p.locator('#view').screenshot({path:'review/_60_set.png'});
+await p.evaluate(()=>{const b=[...document.querySelectorAll('#mvSidebarHistory [data-history-open]')].find(x=>x.textContent.includes('PSG'));b&&b.click()});
+await p.waitForTimeout(800);
+await p.locator('#view').screenshot({path:'review/_60_psg.png'});
+await b.close()})();

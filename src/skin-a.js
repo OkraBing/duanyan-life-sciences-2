@@ -668,4 +668,34 @@ if(typeof actions!=='undefined'&&typeof startScenes!=='undefined'){
   };
 }
 
+/* ── 18 一行里不摆四个动作 ──────────────────────────────────
+   模型服务接入那张表的操作列有四个：测试 / 模型管理 / 编辑 / 删除，
+   而且后两个对内置系列永远是禁用的——表里只有一行，于是永远挂着
+   两颗点不动的按钮。设计规范里写的是「超过三个收进菜单」。
+
+   把多出来的移进一个 ··· 里，不是重做按钮：直接搬 DOM 节点，
+   原来的事件、disabled 和 title（「内置系列不可编辑」）都跟着走。 */
+function skinFoldActs(){
+  document.querySelectorAll('#view .acts').forEach(acts=>{
+    if(acts.querySelector('.skin-more'))return;
+    const btns=[...acts.children].filter(e=>e.tagName==='BUTTON'||e.tagName==='A');
+    if(btns.length<=3)return;
+    const d=document.createElement('details');
+    d.className='skin-more';
+    d.innerHTML='<summary aria-label="更多操作" title="更多操作">···</summary><div class="skin-more-list"></div>';
+    const list=d.querySelector('.skin-more-list');
+    btns.slice(2).forEach(b=>list.appendChild(b));
+    acts.appendChild(d);
+  });
+}
+if(typeof render==='function'){
+  const skinPrevRender=render;
+  render=function(){const r=skinPrevRender.apply(this,arguments);try{skinFoldActs()}catch(e){}return r};
+}
+/* 点别处就收起来 */
+document.addEventListener('click',e=>{
+  document.querySelectorAll('details.skin-more[open]').forEach(d=>{
+    if(!d.contains(e.target))d.open=false;});
+});
+
 }

@@ -7655,6 +7655,62 @@ html[data-mvp-skin] .ds-count{
   font-family:var(--num);font-variant-numeric:tabular-nums;
 }
 
+/* ── 35 次要文字的灰度：一个值，三十七处 ────────────────────
+   六十轮里对比度那一轮报了 37 处，全是同一个颜色：#78818F。
+   它来自 mvp-mode.css 把 --ink-4 重定义成了 #78818F，
+   比 2026-11-23 定稿的 #626B78 浅一档。
+   在卡片底色（#FCFCFD）上只有 3.84:1，低于 AA 的 4.5——
+   而且掉进去的不只是辅助信息：卡片标题「挖掘流水线」、耗时、
+   百分比、CoT 的步骤类型、输入框上的「Harness」「模型」全在里面。
+   改回定稿值，5.3:1。 */
+/* 选择器要跟 mvp-mode.css 那条同形，它是
+   :root[data-mvp-skin="graphite"]:not([data-theme="dark"])，比 html[data-mvp-skin] 更specific。 */
+:root[data-mvp-skin="graphite"]:not([data-theme="dark"]){--ink-4:#626B78}
+
+/* ── 36 展开执行过程的那一下 ────────────────────────────────
+   「执行过程 8 步 11630 ms」是每条回答上都要点的那个开关，
+   量出来只有 142×18——18px 高的点击目标，鼠标要瞄准，触屏基本点不中。
+   撑到 28px，并且把整行都变成热区（原来只有文字那一段可点）。 */
+html[data-mvp-skin] .cot-t{
+  min-height:28px;display:inline-flex;align-items:center;gap:var(--s2);
+  padding:5px 8px;margin-left:-8px;border-radius:7px;
+}
+html[data-mvp-skin] .cot-t:hover{background:rgba(23,26,31,.035)}
+
+/* ── 37 对话页的圆角收敛 ────────────────────────────────────
+   量到一页里有五种圆角：13px（卡片）、8px（下拉、发送）、7px（我刚加的
+   执行过程开关）、6px（图标按钮、工具选择器）、5px（回复下面那排
+   复制 / 有帮助 / 分享）。五种里有四种都是「控件」，差 1–3px，
+   不传达任何区别，只是各写各的。
+   收成两种：控件一律 8px，卡片 13px。 */
+html[data-mvp-skin] .cot-t,
+html[data-mvp-skin] .reply-actions button,
+html[data-mvp-skin] .ctl-ic,
+html[data-mvp-skin] .rw-picker-toggle{border-radius:8px}
+
+/* 行内动作折叠出来的 ··· */
+html[data-mvp-skin] .skin-more{position:relative;display:inline-block}
+html[data-mvp-skin] .skin-more>summary{
+  list-style:none;cursor:pointer;color:var(--ink-4);padding:2px 7px;border-radius:7px;
+  line-height:1;font-size:.875rem;
+}
+html[data-mvp-skin] .skin-more>summary::-webkit-details-marker{display:none}
+html[data-mvp-skin] .skin-more>summary:hover{background:var(--surface-2);color:var(--ink-2)}
+html[data-mvp-skin] .skin-more>summary:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+/* position:absolute 会让列表脱离 <details> 的收起槽，于是没展开也看得见——
+   必须自己把收起态写出来。 */
+html[data-mvp-skin] details.skin-more:not([open]) .skin-more-list{display:none}
+html[data-mvp-skin] .skin-more-list{
+  position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:8rem;
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:9px;
+  box-shadow:0 1px 2px rgba(14,17,22,.05),0 10px 26px -8px rgba(14,17,22,.2);
+}
+html[data-mvp-skin] .skin-more-list>*{
+  text-align:left;padding:6px 9px;border-radius:6px;white-space:nowrap;
+}
+html[data-mvp-skin] .skin-more-list>*:hover:not(:disabled){background:var(--surface-2)}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -34322,23 +34378,23 @@ customElements.define('hemoglobin-views',class extends HTMLElement {
     const ranges=[[4,19],[21,36],[37,43],[51,52],[53,72],[81,89],[95,113],[119,139]];
     const track=(name,segments,color)=>'<div class="row"><span>'+name+'</span><div class="track">'+segments.map(([a,b])=>'<i title="'+name+' · '+a+'–'+b+'" style="left:'+((a-1)/142*100)+'%;width:'+((b-a+1)/142*100)+'%;background:'+color+'"></i>').join('')+'</div></div>';
     root.innerHTML=`<style>
-      :host{display:grid;gap:12px;margin:16px 0;color:#20283b;font:13px/1.6 system-ui,sans-serif}
-      section{min-width:0;padding:16px;border:1px solid #dce1eb;border-radius:12px;background:white}
+      :host{display:grid;gap:12px;margin:16px 0;color:var(--ink,#20283b);font:13px/1.6 var(--sans,system-ui,sans-serif)}
+      section{min-width:0;padding:16px;border:1px solid var(--line-2,#dce1eb);border-radius:var(--r3,12px);background:var(--surface,white)}
       header,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-      h3{font-size:15px;margin:0}small,footer{color:#637087;font-size:12px}footer{margin-top:12px}a{color:#40599a}
-      .row{display:grid;grid-template-columns:6em 1fr;align-items:center;min-height:31px;border-bottom:1px solid #edf0f5}
-      .axis{display:flex;justify-content:space-between;font:11px monospace;color:#68748b}
-      .track{position:relative;background:#f0f2f7;height:10px;border-radius:3px}.track i{position:absolute;height:100%;border-radius:2px;min-width:2px}
-      canvas{width:100%;height:260px;display:block;background:#f7f8fb;border-radius:8px;touch-action:none;cursor:grab;margin:12px 0}canvas:active{cursor:grabbing}
+      h3{font-size:15px;margin:0;font-weight:600}small,footer{color:var(--ink-4,#637087);font-size:12px}footer{margin-top:12px}a{color:var(--m-protein,#40599a)}
+      .row{display:grid;grid-template-columns:6em 1fr;align-items:center;min-height:31px;border-bottom:1px solid var(--line-2,#edf0f5)}
+      .axis{display:flex;justify-content:space-between;font:11px var(--num,monospace);font-variant-numeric:tabular-nums;color:var(--ink-4,#68748b)}
+      .track{position:relative;background:var(--line-2,#f0f2f7);height:8px;border-radius:2px}.track i{position:absolute;height:100%;border-radius:2px;min-width:3px}
+      canvas{width:100%;height:260px;display:block;background:var(--surface-2,#f7f8fb);border-radius:8px;touch-action:none;cursor:grab;margin:12px 0}canvas:active{cursor:grabbing}
       .legend{justify-content:flex-start}.legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-      button{background:white;border:1px solid #dce1eb;border-radius:6px;padding:3px 8px;color:inherit;cursor:pointer}
+      button{background:var(--surface,white);border:1px solid var(--line,#dce1eb);border-radius:8px;padding:4px 9px;color:inherit;cursor:pointer;font:inherit}
     </style><section><header><h3>序列特征</h3><small>P69905 · 142 aa</small></header>
     <div class="row"><span>序列位置</span><div class="axis"><span>1</span><span>36</span><span>72</span><span>107</span><span>142</span></div></div>
-    ${track('起始甲硫氨酸',[[1,1]],'#c58545')}${track('成熟 α 链',[[2,142]],'#7286c1')}${track('螺旋区段',ranges,'#9682bf')}${track('血红素铁配位',[[88,88]],'#b56e46')}
+    ${track('起始甲硫氨酸',[[1,1]],'var(--zhu,#c58545)')}${track('成熟 α 链',[[2,142]],'var(--m-protein,#7286c1)')}${track('螺旋区段',ranges,'color-mix(in srgb,var(--m-protein,#9682bf) 55%,white)')}${track('血红素铁配位',[[88,88]],'var(--zhu,#b56e46)')}
     <footer>按输入序列编号 · His88 对应成熟链 His87</footer></section>
     <section><header><h3>三维结构</h3><small>PDB 4HHB · 1.74 Å</small></header>
     <canvas width="700" height="330" tabindex="0" aria-label="人脱氧血红蛋白四聚体主链，拖动或使用方向键旋转"></canvas>
-    <div class="legend"><span><b style="background:#566fae"></b>α 链 A / C</span><span><b style="background:#c27942"></b>β 链 B / D</span></div>
+    <div class="legend"><span><b style="background:var(--m-protein,#3B5F9B)"></b>α 链 A / C</span><span><b style="background:var(--zhu,#A33B32)"></b>β 链 B / D</span></div>
     <footer><span>Cα 主链 · 拖动旋转</span><button type="button">复位</button><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener">结构来源 ↗</a></footer></section>`;
     this.resize=bindBackboneViewer(root,hemoglobinBackbone);
   }
@@ -34365,7 +34421,9 @@ function bindBackboneViewer(root,chains){
       });
       ctx.lineCap='round';
       for(const {a,b,z,index} of segments.sort((a,b)=>a.z-b.z)){
-        ctx.strokeStyle='hsl('+(index%2?'26 57% ':'225 39% ')+(43+z*.42)+'%)';
+        /* 两条链的色相对齐产品的 token：蛋白质线 --m-protein #3B5F9B（216°）、
+           朱 --zhu #A33B32（4°）。明度仍跟着 z 走，近的亮、远的暗，保留景深。 */
+        ctx.strokeStyle='hsl('+(index%2?'4 53% ':'216 45% ')+(43+z*.42)+'%)';
         ctx.lineWidth=scale*1.15;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
       }
     }
@@ -34894,7 +34952,7 @@ actions.supplyProtein=(id,b)=>{
 replyBody=m=>{
   const card=m.cards?.length===1&&m.cards[0];
   if(card?.t==='proteinReply')return proteinMarkdown(m.text)+
-    (card.key==='hemoglobin'?' <a href="'+uniprotSource+'" target="_blank" rel="noopener">查看 UniProt 条目</a>':'');
+    (card.key==='hemoglobin'?' <a href="'+uniprotSource+'" target="_blank" rel="noopener" aria-label="查看 UniProt 条目（在新标签页打开 uniprot.org）">查看 UniProt 条目<span aria-hidden="true"> ↗</span></a>':'');
   const r=card?.t==='reviewRun'&&getRun(card.run);
   if(!r||!r.artifact)return m.html||esc(m.text);
   const a=r.artifact;
@@ -34909,7 +34967,7 @@ replyBody=m=>{
   if(a.file===teachingCases.pastedProtein.file)return a.body.split('\n\n').map(line=>esc(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')).join('<br><br>');
   if(a.file==='P69905.md'){
     const intro=a.file==='P69905.md'?'你发来的链接指向 UniProt 的 P69905 条目，对应人血红蛋白 α 链。':'你粘贴的序列有 142 个氨基酸，与本地 UniProt 快照中的 P69905 完全匹配，对应人血红蛋白 α 链。';
-    return esc(intro+'它是血红蛋白的一个亚基。α 链上的血红素可以结合氧，和其他亚基一起帮助红细胞把氧从肺运送到身体各处。')+' <a href="'+uniprotSource+'" target="_blank" rel="noopener">查看 UniProt 条目</a>';
+    return esc(intro+'它是血红蛋白的一个亚基。α 链上的血红素可以结合氧，和其他亚基一起帮助红细胞把氧从肺运送到身体各处。')+' <a href="'+uniprotSource+'" target="_blank" rel="noopener" aria-label="查看 UniProt 条目（在新标签页打开 uniprot.org）">查看 UniProt 条目<span aria-hidden="true"> ↗</span></a>';
   }
   if(a.file==='LNK-01.fasta')return '按你的要求，教学示例给出的候选 LNK-01 是 <code>GGGGSGGGGSGS</code>。它正好有 12 个残基，由 9 个甘氨酸和 3 个丝氨酸组成。';
   if(a.file==='LNK-01.md')return 'LNK-01 里有 9 个甘氨酸和 3 个丝氨酸，符合你对长度和组成的要求。它在实际蛋白中能否起到预期的连接作用，还需要实验验证。';
@@ -36745,7 +36803,7 @@ const sbPsgSession='example-seekbrain-psg';
    最多 3 轮。界面上要能看出现在停在哪一环、退回过几次。 */
 const sbPlanSteps=[
  {n:'立题与计划',d:'把「转向偏好差多少」写成可检验的对照：处理组 vs 对照组，主指标为左转比例',st:'done'},
- {n:'取数',d:'从 NWB 读 60 个试次的行为轨迹，按 trial_events.csv 分组',st:'done'},
+ {n:'取数',d:'从 NWB 读 60 尾幼鱼、每尾 30 个试次的行为轨迹，按 trial_events.csv 分组',st:'done'},
  {n:'分析执行',d:'逐试次算转向方向，两组比左转比例，做非参数检验',st:'done'},
  {n:'出结论前自检',d:'四项检查全部通过，本次没有退回重做',st:'done'},
  {n:'成稿',d:'结论、图、统计量和代码一起输出',st:'done'},
@@ -36843,7 +36901,7 @@ CARD.sbStats=()=>'<div class="kard-h"><strong class="t-md">统计结果</strong>
 /* ── 自检四项 ─────────────────────────────────────────────────
    SeekBrain 在出结论前跑四项检查，不过就退回重做，最多三轮。 */
 const sbChecks=[
- ['数据完整性','60 个试次全部能对上行为轨迹，无缺帧','通过'],
+ ['数据完整性','60 尾幼鱼的 1,800 个试次全部能对上行为轨迹，无缺帧','通过'],
  ['统计前提','两组方差齐性 Levene P = 0.31，满足非参数检验的使用条件','通过'],
  ['多重比较','本次只有一个主假设，未做多重校正；若后续加指标需改用 Holm 校正','通过（已记）'],
  ['可复现','固定随机种子重跑两次，左转比例差值均为 +0.13','通过']
@@ -36896,6 +36954,7 @@ CARD.sbConfusion=()=>{
     '<span class="grow"></span><span class="t-xs mut2">行＝人工　列＝模型　单位 %</span></div>'+
     '<div class="kard-b"><div class="sb-mx"><table>'+head+body+'</table></div>'+
     hint('对角线是判对的比例。N1 这一行只有 63 落在对角线上，21 被判成 N2、11 被判成 W——错得不均匀，所以不能只报总体一致率。')+
+    hint('矩阵里的格子是按上面那组分阶段一致率构造的演示数据；有来源的是边缘的分期一致率，不是逐格的混淆去向。')+
     '</div>';
 };
 CARD.sbStage=()=>{
@@ -36927,8 +36986,8 @@ function sbTurnMessages(){
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
       {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
-      {k:'tool',n:'脑机理分析（SeekBrain）· 取数',ms:1180,d:'从 /acquisition 读 60 个试次的轨迹，按 trial_events 的 group 列分组',io:[['试次','60'],['有效试次','1,729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右，阈值 ±15°',io:[['判为转向','1,729'],['无反应','71']]},
+      {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']]},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次定的判定线，不是通用标准——换这个值结论会变，所以它写进了菜谱的关键参数',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
       {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
       {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
       {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现——四项全过，没有退回'},
@@ -36949,8 +37008,8 @@ function sbPsgMessages(){
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%'},
-      {k:'ctx',n:'读取记录与人工分期',ms:410,io:[['记录','psg_night_01.edf'],['epoch','985'],['评分者','2 名 · AASM']]},
-      {k:'tool',n:'脑机理分析（SeekBrain）· 逐 epoch 比对',ms:1520,io:[['比对 epoch','985'],['总体一致率','82.6%'],['κ','0.76']]},
+      {k:'ctx',n:'读取记录与人工分期',ms:410,d:'AASM 标准 30 s 一个 epoch，两名评分者各自独立分期',io:[['记录','psg_night_01.edf'],['epoch','985（30 s/epoch）'],['评分者','2 名 · AASM'],['两人一致的 epoch','912']]},
+      {k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,d:'参照取两名评分者一致的那 912 个 epoch；两人本就分歧的 73 个单独留出，不算进一致率',io:[['比对 epoch','912'],['总体一致率','82.6%'],['Cohen κ','0.76']]},
       {k:'calc',n:'按分期拆开算',ms:260,d:'五期各自算一致率，再做行归一化的混淆矩阵',io:[['最低','N1 63.0%'],['最高','REM 90.5%']]},
       {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']]},
       {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限'},
@@ -37162,9 +37221,9 @@ function dvMineMessages(){
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种'},
       {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']]},
-      {k:'tool',n:'病毒暗物质挖掘（NexoMiner）· RdRp 识别',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1 806'],['结构比对补回','512'],['合计','2,318']]},
+      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1 806'],['结构比对补回','512'],['合计','2,318']]},
       {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']]},
-      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与最近参考的 AAI，按阈值分层',io:[['科级新','4,128'],['目级及以上新','311']]},
+      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']]},
       {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']]},
       {k:'exec',n:'自检',ms:520,d:'列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读'},
       {k:'out',n:'成稿',ms:80}]},
@@ -37185,7 +37244,7 @@ function dvStructMessages(){
       {k:'think',n:'序列比不出来，换结构这条路',ms:130,d:'No-hit 指的是序列层面没有同源。结构保守的时间尺度比序列长，所以还有机会'},
       {k:'ctx',n:'取结构预测模型',ms:380,io:[['模型','vOTU_00417_rdrp_model.pdb'],['平均 pLDDT','81.4']]},
       {k:'calc',n:'先看置信度能不能用',ms:240,d:'两端低置信区剔掉，只拿核心区比',io:[['核心区','残基 201–468'],['核心区 pLDDT','89.2']]},
-      {k:'tool',n:'结构比对 · PDB + AFDB 代表集',ms:5610,io:[['命中','4'],['TM-score ≥ 0.5','3']]},
+      {k:'tool',n:'结构比对 · 比 PDB 与 AFDB 代表集',ms:5610,io:[['命中','4'],['TM-score ≥ 0.5','3']]},
       {k:'calc',n:'定保守基序',ms:320,d:'在核心区上找 RdRp 的三个标志基序',io:[['motif A','231–241'],['motif B','298–312'],['motif C','376–384 · GDD']]},
       {k:'exec',n:'自检',ms:410,d:'第 4 条命中 TM-score 0.41，低于 0.5，不写进结论'},
       {k:'out',n:'成稿',ms:70}]},
@@ -37958,6 +38017,36 @@ if(typeof actions!=='undefined'&&typeof startScenes!=='undefined'){
     else render();
   };
 }
+
+/* ── 18 一行里不摆四个动作 ──────────────────────────────────
+   模型服务接入那张表的操作列有四个：测试 / 模型管理 / 编辑 / 删除，
+   而且后两个对内置系列永远是禁用的——表里只有一行，于是永远挂着
+   两颗点不动的按钮。设计规范里写的是「超过三个收进菜单」。
+
+   把多出来的移进一个 ··· 里，不是重做按钮：直接搬 DOM 节点，
+   原来的事件、disabled 和 title（「内置系列不可编辑」）都跟着走。 */
+function skinFoldActs(){
+  document.querySelectorAll('#view .acts').forEach(acts=>{
+    if(acts.querySelector('.skin-more'))return;
+    const btns=[...acts.children].filter(e=>e.tagName==='BUTTON'||e.tagName==='A');
+    if(btns.length<=3)return;
+    const d=document.createElement('details');
+    d.className='skin-more';
+    d.innerHTML='<summary aria-label="更多操作" title="更多操作">···</summary><div class="skin-more-list"></div>';
+    const list=d.querySelector('.skin-more-list');
+    btns.slice(2).forEach(b=>list.appendChild(b));
+    acts.appendChild(d);
+  });
+}
+if(typeof render==='function'){
+  const skinPrevRender=render;
+  render=function(){const r=skinPrevRender.apply(this,arguments);try{skinFoldActs()}catch(e){}return r};
+}
+/* 点别处就收起来 */
+document.addEventListener('click',e=>{
+  document.querySelectorAll('details.skin-more[open]').forEach(d=>{
+    if(!d.contains(e.target))d.open=false;});
+});
 
 }
 

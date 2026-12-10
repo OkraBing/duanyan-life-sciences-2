@@ -7,23 +7,23 @@ customElements.define('hemoglobin-views',class extends HTMLElement {
     const ranges=[[4,19],[21,36],[37,43],[51,52],[53,72],[81,89],[95,113],[119,139]];
     const track=(name,segments,color)=>'<div class="row"><span>'+name+'</span><div class="track">'+segments.map(([a,b])=>'<i title="'+name+' · '+a+'–'+b+'" style="left:'+((a-1)/142*100)+'%;width:'+((b-a+1)/142*100)+'%;background:'+color+'"></i>').join('')+'</div></div>';
     root.innerHTML=`<style>
-      :host{display:grid;gap:12px;margin:16px 0;color:#20283b;font:13px/1.6 system-ui,sans-serif}
-      section{min-width:0;padding:16px;border:1px solid #dce1eb;border-radius:12px;background:white}
+      :host{display:grid;gap:12px;margin:16px 0;color:var(--ink,#20283b);font:13px/1.6 var(--sans,system-ui,sans-serif)}
+      section{min-width:0;padding:16px;border:1px solid var(--line-2,#dce1eb);border-radius:var(--r3,12px);background:var(--surface,white)}
       header,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-      h3{font-size:15px;margin:0}small,footer{color:#637087;font-size:12px}footer{margin-top:12px}a{color:#40599a}
-      .row{display:grid;grid-template-columns:6em 1fr;align-items:center;min-height:31px;border-bottom:1px solid #edf0f5}
-      .axis{display:flex;justify-content:space-between;font:11px monospace;color:#68748b}
-      .track{position:relative;background:#f0f2f7;height:10px;border-radius:3px}.track i{position:absolute;height:100%;border-radius:2px;min-width:2px}
-      canvas{width:100%;height:260px;display:block;background:#f7f8fb;border-radius:8px;touch-action:none;cursor:grab;margin:12px 0}canvas:active{cursor:grabbing}
+      h3{font-size:15px;margin:0;font-weight:600}small,footer{color:var(--ink-4,#637087);font-size:12px}footer{margin-top:12px}a{color:var(--m-protein,#40599a)}
+      .row{display:grid;grid-template-columns:6em 1fr;align-items:center;min-height:31px;border-bottom:1px solid var(--line-2,#edf0f5)}
+      .axis{display:flex;justify-content:space-between;font:11px var(--num,monospace);font-variant-numeric:tabular-nums;color:var(--ink-4,#68748b)}
+      .track{position:relative;background:var(--line-2,#f0f2f7);height:8px;border-radius:2px}.track i{position:absolute;height:100%;border-radius:2px;min-width:3px}
+      canvas{width:100%;height:260px;display:block;background:var(--surface-2,#f7f8fb);border-radius:8px;touch-action:none;cursor:grab;margin:12px 0}canvas:active{cursor:grabbing}
       .legend{justify-content:flex-start}.legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-      button{background:white;border:1px solid #dce1eb;border-radius:6px;padding:3px 8px;color:inherit;cursor:pointer}
+      button{background:var(--surface,white);border:1px solid var(--line,#dce1eb);border-radius:8px;padding:4px 9px;color:inherit;cursor:pointer;font:inherit}
     </style><section><header><h3>序列特征</h3><small>P69905 · 142 aa</small></header>
     <div class="row"><span>序列位置</span><div class="axis"><span>1</span><span>36</span><span>72</span><span>107</span><span>142</span></div></div>
-    ${track('起始甲硫氨酸',[[1,1]],'#c58545')}${track('成熟 α 链',[[2,142]],'#7286c1')}${track('螺旋区段',ranges,'#9682bf')}${track('血红素铁配位',[[88,88]],'#b56e46')}
+    ${track('起始甲硫氨酸',[[1,1]],'var(--zhu,#c58545)')}${track('成熟 α 链',[[2,142]],'var(--m-protein,#7286c1)')}${track('螺旋区段',ranges,'color-mix(in srgb,var(--m-protein,#9682bf) 55%,white)')}${track('血红素铁配位',[[88,88]],'var(--zhu,#b56e46)')}
     <footer>按输入序列编号 · His88 对应成熟链 His87</footer></section>
     <section><header><h3>三维结构</h3><small>PDB 4HHB · 1.74 Å</small></header>
     <canvas width="700" height="330" tabindex="0" aria-label="人脱氧血红蛋白四聚体主链，拖动或使用方向键旋转"></canvas>
-    <div class="legend"><span><b style="background:#566fae"></b>α 链 A / C</span><span><b style="background:#c27942"></b>β 链 B / D</span></div>
+    <div class="legend"><span><b style="background:var(--m-protein,#3B5F9B)"></b>α 链 A / C</span><span><b style="background:var(--zhu,#A33B32)"></b>β 链 B / D</span></div>
     <footer><span>Cα 主链 · 拖动旋转</span><button type="button">复位</button><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener">结构来源 ↗</a></footer></section>`;
     this.resize=bindBackboneViewer(root,hemoglobinBackbone);
   }
@@ -50,7 +50,9 @@ function bindBackboneViewer(root,chains){
       });
       ctx.lineCap='round';
       for(const {a,b,z,index} of segments.sort((a,b)=>a.z-b.z)){
-        ctx.strokeStyle='hsl('+(index%2?'26 57% ':'225 39% ')+(43+z*.42)+'%)';
+        /* 两条链的色相对齐产品的 token：蛋白质线 --m-protein #3B5F9B（216°）、
+           朱 --zhu #A33B32（4°）。明度仍跟着 z 走，近的亮、远的暗，保留景深。 */
+        ctx.strokeStyle='hsl('+(index%2?'4 53% ':'216 45% ')+(43+z*.42)+'%)';
         ctx.lineWidth=scale*1.15;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
       }
     }
