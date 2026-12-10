@@ -229,30 +229,113 @@ if(typeof startGuide==='function'){
 }
 
 
-/* ── 5 数据库页：两层页签拍平成一层 ──────────────────────────
-   上一轮我把二级页签和一级统一成同一种语言，结果是两排一模一样的
-   下划线页签叠在一起——tab 套 tab 反而更实了。
+/* ── 5 数据库页：三个「我的」页签合成「我的文件」，来源改成筛选器 ──
+   原来是五个平级页签：个人收藏 · 文件导入 · 任务结果 · 公共数据集 · 综合检索。
+   前三个说的是同一件事——都是「我这儿的文件」，只是来路不同。
+   来路是文件的一个属性，不是三个不同的地方，所以它该是筛选条件，
+   不该是三个互斥的页签：想看「我所有的 FASTA」时，旧结构要翻三遍。
 
-   其实「我的数据集」这一级没有内容，它只是三个子页签的筐。筐里的东西
-   摆出来，筐本身就不用占一行：
-     个人收藏 · 文件导入 · 任务结果 · 公共数据集 · 综合检索
-   五个平级，一行放完，少一层嵌套也少一行高度。 */
-const SKIN_DBTABS=[
- ['mine:favorites','个人收藏'],['mine:imports','文件导入'],['mine:results','任务结果'],
- ['pub:','公共数据集'],['external:','综合检索']
-];
-actions.dbPick=id=>{
-  const [tab,sec]=String(id).split(':');
-  DBT.tab=tab; if(sec)DBT.section=sec;
-  go('data');
+   合成一个「我的文件」，下面放三个可叠加的来源筛选器（默认全开），
+   列也统一成一套：名称 · 类别 · 格式 · 状态 · 来源。
+   三段原本各有各的列（收藏有序列、结果有运行号），放不进同一张表的那些
+   留在各自的详情里，列表只负责「找到它」。 */
+const SKIN_DBKINDS=[['favorites','个人收藏'],['imports','文件导入'],['results','任务结果']];
+const SKIN_DBF={favorites:true,imports:true,results:true};
+const SKIN_DBNAME=Object.fromEntries(SKIN_DBKINDS);
+
+/* 合并视图自己是一个「段」，这样 datasetViews / selectedDatasets /
+   批量条 / 搜索框全都不用改——它们认的都是 DBT.section。 */
+if(typeof datasetViews!=='undefined')datasetViews.all={query:'',ids:new Set()};
+
+/* 合并后的表里，「状态」和「来源」原本带 <br>，一格两行，行高直接到 88px。
+   列表的任务是让人扫一眼找到文件，不是把原文念完：收成一行，
+   原文放进 title，鼠标停下来还看得到。 */
+function skin1l(html){
+  const raw=String(html==null?'':html);
+  const plain=raw.replace(/<br\s*\/?>/gi,' · ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(!plain)return '—';
+  return '<span class="ds-1l" title="'+esc(plain)+'">'+raw.replace(/<br\s*\/?>/gi,' · ')+'</span>';
+}
+function skinExt(name){
+  const n=String(name||'');
+  return n.includes('.')?n.split('.').pop().toUpperCase():'—';
+}
+if(typeof datasetRows==='function'){
+  const skinPrevRows=datasetRows;
+  datasetRows=function(key){
+    if(key!=='all')return skinPrevRows.apply(this,arguments);
+    const out=[];
+    for(const [k,label] of SKIN_DBKINDS){
+      if(!SKIN_DBF[k])continue;
+      for(const r of skinPrevRows(k)){
+        const c=r.cells;
+        const 说明=k==='favorites'?c[1]:k==='imports'?c[4]:c[3];
+        const 来源=k==='favorites'?c[3]:k==='imports'?c[3]:c[1];
+        out.push(Object.assign({},r,{kind:k,
+          cells:[c[0],esc(label),esc(skinExt(r.name)),skin1l(说明),skin1l(来源)],
+          search:r.search+' '+label.toLowerCase()}));
+      }
+    }
+    return out;
+  };
+}
+if(typeof datasetTable==='function'){
+  const skinPrevTable2=datasetTable;
+  datasetTable=function(key){
+    if(key!=='all')return skinPrevTable2.apply(this,arguments);
+    const view=datasetViews.all,rows=datasetRows('all');
+    const q=view.query.trim().toLowerCase();
+    const visible=rows.filter(r=>r.search.includes(q));
+    for(const id of view.ids)if(!rows.some(r=>r.id===id))view.ids.delete(id);
+    const available=visible.filter(r=>!r.unavailable);
+    const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+
+      (available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
+    const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'"><span>已选 '+view.ids.size+' 项</span>'+
+      [['批量创建任务','datasetTask'],['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
+      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
+    const none=Object.values(SKIN_DBF).every(v=>!v)
+      ? hint('三个来源都关掉了，所以没有东西可列。打开上面任意一个来源。')
+      : hint('没有匹配的文件。换个关键词，或者打开更多来源。');
+    return bulk+(visible.length?table([box,'名称','类别','格式','状态','来源','操作'],
+      visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
+        (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
+        '<span class="favorite-actions">'+btn('引用到对话','datasetRef',r.id,'link')+r.tools+
+        btn('下载','datasetDownload',r.id,'link')+'</span>']))):none);
+  };
+}
+/* 筛选器只重画表身和这三颗按钮，不整页重绘——整页重绘会把搜索框的焦点弄丢 */
+actions.dbKind=k=>{
+  if(!(k in SKIN_DBF))return;
+  SKIN_DBF[k]=!SKIN_DBF[k];
+  const b=document.querySelector('[data-rw="dbKind"][data-id="'+k+'"]');
+  if(b){b.classList.toggle('on',SKIN_DBF[k]);b.setAttribute('aria-pressed',String(SKIN_DBF[k]))}
+  const body=document.querySelector('[data-dataset-body]');
+  if(body)body.innerHTML=datasetTable('all');else go('data');
 };
+function skinMineFiles(){
+  DBT.section='all';
+  const view=datasetViews.all;
+  const counts=Object.fromEntries(SKIN_DBKINDS.map(([k])=>{
+    const on=SKIN_DBF[k];SKIN_DBF[k]=true;
+    const n=datasetRows('all').filter(r=>r.kind===k).length;SKIN_DBF[k]=on;return [k,n];
+  }));
+  const chips='<div class="ds-kinds" role="group" aria-label="按来源筛选">'+
+    SKIN_DBKINDS.map(([k,n])=>'<button type="button" class="ds-kind'+(SKIN_DBF[k]?' on':'')+
+      '" aria-pressed="'+!!SKIN_DBF[k]+'" data-rw="dbKind" data-id="'+k+'">'+esc(n)+
+      '<span class="num">'+counts[k]+'</span></button>').join('')+'</div>';
+  return '<div class="ds-bar"><div class="rw-filters">'+chips+
+    '<input type="search" data-dataset-search aria-label="搜索我的文件" placeholder="搜索名称、编号或来源" value="'+esc(view.query)+'">'+
+    btn('导入文件','openFileImport')+'<input type="file" hidden multiple data-personal-import>'+
+    '</div></div><div data-dataset-body data-ds-section="all">'+datasetTable('all')+'</div>';
+}
+const SKIN_DBTABS=[['mine','我的文件'],['pub','公共数据集'],['external','综合检索']];
+actions.dbPick=id=>{DBT.tab=String(id);go('data')};
 if(typeof V!=='undefined'&&V.data){
   V.data=()=>{
-    const cur=DBT.tab==='mine'?('mine:'+(DBT.section||'favorites')):(DBT.tab+':');
     const tabs='<div class="db-tabs is-flat" role="tablist">'+SKIN_DBTABS.map(([k,n])=>
-      '<button role="tab" aria-selected="'+(k===cur)+'" class="db-tab'+(k===cur?' on':'')+
+      '<button role="tab" aria-selected="'+(k===DBT.tab)+'" class="db-tab'+(k===DBT.tab?' on':'')+
       '" data-rw="dbPick" data-id="'+k+'">'+esc(n)+'</button>').join('')+'</div>';
-    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():mineData();
+    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():skinMineFiles();
     return page(title('数据库')+tabs+body);
   };
 }
@@ -280,6 +363,10 @@ if(typeof sessDel==='function'){
        所以是把 btn-pri 摘掉，换成 btn-danger，不是叠上去。 */
     const ok=document.querySelector('#dlg [value="ok"]');
     if(ok){ok.classList.remove('btn-pri');ok.classList.add('btn-danger');}
+    /* 走查量到：弹窗打开后焦点直接落在「删除」上，回车就删掉了，没有回头路。
+       不可恢复的操作不该是回车的默认目标——焦点给「取消」，
+       要删得自己走过去或者用鼠标点。 */
+    document.querySelector('#dlg [value="cancel"]')?.focus();
   };
 }
 
@@ -449,6 +536,82 @@ if(typeof cardHTML==='function'){
     const h=skinPrevCardHTML(c);
     if(!h||!c||!c.t)return h;
     return h.replace(/^(\s*<(?:section|div)\b)/,'$1 data-ct="'+String(c.t).replace(/"/g,'')+'"');
+  };
+}
+
+/* ── 15 侧栏「最近」不再把分组里的对话再列一遍 ───────────────
+   走查量到的：侧栏一共 27 个对话条目，其中 13 个出现了两次
+   （分组里一次、「最近」里再一次），置顶那条出现三次。
+   「分组」段 768px、「最近」段 468px，侧栏一半的长度是同一批名字。
+
+   三段各管各的：置顶 = 钉住的，分组 = 已经归档好的，
+   「最近」留给还没归组的那些，所以改名「未分组」并把已归组的滤掉。
+   全都归好组时这一段整个消失，而不是留一个空壳。
+
+   同时去掉这一段标题右边的放大镜：侧栏顶部的搜索框（⌘K）已经能搜对话，
+   同一个能力不摆两个入口。 */
+if(typeof researchHistoryList==='function'){
+  const skinPrevHistoryList=researchHistoryList;
+  researchHistoryList=function(){
+    skinPrevHistoryList.apply(this,arguments);
+    const host=document.querySelector('#mvSidebarHistory .history-list');
+    if(!host)return;
+    const before=host.querySelectorAll('.history-item').length;
+    if(before){
+      const filed=new Set();
+      if(typeof chatGroups!=='undefined')
+        (chatGroups||[]).forEach(g=>(g.members||[]).forEach(id=>filed.add(id)));
+      (typeof SESSIONS!=='undefined'?SESSIONS:[]).forEach(s=>{if(s.pin)filed.add(s.id)});
+      host.querySelectorAll('[data-history-open]').forEach(b=>{
+        if(filed.has(b.dataset.historyOpen))b.closest('.history-item')?.remove();
+      });
+    }
+    const left=host.querySelectorAll('.history-item').length;
+    const head=host.parentElement&&host.parentElement.querySelector('.chat-history-head');
+    if(head){
+      const lbl=head.querySelector('.lbl');
+      if(lbl&&lbl.textContent.trim()==='最近')lbl.textContent='未分组';
+      head.querySelector('.history-search-trigger')?.remove();
+      head.hidden=before>0&&left===0;
+    }
+    if(before>0&&left===0)host.innerHTML='';
+  };
+  if(typeof paintResearchHistory==='function')paintResearchHistory();
+}
+
+/* ── 16 这个构建不发站外文献请求 ────────────────────────────
+   走查时控制台里一屏 CORS 报错：启动就往 api.crossref.org 发了五到八个请求。
+   它们来自工作台的「课题相关发现」——而这个构建的侧栏只有五个入口，
+   根本没有工作台，拿回来的结果没有任何地方显示。
+   更要紧的是，请求里带的是订阅关键词（"五分期"、"Plasmodiophora brassicae"
+   这类课题线索），在 file:// 和 localhost 下被 CORS 挡住只是吵，
+   发到 https 的 Pages 上就是真的送出去了。
+   既然这个构建没有消费方，就不发；精选文献照旧可用。 */
+if(typeof wbLoadPapers==='function'){
+  wbLoadPapers=async function(){
+    if(typeof WB==='undefined')return;
+    WB.papersBusy=false;WB.paperPending=false;WB.papersError='';
+    if(typeof wbCurated==='function'&&typeof wbMergePapers==='function'){
+      try{WB.papers=wbMergePapers(wbCurated());WB.papersSource='课题相关文献精选';}catch(e){}
+    }
+    if(typeof wbPapersPaint==='function'&&typeof S!=='undefined'&&S.route==='workbench')wbPapersPaint();
+  };
+}
+
+/* ── 17 首页：场景只负责筛工具，不替你选工具 ────────────────
+   走查量到的：刚进首页时「分子与序列」是选中的，但下面三个工具一个都没选，
+   输入框里也没有工具；只要点一下任意一个场景，它就自动把该场景的第一个工具
+   挂到输入框里。同一个画面，点之前点之后含义不一样——
+   而且只是想看看「数据检索」里有什么，回头发消息就带上了数据库检索。
+
+   场景那一排是筛选，工具那一排才是选择。所以切场景时不替用户做决定；
+   原来选的工具若不在新场景里，就一起清掉，免得输入框挂着一个看不见的工具。 */
+if(typeof actions!=='undefined'&&typeof startScenes!=='undefined'){
+  actions.startScene=id=>{
+    startScene=Number(id);
+    const active=sceneTools.find(t=>S.useTools?.includes(t.name));
+    if(active&&!startScenes[startScene].tools.includes(active.key))chooseSceneTool(null);
+    else render();
   };
 }
 

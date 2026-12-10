@@ -244,7 +244,10 @@ html[data-mvp-skin] .rw-bulk>span:first-child{color:var(--zhu);font-weight:600}
      · 「版本」两个字被劈成上下两行
      · 行高参差不齐，一眼看过去很乱
    三个页签的列数不一样（6 / 7 / 6），所以按页签分别定。 */
-html[data-mvp-skin] [data-dataset-body] table{table-layout:fixed;width:100%}
+/* mvp-review.css 里有一条 .rw-table table{table-layout:auto!important}，
+   它把这一层所有的定宽都压掉了——走查时才量出来：声明了 6rem 的列
+   实际渲染 68px，列宽规则其实一直没生效。只能同样用 !important 压回去。 */
+html[data-mvp-skin] [data-dataset-body] table{table-layout:fixed!important;width:100%}
 html[data-mvp-skin] [data-dataset-body] th{white-space:nowrap}
 html[data-mvp-skin] [data-dataset-body] thead tr,
 html[data-mvp-skin] [data-dataset-body] thead th{background:transparent}
@@ -392,7 +395,7 @@ html[data-mvp-skin] .rw-table td.num,html[data-mvp-skin] .rw-table th.num{
    溢出的来源是接口地址那一列：一条完整 URL 占了 288px。
    URL 对这一页来说是「能认出是哪个服务」就够了，不需要逐字读，
    所以给它定宽加省略号，把 47px 让出来，表就不滚了，sticky 也不压谁了。 */
-html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:fixed;width:100%}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:fixed!important;width:100%}
 html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(1){width:12rem}
 html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(2){width:5.5rem}
 html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(3){width:5.5rem}
@@ -473,7 +476,7 @@ html[data-mvp-skin] #view select:focus-visible{
    横向滚动在表格里是最后手段，不是默认答案。 */
 @media (max-width:1100px){
   html[data-mvp-skin] [data-dataset-body] table,
-  html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:auto}
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:auto!important}
   html[data-mvp-skin] [data-dataset-body] th,
   html[data-mvp-skin] [data-dataset-body] td,
   html[data-mvp-skin] table[aria-label="已接入的模型系列"] th,
@@ -649,7 +652,7 @@ html[data-mvp-skin] .ext-search .rw-filters input{flex:1 1 auto;max-width:34rem}
    这张表原本是自动列宽：点「全部 / UniProtKB / NCBI Gene」换一批行，
    列宽就跟着内容重新算一遍，整张表在眼皮底下抖一下。
    筛选换的是行，不该连带换版面——所以把四列定死。 */
-html[data-mvp-skin] .ext-results .rw-table table{table-layout:fixed;width:100%}
+html[data-mvp-skin] .ext-results .rw-table table{table-layout:fixed!important;width:100%}
 html[data-mvp-skin] .ext-results th:nth-child(1),
 html[data-mvp-skin] .ext-results td:nth-child(1){width:8.5rem}
 html[data-mvp-skin] .ext-results th:nth-child(2),
@@ -880,3 +883,70 @@ html[data-mvp-skin] .kard .rw-table th{border-bottom-color:var(--line)}
 /* pLDDT 曲线是推算出来的量，跟着板块色走；原始记录（波形、轨迹）仍用墨 */
 html[data-mvp-skin] .dv-plddt-l{stroke:var(--viz,var(--ink-2))}
 
+
+/* ── 33 我的文件：来源筛选器 ────────────────────────────────
+   三个页签合成一个之后，来源变成三颗可叠加的筛选按钮。
+   它们是筛选条件不是导航，所以不用页签的下划线，用低调的胶囊；
+   选中是深一档的底色加一条描边，关掉的那颗整颗变浅——
+   一眼看得出「现在在看哪几类」。 */
+html[data-mvp-skin] .ds-kinds,
+html[data-mvp-skin] .ext-results .dataset-sections{display:flex;gap:6px;flex:0 0 auto}
+/* 综合检索结果上面那条来源筛选用的也是 .dataset-sections。
+   走查量到：选中的「全部」底色 rgb(46,51,58)、字色 rgb(23,26,31)，
+   对比度 1.1:1——那颗按钮上的字根本看不见。
+   它和「我的文件」的来源筛选是同一件事，所以直接共用同一套样子。 */
+html[data-mvp-skin] .ds-kind,
+html[data-mvp-skin] .ext-results .dataset-sections>button{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;
+  border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  font:inherit;font-size:.8125rem;color:var(--ink-4);cursor:pointer;
+  transition:background .12s ease,color .12s ease,border-color .12s ease;
+}
+/* 未选中那两颗继承来的是 #78818F，白底上只有 3.94:1，低于 4.5。
+   压到 --ink-3（6.3:1）。 */
+html[data-mvp-skin] .ext-results .dataset-sections>button{
+  font-size:.8125rem;color:var(--ink-3)!important;
+}
+html[data-mvp-skin] .ext-results .dataset-sections>button[aria-pressed="true"]{color:var(--ink)!important}
+html[data-mvp-skin] .ds-kind .num{
+  font-family:var(--num);font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--ink-4);
+}
+html[data-mvp-skin] .ds-kind:hover,
+html[data-mvp-skin] .ext-results .dataset-sections>button:hover{border-color:var(--ink-4);color:var(--ink-2)}
+html[data-mvp-skin] .ds-kind.on,
+html[data-mvp-skin] .ext-results .dataset-sections>button[aria-pressed="true"]{
+  background:var(--surface-2)!important;border-color:var(--line)!important;
+  color:var(--ink)!important;font-weight:500;
+}
+html[data-mvp-skin] .ds-kind.on .num{color:var(--ink-3)}
+html[data-mvp-skin] .ds-kind:focus-visible,
+html[data-mvp-skin] .ext-results .dataset-sections>button:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){html[data-mvp-skin] .ds-kind{transition:none}}
+
+/* 合并后的列宽：名称吃掉剩余宽度，其余按内容定死 */
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(3){width:6rem}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(4){width:4.5rem}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5){width:8.5rem}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){width:15rem}
+html[data-mvp-skin] .ds-1l{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(7),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(7){width:13rem}
+
+/* 我的文件在窄屏下的降列。走查量到 820px 时：表宽 964、容器 739，
+   横向溢出 225px，「类别」和「格式」被挤成竖排（文/件/导/入）。
+   1100 以下的通则放开了定宽，所以这里要自己收：
+   找文件必需的是名称、类别、格式和操作，「状态」「来源」先收起来。 */
+@media (max-width:1100px){
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(3),
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(4){white-space:nowrap}
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(5),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5),
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){display:none}
+}
