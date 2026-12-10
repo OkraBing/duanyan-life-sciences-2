@@ -406,15 +406,68 @@ if(typeof toolShelf==='function'){
         +' data-id="'+esc(t.key)+'">添加到对话</button></footer></article>';
     };
     const ordered=[...groups].sort(([a],[b])=>(parseInt(a,10)||Infinity)-(parseInt(b,10)||Infinity));
-    return page(title('工具')+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
+    /* 这一页只有 8 个工具、6 个分组，其中 5 个组各只有 1 个——
+       按组做筛选芯片的话，筛选器比内容还多，点进去永远是一张卡。
+       真正会发生的是「只记得它是干什么的，不记得叫什么」：
+       所以只放一个搜索框，搜的范围是卡片上的全部文字
+       （中文名、英文名、学科、用途说明），说明里被截断的那部分也能搜到。 */
+    const bar='<div class="ds-bar"><div class="rw-filters">'
+      +'<input type="search" data-tool-query aria-label="搜索工具"'
+      +' placeholder="搜索工具名称或用途" value="'+esc(SKIN_TOOLQ)+'">'
+      +'<span class="ds-count" data-tool-count aria-live="polite"></span>'
+      +'</div></div>';
+    return page(title('工具')+bar+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
       const heading=esc(toolTaxonomy[tools[0].key]?.group||name);
       return '<section aria-label="'+heading+'"><h2>'+heading+'</h2>'
         +'<div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
-    }).join('')+'</div>');
+    }).join('')+'</div>'
+    +'<p class="hint" data-tool-empty hidden></p>');
   };
   /* mvp-review.js 里是 V.shelf=toolShelf，按引用存的——
      只改函数名，路由还指着旧的那个。这一行才是真正换上去。 */
   if(typeof V!=='undefined')V.shelf=toolShelf;
+}
+
+/* 筛选直接在 DOM 上做，不重绘整页：重绘会把输入框的焦点和光标位置弄丢，
+   而且这一页每张卡都是一次布局。 */
+let SKIN_TOOLQ='';
+function skinToolFilter(){
+  const host=document.querySelector('#view .rw-tool-groups');
+  if(!host)return;
+  const q=SKIN_TOOLQ.trim().toLowerCase();
+  let shown=0,total=0;
+  host.querySelectorAll('section').forEach(sec=>{
+    let any=false;
+    sec.querySelectorAll('.rw-tool-card').forEach(c=>{
+      total++;
+      const hit=!q||c.textContent.toLowerCase().includes(q);
+      c.hidden=!hit;
+      if(hit){any=true;shown++}
+    });
+    sec.hidden=!any;
+  });
+  /* 条数只在筛的时候说：没筛的时候写「共 8 个」是填位置，数一眼就知道 */
+  const count=document.querySelector('[data-tool-count]');
+  if(count)count.textContent=q?('显示 '+shown+' / '+total+' 个'):'';
+  const empty=document.querySelector('[data-tool-empty]');
+  if(empty){
+    empty.hidden=!(q&&!shown);
+    if(!empty.hidden)empty.textContent='没有名称或用途里带「'+SKIN_TOOLQ.trim()+'」的工具。';
+  }
+}
+document.addEventListener('input',e=>{
+  if(!e.target.matches||!e.target.matches('[data-tool-query]'))return;
+  SKIN_TOOLQ=e.target.value;
+  skinToolFilter();
+});
+/* 离开这一页时把关键词清掉：下次进来应该看到全部工具，
+   而不是上次搜剩下的那一张 */
+if(typeof go==='function'){
+  const skinPrevGo=go;
+  go=function(route){
+    if(route!=='shelf')SKIN_TOOLQ='';
+    return skinPrevGo.apply(this,arguments);
+  };
 }
 /* 整张卡可点：键盘也要能进去 */
 document.addEventListener('keydown',e=>{

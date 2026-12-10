@@ -988,3 +988,10 @@ html[data-mvp-skin] .rw-filters .rw-btn{
 /* 批量任务那条：搜索框 37 高、状态下拉 32 高、两者还差 2px 基线。
    统一之后一条线上三件东西齐平。 */
 html[data-mvp-skin] .rw-filters{align-items:center}
+
+/* 工具页的搜索框：和「我的文件」同一条规矩——贴左，和下面的卡片网格对齐 */
+html[data-mvp-skin] .rw-tool-groups section[hidden]{display:none}
+html[data-mvp-skin] .ds-count{
+  font-size:.8125rem;color:var(--ink-4);
+  font-family:var(--num);font-variant-numeric:tabular-nums;
+}
