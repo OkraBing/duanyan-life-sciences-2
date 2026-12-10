@@ -6842,6 +6842,125 @@ html[data-mvp-skin] .cot-s.is-key .ic-s{color:var(--zhu)}
   html[data-mvp-skin] *{transition-duration:.01ms!important}
 }
 
+/* ── 11 数据库页：把五行壳压成两行 ──────────────────────────
+   原来是：标题 / 一级页签 / 二级页签 / 搜索 / 批量条 / 表，
+   真内容在第六行才开始，第一屏全是壳。
+   三处改动：
+     1 二级页签换成和一级同一种语言（文字 + 下划线），
+       不要那个灰底胶囊——同一页上两种页签样式是最刺眼的不一致
+     2 二级页签和搜索并到一行，左标签右搜索
+     3 批量条只在选中了东西之后出现。三个永远点不动的灰按钮
+       既不能用又占一行，可发现性由每行的勾选框负责，不由它负责 */
+html[data-mvp-skin] .ds-bar{
+  display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap;
+  margin:var(--s5) 0 var(--s4);border-bottom:1px solid var(--line-2);
+}
+html[data-mvp-skin] .ds-bar .dataset-sections{
+  margin:0;padding:0;background:transparent;border-radius:0;gap:var(--s5);
+}
+html[data-mvp-skin] .ds-bar .dataset-sections button{
+  padding:0 0 9px;border-radius:0;color:var(--ink-4);font-size:.875rem;
+}
+html[data-mvp-skin] .ds-bar .dataset-sections button:hover{color:var(--ink-2);background:transparent}
+html[data-mvp-skin] .ds-bar .dataset-sections [aria-selected=true]{
+  background:transparent;color:var(--ink);font-weight:600;
+  box-shadow:inset 0 -2px 0 var(--ink);
+}
+html[data-mvp-skin] .ds-bar .rw-filters{margin:0 0 7px auto;gap:var(--s2)}
+html[data-mvp-skin] .ds-bar .rw-filters input{width:14rem}
+/* 批量条：没选东西就不占地方 */
+html[data-mvp-skin] .rw-bulk.is-idle{display:none}
+html[data-mvp-skin] .rw-bulk{
+  background:var(--zhu-soft);border-radius:10px;margin-bottom:var(--s4);
+}
+html[data-mvp-skin] .rw-bulk>span:first-child{color:var(--zhu);font-weight:600}
+
+/* ── 12 数据库表格：把列宽定下来 ────────────────────────────
+   原来列宽全交给浏览器自动分配，结果是：
+     · 文件名列拿了 450px 去装 8 个字
+     · 导入来源列被挤到折三行，行高撑到 140px
+     · 「版本」两个字被劈成上下两行
+     · 行高参差不齐，一眼看过去很乱
+   三个页签的列数不一样（6 / 7 / 6），所以按页签分别定。 */
+html[data-mvp-skin] [data-dataset-body] table{table-layout:fixed;width:100%}
+html[data-mvp-skin] [data-dataset-body] th{white-space:nowrap}
+html[data-mvp-skin] [data-dataset-body] thead tr,
+html[data-mvp-skin] [data-dataset-body] thead th{background:transparent}
+html[data-mvp-skin] [data-dataset-body] td{
+  padding-top:11px;padding-bottom:11px;vertical-align:top;line-height:1.6;
+}
+html[data-mvp-skin] [data-dataset-body] td:first-child,
+html[data-mvp-skin] [data-dataset-body] th:first-child{width:42px}
+
+/* 文件导入：名称 / 格式 / 版本 / 来源 / 状态 / 操作 */
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(3){width:7.5rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(4){width:4rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(5){width:14.5rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(6){width:9.5rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(7),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(7){width:12rem}
+
+/* 个人收藏：名称 / 简介 / 序列 / 来源 / 操作 */
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(2),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(2){width:15rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4){width:13rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(5){width:11rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(6){width:13rem}
+
+/* 任务结果：名称 / 来源运行 / 版本 / 状态 / 操作 */
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(3){width:10rem}
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(4){width:4rem}
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(5){width:8rem}
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(6){width:13rem}
+
+/* 操作列：三个链接之间要有气口，最后一个不贴右边缘 */
+html[data-mvp-skin] [data-dataset-body] .favorite-actions{
+  display:flex;flex-wrap:wrap;gap:4px var(--s3);
+}
+html[data-mvp-skin] [data-dataset-body] .favorite-actions .rw-btn{padding:0}
+/* 长内容折行，但不许把表撑破 */
+html[data-mvp-skin] [data-dataset-body] td{overflow-wrap:anywhere}
+
+/* 文件名优先在下划线和点处断行，不要从单词中间劈开
+   （「zebrafish_larvae_behavio / r.nwb」这种）。 */
+html[data-mvp-skin] [data-dataset-body] td:nth-child(2){
+  overflow-wrap:break-word;word-break:normal;
+}
+
+/* ── 13 工具卡：链接横排、英文名单独一行 ────────────────────
+   卡的内层是 flex column，所以「查看详情」「添加到对话」被竖着堆起来——
+   两个四字链接竖排，既占地方又看不出是并列的动作。
+   改成块级流，按钮回到行内，自然横排。 */
+html[data-mvp-skin] .rw-tool-card>div{display:block}
+html[data-mvp-skin] .rw-tool-card .rw-discipline{
+  font-size:.6875rem;color:var(--ink-4);margin-bottom:5px;
+}
+html[data-mvp-skin] .rw-tool-card h3{margin:0 0 var(--s2);line-height:1.4}
+html[data-mvp-skin] .rw-tool-card p{
+  margin:0 0 var(--s4);font-size:.8125rem;color:var(--ink-3);line-height:1.65;
+}
+html[data-mvp-skin] .rw-tool-card .rw-btn{
+  display:inline-block;margin:0 var(--s4) 0 0;padding:0;
+}
+html[data-mvp-skin] .rw-tool-card .rw-btn:last-child{margin-right:0}
+/* 英文名单独一行，小一档、压灰——中英并排时括号一换行就孤立在行首 */
+html[data-mvp-skin] .tool-bilingual{display:block}
+html[data-mvp-skin] .tool-bilingual small{
+  display:block;font-size:.75rem;color:var(--ink-4);font-weight:400;margin-top:2px;
+}
+html[data-mvp-skin] .rw-tool-grid{align-items:start}
+
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -36506,6 +36625,37 @@ if(typeof paintChatGroups==='function'){
     const r=skinPrevGroups.apply(this,arguments);
     skinPaint(document.getElementById('chatGroups'));
     return r;
+  };
+}
+
+
+/* ── 4 数据库页的壳：二级页签和搜索并行，批量条按需出现 ───────
+   只做两处字符串外科手术，不碰 dataset-workspace.js 本体。 */
+if(typeof datasetWorkspace==='function'){
+  const skinPrevWorkspace=datasetWorkspace;
+  datasetWorkspace=function(){
+    const html=skinPrevWorkspace.apply(this,arguments);
+    return html
+      .replace('<div class="dataset-sections"','<div class="ds-bar"><div class="dataset-sections"')
+      .replace('<div data-dataset-body>',
+               '</div><div data-dataset-body data-ds-section="'+(DBT.section||'favorites')+'">');
+  };
+}
+if(typeof datasetTable==='function'){
+  const skinPrevTable=datasetTable;
+  datasetTable=function(key){
+    const html=skinPrevTable.apply(this,arguments);
+    const idle=!(datasetViews[key]&&datasetViews[key].ids.size);
+    return idle?html.replace('<div class="rw-bulk">','<div class="rw-bulk is-idle">'):html;
+  };
+}
+
+
+/* 英文名改成单独一行后，那对全角括号就多余了（行首一个「（」很难看）。 */
+if(typeof catalogToolName==='function'){
+  const skinPrevCatalog=catalogToolName;
+  catalogToolName=function(v){
+    return skinPrevCatalog(v).replace('<small>（','<small>').replace('）</small>','</small>');
   };
 }
 

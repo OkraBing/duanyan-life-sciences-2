@@ -119,4 +119,35 @@ if(typeof paintChatGroups==='function'){
   };
 }
 
+
+/* ── 4 数据库页的壳：二级页签和搜索并行，批量条按需出现 ───────
+   只做两处字符串外科手术，不碰 dataset-workspace.js 本体。 */
+if(typeof datasetWorkspace==='function'){
+  const skinPrevWorkspace=datasetWorkspace;
+  datasetWorkspace=function(){
+    const html=skinPrevWorkspace.apply(this,arguments);
+    return html
+      .replace('<div class="dataset-sections"','<div class="ds-bar"><div class="dataset-sections"')
+      .replace('<div data-dataset-body>',
+               '</div><div data-dataset-body data-ds-section="'+(DBT.section||'favorites')+'">');
+  };
+}
+if(typeof datasetTable==='function'){
+  const skinPrevTable=datasetTable;
+  datasetTable=function(key){
+    const html=skinPrevTable.apply(this,arguments);
+    const idle=!(datasetViews[key]&&datasetViews[key].ids.size);
+    return idle?html.replace('<div class="rw-bulk">','<div class="rw-bulk is-idle">'):html;
+  };
+}
+
+
+/* 英文名改成单独一行后，那对全角括号就多余了（行首一个「（」很难看）。 */
+if(typeof catalogToolName==='function'){
+  const skinPrevCatalog=catalogToolName;
+  catalogToolName=function(v){
+    return skinPrevCatalog(v).replace('<small>（','<small>').replace('）</small>','</small>');
+  };
+}
+
 }
