@@ -1,19 +1,29 @@
 # 端砚 · 生命科学 v3.7 原型
 
-[在线打开 MVP 版](https://okrabing.github.io/duanyan-life-sciences-v3/) · [在线打开完整版](https://okrabing.github.io/duanyan-life-sciences-v3/full/) · [GitHub Release v3.7](https://github.com/OkraBing/duanyan-life-sciences-v3/releases/tag/v3.7)
+[在线打开 MVP 版](https://okrabing.github.io/duanyan-life-sciences-2/) · [在线打开完整版](https://okrabing.github.io/duanyan-life-sciences-2/full/) · [GitHub Release v3.7](https://github.com/OkraBing/duanyan-life-sciences-2/releases/tag/v3.7)
 
 ## v3.7 更新
 
 - **统一科研界面。** 延续灰白底色、墨色文字和蓝色操作色，统一两版原型的导航、字号、间距、表格、筛选控件和弹窗样式，改善数字对齐和次要文字对比度。
 - **重整 MVP 工作台与任务入口。** 集中展示定时计划、批量任务、异常待处理项和文件导入进度。可以从工作台进入异常筛选、任务详情和执行记录。定时文献周报演示可查看历史结果、手动运行、暂停和恢复。
 - **改善科研对话。** 调整历史分组和新建对话入口，完善对话内检索、产出文件面板和消息分享预览。场景快捷提示与工具入口在新对话中集中展示。
-- **改善数据库与文件预览。** 公共评测集支持浏览并抽样查看；文件列表可以搜索、批量选择并从操作栏打开序列或专用数据预览。单细胞预览支持切换表达层、翻页和展开注释。
+- **改善数据库与文件预览。** 公共评测集支持浏览并抽样查看；文件列表可以搜索、批量选择并从操作栏打开序列或专用数据预览。单细胞预览支持切换表达层、翻页和展开注释。综合检索新增 ENA 和 NCBI SRA 来源，并补充条目预览和本地下载入口。
 - **提高评测和科研图表的可读性。** 优化虚拟细胞榜单的留出场景切换、基线对比和模型选择，统一实验图表的颜色表达，改善表达分布图的图例、键盘读数和指标标注。
-- **补充页面验收资料。** 现有验收记录覆盖 MVP 版 50 个、完整版 40 个注册入口，以及三种桌面窗口宽度下的代表性交互。[查看截图对照与验证结果](https://okrabing.github.io/duanyan-life-sciences-v3/v3-review.html)。
+- **补充页面验收资料。** 现有验收记录覆盖 MVP 版 50 个、完整版 40 个注册入口，以及三种桌面窗口宽度下的代表性交互。[查看截图对照与验证结果](https://okrabing.github.io/duanyan-life-sciences-2/v3-review.html)。
+
+## v3.6.1 更新 · 外部数据库综合检索
+
+[下载 v3.6.1 发布包](https://github.com/OkraBing/duanyan-life-sciences-2/releases/download/v3.6.1/duanyan-life-sciences-v3.6.1.zip)
+
+- 在「数据库 → 综合检索」输入基因名、条目编号、官方条目链接或英文关键词，可查询 UniProtKB 的蛋白质记录和 NCBI Gene 的基因记录。试搜 `HBA1`，再点来源标签分别查看两类结果。结果区标明各来源的在线响应或示例状态。
+- 每条结果都可以收藏到「个人收藏」、下载到「文件导入」、引用官方链接到对话，或打开官方详情。蛋白质下载为 FASTA，基因条目保存为摘要 JSON。
+- 从新对话的「数据检索 → 外部数据库检索」可以用自然语言发起同一查询。历史对话「查找人血红蛋白 α 链」演示了如何关联阅读蛋白质 P69905 与基因 HBA1、HBA2。
+
+在 Windows 上解压发布包，双击「启动生命科学原型.cmd」即可打开。启动器需要 Python 3，实时检索需要联网。
 
 ## v3.6 更新
 
-[打开 v2 仓库的历史原型](https://okrabing.github.io/duanyan-life-sciences-2/) · [下载 v3.6 发布包](https://github.com/OkraBing/duanyan-life-sciences-2/releases/tag/v3.6)
+[下载 v3.6 发布包](https://github.com/OkraBing/duanyan-life-sciences-2/releases/tag/v3.6)
 
 - **虚拟细胞评测榜单。** 从「专家工具 → 虚拟细胞 → 扰动预测评测榜单」进入，在细胞系、供体、遗传扰动和化学扰动四类任务间切换。榜单列出作者公布的九种方法的平均名次，支持逐项查看与三种基线的差距。[VCBench 成绩来源](https://github.com/maoxinjie/VCBench-demo/blob/main/assets/results/core-mean-ranks.csv)
 - **提交评测与查看结果。** 选择已接入的外部模型和指标，生成批量任务，在运行详情查看各项进度、预览成绩和下载 CSV。本地演示通过固定输入计算结果，不调用外部模型；论文榜单独立展示。
@@ -60,7 +70,7 @@ python -m http.server 8767 --directory docs
 ## 历史版本说明
 ## v3 和 v2 的区别
 
-v2 在 [duanyan-life-sciences-2](https://github.com/OkraBing/duanyan-life-sciences-2)。
+早期 v2 原型发布于本仓库，历史版本可在 Releases 中查看。
 v3 从 v2 的 `5249224` 分出来，第一刀砍在课题详情：
 
 1. **页头的目标从一行灰字变成规格书。** 每条目标带它现在有多少证据，
