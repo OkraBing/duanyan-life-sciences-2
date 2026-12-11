@@ -6,7 +6,7 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出文件面板" aria-label="打开产出文件面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出物面板" aria-label="打开产出物面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
 
 };
 const previousSnap=keepSnap;

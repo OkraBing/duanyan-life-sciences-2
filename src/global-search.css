@@ -40,7 +40,7 @@
 @media(max-width:760px){#side .gs-trigger{width:auto;margin:0 8px;flex:0 0 auto}}
 /* 整条搜索栏就是输入框，不再给里面的 input 套一圈全站的焦点环 */
 .gs-dlg .gs-input,.gs-dlg .gs-input:focus,.gs-dlg .gs-input:focus-visible{outline:none!important;box-shadow:none!important;border:0!important;background:transparent!important;padding:0!important;min-height:0!important}
-.gs-dlg .gs-bar:focus-within{box-shadow:inset 0 -2px 0 var(--dry)}
+.gs-dlg .gs-bar:focus-within{border-bottom-color:var(--line-2)}
 /* 情境入口的小控件 */
 .ce-inline{font-size:12px;padding:0;border:0;background:none;color:var(--dry-ink);cursor:pointer}
 .ce-inline:hover{text-decoration:underline}

@@ -10,7 +10,7 @@
 (function(){
   if(typeof runState!=='object'||!runState)return;
   runState.collection||={};
-  const seed=(id,d)=>{if(!runState.collection[id])runState.collection[id]=d};
+  const seed=(id,d)=>{if(!runState.collection[id]&&!runState.removedFiles?.favorites?.includes(id))runState.collection[id]=d};
 
   seed('fav-P69905',{
     name:'人血红蛋白 α 链',kind:'蛋白质',

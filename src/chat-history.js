@@ -116,6 +116,21 @@ const replyIcons={
   share:'<path d="m14 3 7 6-7 6v-4c-6 0-9 3-11 8 0-8 3-12 11-12z"/>',
   more:'<circle cx="4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="20" cy="12" r="1"/>'
 };
+function userCopyButton(index,session){
+  return `<button type="button" class="user-copy" data-user-copy="${index}" data-session="${esc(session)}" aria-label="复制输入" title="复制输入"><svg viewBox="0 0 24 24" aria-hidden="true">${replyIcons.copy}</svg></button>`;
+}
+document.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-user-copy]');
+  if(!button)return;
+  const message=CONV[button.dataset.session]?.[Number(button.dataset.userCopy)];
+  if(message?.role!=='me')return;
+  try{
+    await navigator.clipboard.writeText(message.text);
+    toast('已复制输入');
+  }catch{
+    toast('复制失败，请检查剪贴板权限');
+  }
+});
 function replyToolbar(message,index){
   const actions=[['copy','复制回复'],['up','有帮助'],['down','没有帮助'],['share','分享回复'],['more','更多操作']];
   return '<div class="reply-actions" role="group" aria-label="回复操作" data-reply-index="'+index+'">'+actions.map(([key,label])=>{
@@ -127,7 +142,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-reply-action]');if(!b)return;
   const bar=b.closest('.reply-actions'),message=convOf()[Number(bar.dataset.replyIndex)];
   if(!message||message.role!=='ai')return;
-  const text=bar.parentElement.querySelector('.turn-p')?.innerText||message.text;
+  const text=bar.closest('.turn-b')?.querySelector('.turn-p')?.innerText||message.text;
   const action=b.dataset.replyAction;
   try{
     if(action==='copy'){await navigator.clipboard.writeText(text);toast('已复制回复');}
@@ -139,10 +154,8 @@ document.addEventListener('click',async e=>{
     if(action==='share'){
       window.openThreadShare?.(Number(bar.dataset.replyIndex));
     }
-    if(action==='more')menu(b,'<button class="menu-i" data-pick="feedback">提交反馈</button><button class="menu-i" data-pick="download">下载回复文本</button>',choice=>{
-      if(choice==='feedback')return openReplyFeedback(b,message);
-      const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
-      const a=document.createElement('a');a.href=url;a.download='对话回复.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if(action==='more')menu(b,'<button class="menu-i" data-pick="feedback">提交反馈</button>',choice=>{
+      if(choice==='feedback')openReplyFeedback(b,message);
     });
   }catch(error){if(error.name!=='AbortError')toast('操作未完成，请检查浏览器权限后重试');}
 });

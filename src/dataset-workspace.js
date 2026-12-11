@@ -8,7 +8,7 @@ function syncChatImports(){
       if(message.role!=='me'||!message.fastaFiles)return;
       fastaFiles.forEach(([name,mb],slot)=>{
         const id=['chat-upload',session,index,slot].join(':');
-        if(files.some(f=>f.id===id))return;
+        if(files.some(f=>f.id===id)||runState.removedFiles?.imports?.includes(id))return;
         files.push({id,name,session,mb,demoFile:'crop_demo_'+String.fromCharCode(65+slot)+'.fasta',body:'>material_'+String.fromCharCode(65+slot)+' synthetic UI fixture\n'+['ACGT','TGCA','CATG'][slot].repeat(16)+'\n'});added=true;
       });
     });
@@ -43,7 +43,7 @@ function datasetRows(key){
       if(/\.(fa|faa|fna|fasta)$/i.test(name))tools=btn('预览','openSequenceFile',id,'link');
       if(fastaExamples.some(example=>example.id===id))cells[3]='内置示例';
     }else{
-      cells=[btn(name,'run',r.id,'link'),btn(r.id,'run',r.id,'link'),esc(ref.version),tag(r.state)];
+      cells=[btn(name,'run',r.id,'link'),btn(r.name?.trim()||'未命名任务','run',r.id,'link'),esc(ref.version),tag(r.state)];
       tools=btn('预览',r.virtualCell?'run':'output',r.id,'link');
     }
     return {id,ref,file,version,r,name,unavailable,cells,tools,search:[id,name,ref.name,detail,d?.tags,d?.source,SESSIONS.find(s=>s.id===session)?.title,format].join(' ').toLowerCase()};

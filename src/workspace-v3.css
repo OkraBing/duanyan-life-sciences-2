@@ -2,7 +2,7 @@
    Scientific colour scales and semantic warning colours remain local to their figures. */
 :root {
   --workspace-gutter:clamp(20px,2.6vw,44px);
-  --workspace-heading:clamp(23px,1.7vw,28px);
+  --workspace-heading:var(--type-page-size);
   --workspace-radius:10px;
   --workspace-key:var(--dry-ink);
   --workspace-rule:var(--line);
@@ -38,14 +38,14 @@ html #side .nav:is(.is-on,.active,[aria-current=page]){color:var(--dry-ink)!impo
 #view :is(.page,.settings-layout,.st-layout,.ms-shell,.pjx){min-width:0;color:var(--ink)}
 html[data-mvp-skin] #view .rw-page{max-width:1512px!important;padding:30px var(--workspace-gutter) 56px!important}
 #view :is(.rh-header,.pg-hd,.iteration-head,.lv-head,.al-page-head,.rs-header,.rw-head) h1 {
-  color:var(--ink);font-size:var(--workspace-heading)!important;font-weight:650!important;line-height:1.35!important;letter-spacing:-.025em!important
+  color:var(--ink);font-size:var(--workspace-heading)!important;font-weight:var(--type-semibold)!important;line-height:var(--type-page-line)!important;letter-spacing:-.025em!important
 }
 #view :is(.rw-head,.pg-hd,.iteration-head,.rh-header){row-gap:10px}
 #view :is(.rw-panel,.rw-overview,.rw-run-card,.scard,.dcard,.device-card,.lv-exp,.rh-project,.rd-plan,.rd-batch,.rd-summary,.rs-form-card){
   background:var(--surface);border:1px solid var(--workspace-rule);border-radius:var(--workspace-radius);box-shadow:none
 }
 html[data-mvp-skin] #view .rw-panel>h2,#view :is(.rd-heading,.rh-project-toolbar,.lv-exp) h2{
-  font:650 17px/1.45 var(--sans);letter-spacing:0;color:var(--ink);margin:0 0 8px;text-transform:none
+  font:var(--type-section);letter-spacing:0;color:var(--ink);margin:0 0 8px;text-transform:none
 }
 #view .rw-panel>p{line-height:1.75;color:var(--ink-2)}
 #view :is(.rw-panel,.rs-form-card) + :is(.rw-panel,.rs-form-card){margin-top:16px}
@@ -73,7 +73,7 @@ html dialog[open]{max-height:calc(100dvh - 48px);overscroll-behavior:contain;scr
 dialog::backdrop{background:rgb(24 34 46 / .32)}
 #view :is(.rw-empty,.empty,.rs-empty){color:var(--ink-3);line-height:1.7;text-wrap:pretty}
 #view .rw-chat-title{padding-block:10px;border-bottom:1px solid var(--line-2);color:var(--ink)}
-html[data-mvp-skin] #view .chat-flow .turn-ai .turn-p{max-width:min(100%,72ch);font:400 15px/1.85 var(--sans);color:var(--ink-2)}
+html[data-mvp-skin] #view .chat-flow .turn-ai .turn-p{max-width:none;font:var(--type-body);color:var(--ink-2)}
 #view .turn-ai .turn-p :is(strong,b){color:var(--ink)}
 #view .turn-ai .turn-p :is(ul,ol){padding-inline-start:1.65em}
 #view .turn-ai .turn-p li+li{margin-top:.45em}
@@ -84,7 +84,7 @@ html[data-mvp-skin] #view .chat-flow .turn-ai .turn-p{max-width:min(100%,72ch);f
 #view .research-desk{gap:22px}
 #view .rd-summary{padding-block:15px}
 #view .rd-stat{gap:12px}
-#view .rd-stat b{font-size:28px;letter-spacing:-.025em}
+#view .rd-stat b{font-size:var(--type-page-size);letter-spacing:-.025em}
 #view .rd-stat-link:hover{background:var(--dry-soft);border-radius:6px}
 #view .rd-heading{margin-bottom:10px}
 #view .rd-heading h2{margin:0}

@@ -182,9 +182,9 @@ button,input,select,textarea{font:inherit;color:inherit}
    标记原先兼着「展开侧栏」的职责，于是点 logo 回不了首页。拆开：
    logo 永远回首页，折叠键常驻（折叠态也不藏）。 */
 .brand-home{display:flex;align-items:center;gap:var(--s3);min-width:0;
-  border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;
+  border:0;background:transparent;color:inherit;text-align:left;
   padding:5px;margin:-5px;border-radius:10px;transition:background .12s}
-.brand-home:hover{background:var(--surface-2)}
+
 .brand-mark{width:26px;height:1.625rem;flex:0 0 26px;background:transparent;color:var(--ink);
   display:grid;place-items:center;border-radius:var(--r1)}
 /* 展开态：品牌标记不可点，折叠键在右边；
@@ -1835,9 +1835,7 @@ body[data-route="chat"] #view{padding-bottom:0}
 .qk-ic svg{width:0.8125rem;height:0.8125rem}
 @media(max-width:640px){.greet{font-size:1.875rem!important}.qks{gap:6px}.qk{font-size:.75rem;min-height:1.875rem}}
 
-.chat-ask::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--s5));
-  height:var(--s5);background:linear-gradient(to bottom,transparent,var(--paper));
-  pointer-events:none}
+
 
 /* 产出条：贴在输入框上方，收起时只有一行，不抢对话的地方。 */
 .chat-empty{gap:var(--s3);padding:var(--s7) 0 var(--s5);max-width:52ch}
@@ -2184,16 +2182,21 @@ tbody tr.is-me>td{background:var(--dry-soft);font-weight:600}
   box-shadow:0 0 0 1px var(--line)}
 @media (max-width:40rem){#main{border-radius:0}}
 .brand{padding:var(--s5) var(--s4) var(--s4)}
-.brand-home:hover{background:var(--surface-3)}
+
 /* 标记用主墨色，不跟着按钮继承 --ink-2：它是品牌标记，不是一行次级文字 */
 .brand-mark{width:1.875rem;height:1.875rem;flex:0 0 1.875rem;border-radius:0;color:var(--ink)}
 .brand-mark svg{display:block;width:1.875rem;height:1.875rem}
 /* 一滴墨，里面是双螺旋的留白；旁边一点朱砂。 */
 /* 新标记是单色的：两个形状都跟着 .brand-mark 的 color 走，反白时不用换一份 */
 .bm-a,.bm-b{fill:currentColor}
-.brand-n{font-size:1.125rem;line-height:1.15;
-  font-weight:700;color:var(--ink);letter-spacing:.04em}
-.brand-s{font-size:0.6875rem;line-height:1.2;color:var(--ink-3);letter-spacing:.12em;font-weight:500}
+#side .brand-home{column-gap:7px}
+#side .brand-home .brand-mark{display:grid;place-items:center;box-sizing:border-box;
+  flex:0 0 24px;width:24px;height:24px;padding:0;border-radius:6px;box-shadow:none}
+#side .brand-home .brand-mark svg{width:22px;height:22px}
+.brand-wordmark{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap;
+  font-size:1rem;line-height:1.25;letter-spacing:0;color:var(--ink)}
+.brand-n{font-weight:700}
+.brand-s{font-weight:400}
 .nav-group .lbl{color:var(--ink-4);letter-spacing:.08em;font-weight:500}
 .nav{min-height:2.0625rem;border-radius:.5rem;font-size:0.8125rem;font-weight:450}
 .nav svg{flex:0 0 1rem;width:1rem;height:1rem;opacity:.8}
@@ -3102,13 +3105,17 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 .task-bulk{margin:0 0 12px}.task-record{border-bottom:1px solid var(--line);padding:12px 0;flex-wrap:wrap}.task-record button{margin-right:auto}
 .task-page [hidden]{display:none!important}
 @container(max-width:620px){.task-grid{grid-template-columns:minmax(0,1fr)}}
+/* @include typography.css */
 /* @include workspace-v3.css */
+/* @include thread-workspace.css */
+/* @include codex-chat.css */
+/* @include product-system.css */
 </style>
 
 <div id="app">
   <aside id="side" aria-label="主导航">
     <div class="brand">
-      <button class="brand-home" type="button" data-act="gohome" aria-label="回到首页" title="回到首页">
+      <div class="brand-home">
         <span class="brand-mark">
           <!-- 2026-11-30 换成用户给的标记：一圈融在一起的圆珠，右侧脱出一个独立小圆。
                viewBox 用图形真实包围盒（居中在画布中心，边长 2540），
@@ -3118,11 +3125,11 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
             <path class="bm-a" fill="currentColor" d="M3018.92 2595.61 A290.05 290.05 0 0 1 2649.61 3009.48 A487.17 487.17 0 0 0 2050.65 3167.17 A362.59 362.59 0 0 1 1418.41 2824.15 A203.83 203.83 0 0 0 1222.93 2546.73 A371.98 371.98 0 0 1 1121.27 1814.39 A223.30 223.30 0 0 0 1243.95 1462.86 A315.24 315.24 0 0 1 1716.27 1047.63 A162.83 162.83 0 0 0 1986.59 978.42 A280.74 280.74 0 0 1 2535.99 1046.36 A198.62 198.62 0 0 0 2804.79 1223.16 A233.46 233.46 0 0 1 3072.06 1584.44 A199.07 199.07 0 0 0 3050.99 1794.59 A19.82 19.82 0 0 1 3036.93 1822.84 A230.46 230.46 0 0 0 2997.99 1833.86 A19.82 19.82 0 0 1 2971.30 1817.97 A176.89 176.89 0 0 0 2835.43 1669.05 A233.46 233.46 0 0 1 2654.32 1430.15 A156.36 156.36 0 0 0 2411.36 1292.51 A280.74 280.74 0 0 1 2035.19 1232.95 A127.07 127.07 0 0 0 1808.89 1300.32 A315.24 315.24 0 0 1 1514.28 1586.74 A158.58 158.58 0 0 0 1431.07 1873.50 A371.98 371.98 0 0 1 1487.86 2425.56 A120.48 120.48 0 0 0 1621.67 2618.59 A362.59 362.59 0 0 1 2069.59 2772.31 A224.67 224.67 0 0 0 2485.03 2696.97 A290.05 290.05 0 0 1 2742.25 2457.37 A228.21 228.21 0 0 0 2944.79 2267.94 A19.82 19.82 0 0 1 2973.49 2253.63 A230.46 230.46 0 0 0 3019.52 2271.64 A19.82 19.82 0 0 1 3030.41 2302.33 A266.04 266.04 0 0 0 3018.92 2595.61 Z"/>
             <circle class="bm-b" fill="currentColor" cx="3079.97" cy="2049.25" r="174.98"/>
           </svg></span>
-        <span class="nav-tx col" style="gap:2px;align-items:flex-start">
+        <span class="nav-tx brand-wordmark">
           <strong class="brand-n">端砚</strong>
           <span class="brand-s">生命科学</span>
         </span>
-      </button>
+      </div>
       <button class="btn btn-gh btn-ic side-toggle" type="button" data-act="side"></button>
     </div>
     <!-- 导航分组单独滚动，这样矮屏下「设置」和账号行不会被挤出可视区（见 navigation.css #navScroll）。 -->
@@ -4179,7 +4186,7 @@ function paintNav(force){
         host.appendChild(l)}
       items.forEach(([id,label,d,why])=>{
         const b=document.createElement('button');b.type='button';b.className='nav';
-        b.dataset.navid=id;b.setAttribute('aria-label',why||label);
+        b.dataset.navid=id;b.setAttribute('aria-label',id==='data'||id==='shelf'?label:(why||label));
         b.innerHTML=`<svg width="16" height="16" style="width:1.0625rem;height:1.0625rem" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="nav-tx">${label}</span>`;
         b.onclick=()=>{
           /* 「新建对话」要真的开一段新的。原先它只是 go('chat')，
@@ -4266,15 +4273,16 @@ function sessMenu(btn,id){
     <span class="ck"></span><span><span class="nm">${n}</span></span></button>`;
   /* 第二版：「继续对话」去掉——点对话本身就是继续。改绑项目不再关掉菜单再开一个，
      而是在菜单右边展开课题列表，选完即生效。 */
-  menu(btn,'<div class="menu-l">对话</div>'
+  const taskRows=window.threadScheduleMenu?.(id,row)||'';
+  menu(btn,'<div role="group" aria-labelledby="sess-conversation-label"><div class="menu-l" id="sess-conversation-label">对话</div>'
     +(window.DY_MVP?row('group','移至分组'):`<button class="menu-i has-sub" type="button" data-sess-sub aria-haspopup="menu" aria-expanded="false">
        <span class="ck"></span><span><span class="nm">${x.pid?'改绑项目':'添加到项目'}</span></span><span class="sub-car" aria-hidden="true">›</span></button>`)
     +row('pin',x.pin?'取消置顶':'置顶')
     +row('rename','重命名')
-    +(window.threadScheduleMenu?.(id,row)||'')
     +'<div class="menu-sep"></div>'
     +`<button class="menu-i is-danger" type="button" data-pick="del">
-       <span class="ck"></span><span><span class="nm">删除</span></span></button>`,
+       <span class="ck"></span><span><span class="nm">删除</span></span></button></div>`
+    +(taskRows?'<div class="menu-sep"></div><div role="group" aria-labelledby="sess-task-label"><div class="menu-l" id="sess-task-label">任务</div>'+taskRows+'</div>':''),
     v=>{
       if(v.startsWith('schedule-'))return window.threadScheduleAction(id,v);
       if(v==='group')return chooseChatGroup(x);
@@ -5246,8 +5254,8 @@ function cardHTML(c){const f=CARD[c.t];
   if(!f)return '';
   if(c._skel)return cardSkel(c);
   const cls='';
-  if(BARE[c.t])return `<div class="kbare${cls}" data-card="${c.id}">${f(c)}</div>`;
-  return `<section class="kard${c.wide?' is-wide':''}${cls}" data-card="${c.id}">${f(c)}</section>`}
+  if(BARE[c.t])return `<div class="kbare${cls}" data-card="${esc(c.id)}" data-kind="${esc(c.t)}">${f(c)}</div>`;
+  return `<section class="kard${c.wide?' is-wide':''}${cls}" data-card="${esc(c.id)}" data-kind="${esc(c.t)}">${f(c)}</section>`}
 
 /* ================= 对话面 =================
    这是产品的主界面。没有功能入口，只有一段对话和它长出来的卡片。 */
@@ -7261,7 +7269,7 @@ V.chat=()=>{
     <div class="chat-flow">
       ${L.map((m,i)=>m.role==='me'
         ? `<div class="turn turn-me"><span class="turn-g" aria-hidden="true">›</span>
-            <div class="turn-b">${userMessageBody(m)}</div></div>`
+            <div class="turn-b">${userMessageBody(m)}</div>${userCopyButton(i,S.sid||'new')}</div>`
         : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
             <div class="turn-b">
               ${window.exampleProcess?window.exampleProcess(m,L):(m.cot?cardHTML(m.cot):'')}
@@ -7269,9 +7277,9 @@ V.chat=()=>{
                 >${replyBody(m)}</div>`:''}
               ${(m.cards||[]).map(cardHTML).join('')}
               ${m.fix==='set'?'<div class="st-offer"><button class="btn st-offer-b" type="button" data-go="set">去配置模型接入</button></div>':''}
-              ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,typeof gsCurrentPid==='function'?gsCurrentPid():''):''}${!m._live&&window.replyToolLabels?window.replyToolLabels(m):''}
+              ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,typeof gsCurrentPid==='function'?gsCurrentPid():''):''}
               ${!m._live&&window.threadFileLinks?window.threadFileLinks(m,i):''}
-              ${window.DY_MVP&&!m._live&&m.text?replyToolbar(m,i):''}
+              <div class="reply-foot">${!m._live&&window.replyToolLabels?window.replyToolLabels(m):''}${window.DY_MVP&&!m._live&&m.text?replyToolbar(m,i):''}</div>
             </div></div>`).join('')}
     </div>
     <div class="chat-ask">${composer()}</div>
@@ -10275,7 +10283,7 @@ V.project=()=>{
       ${L.length?`<div class="pjx-flow">
         ${L.map((m,i)=>m.role==='me'
           ? `<div class="turn turn-me"><span class="turn-g" aria-hidden="true">›</span>
-              <div class="turn-b">${userMessageBody(m)}</div></div>`
+              <div class="turn-b">${userMessageBody(m)}</div>${userCopyButton(i,pjSid(p.id))}</div>`
           : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
               <div class="turn-b">
                 ${window.exampleProcess?window.exampleProcess(m,L):(m.cot?cardHTML(m.cot):'')}
@@ -10409,7 +10417,7 @@ function fileBox(o){
         aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
         stroke-linejoin="round"><path d="M6 9.5 12 15.5 18 9.5"/></svg>`}
     </button>
-    ${o.inline?dlBtn('fbox-dl is-row'):''}
+    ${o.inline||!open?dlBtn('fbox-dl is-row'):''}
     ${open&&!o.inline?`<div class="fbox-b">
       <div class="fbox-pre">${docBody(o)}</div>
       <div class="fbox-f"><span class="fbox-s num">${esc(size)}</span>
@@ -15918,12 +15926,11 @@ V.set=()=>{
   const q=(S.msq||'').trim().toLowerCase();
   const all=MSERIES();
   const shown=(MOCK()&&all.some(x=>!x.builtin))?all.filter(x=>!x.builtin):all;
-  const list=q?shown.filter(x=>(x.label+' '+msSeries(x)+' '+provOf(x.prov).n).toLowerCase().indexOf(q)>=0):shown;
+  const list=q?shown.filter(x=>[x.label,msSeries(x),x.base,...x.models.map(m=>m.name)].join(' ').toLowerCase().includes(q)):shown;
   const act=mActive();
   const row=x=>{
     const pv=provOf(x.prov);
     const n=(x.models||[]).length;
-    const ok=(x.models||[]).filter(m=>m.st==='ok').length;
     const isAct=x.id===act.sid;
     return `<tr>
       <!-- 不用 nmCell：它第二格会渲染成「ID: xxx」，
@@ -15931,20 +15938,15 @@ V.set=()=>{
       <td class="c-nm"><div class="row" style="gap:var(--s3)">
         <span class="prov-mk is-sm" aria-hidden="true">${esc(x.builtin?'端':pv.mk)}</span>
         <div class="col" style="gap:1px;min-width:0">
-          <strong class="t-md">${esc(msSeries(x))}</strong>
-          <span class="t-xs mut2">${x.builtin?'内置':esc(pv.n)}${isAct?'　<span class="c-dry">对话在用</span>':''}</span>
+          <strong class="t-md">${esc(x.label)}</strong>
+          <span class="t-xs mut2">${x.builtin?'内置':esc(x.prov==='custom'?'自定义接入':msSeries(x))}${isAct?'　<span class="c-dry">对话在用</span>':''}</span>
         </div></div></td>
-      <td class="t-sm">${x.builtin?'<span class="mut2">—</span>':esc(x.label)}</td>
-      <td>${msChip(x.st)}</td>
+      <td class="t-sm" style="overflow-wrap:anywhere">${x.models.map(m=>esc(m.name)).join('<br>')||'—'}</td>
       <td class="t-sm num" title="${esc(x.base||'')}"
         style="max-width:18rem;overflow:hidden;text-overflow:ellipsis">${esc(x.base||'—')}</td>
-      <!-- 内置那条没有「已验证」这个概念（密钥在后端），
-           写 0/2 会读成「两个都不通」。只报个数。 -->
-      <td class="t-sm num">${x.builtin?n:(ok+'/'+n)}</td>
+      <td class="t-sm num">${n}</td>
       <td class="t-sm num c-at">${x.builtin?'<span class="mut2">—</span>':esc(x.at||'—')}</td>
       ${acts([
-        {n:'测试',attr:'data-mstest="'+esc(x.id)+'"',tip:'发一次真请求，按结果改授权状态'},
-        {n:'模型管理',attr:'data-msmdl="'+esc(x.id)+'"'},
         x.builtin?{n:'编辑',off:'内置系列不可编辑'}:{n:'编辑',attr:'data-msedit="'+esc(x.id)+'"'},
         x.builtin?{n:'删除',off:'内置系列不可删除'}
                  :{n:'删除',attr:'data-msdel="'+esc(x.id)+'"'}
@@ -15962,131 +15964,90 @@ V.set=()=>{
     </div>
   </div>
   <div class="row wrap" style="gap:var(--s3);align-items:center">
-    <label class="fbar-q"><span class="sr">搜索模型系列</span>${SEARCH_IC}
-      <input id="msq" value="${esc(S.msq||'')}" placeholder="搜索模型系列"></label>
+    <label class="fbar-q"><span class="sr">搜索名称、模型或接口地址</span>${SEARCH_IC}
+      <input id="msq" value="${esc(S.msq||'')}" placeholder="搜索名称、模型或接口地址"></label>
   </div>
 
   <div class="card">
     <div class="tbl-wrap is-list">
       <table aria-label="已接入的模型系列">
         <thead><tr>
-          <th scope="col">模型系列</th><th scope="col">凭证名称</th>
-          <th scope="col">授权状态</th>
-          <th scope="col">接口地址</th><th scope="col">已授权 / 模型数</th>
+          <th scope="col">名称</th><th scope="col">模型名称</th>
+          <th scope="col">接口地址</th><th scope="col">模型数</th>
           <th scope="col">更新时间</th><th scope="col">操作</th>
         </tr></thead>
         <tbody>${list.map(row).join('')||
-          `<tr><td colspan="7"><div class="empty">没有匹配的模型系列。
+          `<tr><td colspan="6"><div class="empty">没有匹配的模型系列。
             <button class="lnk" type="button" data-act="msqclr">看全部</button></div></td></tr>`}</tbody>
       </table>
     </div>
   </div>
 
-  <p class="t-sm mut2" style="max-width:52ch">密钥仅保存在本机，不会随页面或导出文件外传。</p>
-  ${S.msDrawer?msDrawer(S.msDrawer):''}
 </div>`;
 };
 
-/* 系列下的模型列表。照 bootcamp 12.07：右侧抽屉，
-   模型名 | 授权状态 | 编辑删除，底下「添加模型」。
-   多一列「对话用这个」：端砚的对话只走一个模型，得有地方选。 */
-/* 凭证弹窗。照 bootcamp 12.03（主流服务商）/ 12.04（自定义）/
-   12.05（字段校验）/ 12.06（编辑）——四个界面其实是同一个表单的四种状态。
-   API Key 是 password 型，存进 `mk_<id>`，不进系列对象（R5）。
-   编辑时不把已存的密钥回填进 DOM：留空 = 不改。 */
-function msCred(pv,exist){
-  const isEdit=!!exist;
-  const id=isEdit?exist.id:(pv.id+'-'+Math.random().toString(36).slice(2,7));
-  const hasKey=isEdit&&!!MC.keyOf(id);
-  modal(isEdit?('编辑「'+exist.label+'」凭证'):('添加 '+pv.n+' 凭证'),
+function msCred(exist){
+  const hasKey=exist&&!!MC.keyOf(exist.id);
+  const previous=exist?exist.models||[]:[];
+  modal(exist?'编辑模型接入':'接入外部大模型',
     `<div class="col" style="gap:var(--s4)">
-      ${pv.id==='custom'?`<div class="field">
-        <label class="label" for="mcs">系列名称<span class="c-err">　*</span></label>
-        <input id="mcs" class="input" maxlength="30" spellcheck="false"
-          value="${esc(isEdit?(exist.sname||''):'')}" placeholder="组里自己部署的 vLLM">
-        <span class="t-xs mut2">显示在模型系列列表中的名称</span>
-      </div>`:''}
       <div class="field">
-        <label class="label" for="mcn">凭证名称</label>
-        <input id="mcn" class="input" maxlength="50" spellcheck="false"
-          value="${esc(isEdit?exist.label:pv.n)}" placeholder="比如：组里的 ${esc(pv.n)}">
-        <span class="t-xs mut2" data-count="mcn"></span>
+        <label class="label" for="mcn">名称</label>
+        <input id="mcn" class="input" maxlength="50" value="${esc(exist?exist.label:'')}" placeholder="例如：课题组推理服务">
       </div>
       <div class="field">
-        <label class="label" for="mck">API Key<span class="c-err">　*</span></label>
-        <input id="mck" class="input" type="password" autocomplete="off" spellcheck="false"
-          placeholder="${hasKey?'已保存，留空不改':'粘贴 API Key'}">
-        <span class="t-xs mut2">只存在这台机器上，不随页面分发</span>
+        <label class="label" for="mck">API Key</label>
+        <input id="mck" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="${hasKey?'已保存，留空保留原密钥':'输入 API Key'}">
       </div>
       <div class="field">
-        <label class="label" for="mcb">接口地址 (BASE URL)<span class="c-err">　*</span></label>
-        <input id="mcb" class="input num" spellcheck="false"
-          value="${esc(isEdit?exist.base:pv.base)}" placeholder="https://…">
+        <label class="label" for="mcb">接口地址</label>
+        <input id="mcb" class="input" spellcheck="false" aria-describedby="mcbhint" value="${esc(exist?exist.base:'')}" placeholder="https://api.example.com/v1">
+        <span id="mcbhint" class="t-xs mut">仅支持 OpenAI 兼容格式（Chat Completions）。</span>
       </div>
-      <div id="mcerr"></div>
-    </div>`,
-    isEdit?'保存':'确定',()=>{
+      <div class="field">
+        <label class="label" for="mcmodels">模型名称</label>
+        <textarea id="mcmodels" class="input" rows="4" style="height:auto;resize:vertical" spellcheck="false" aria-describedby="mcmodelshint" placeholder="model-a&#10;model-b">${esc(previous.map(m=>m.name).join('\n'))}</textarea>
+        <span id="mcmodelshint" class="t-xs mut">每行填写一个模型名称，与接口使用的模型 ID 一致。</span>
+      </div>
+      <div id="mcerr" class="t-sm c-err" role="alert"></div>
+    </div>`,'保存',()=>{
       const d=document.getElementById('dlg');
-      const nm=(d.querySelector('#mcn').value||'').trim()||pv.n;
-      const k=(d.querySelector('#mck').value||'').trim();
-      const base=(d.querySelector('#mcb').value||'').trim();
-      const err=[];
-      const snEl=d.querySelector('#mcs'), sname=snEl?(snEl.value||'').trim():'';
-      if(snEl&&!sname)err.push('系列名称是必填的');
-      if(!base)err.push('接口地址是必填的');
-      else if(!/^https?:\/\//.test(base))err.push('接口地址要以 http:// 或 https:// 开头');
-      if(!k&&!hasKey)err.push('API Key 是必填的');
-      if(err.length){
-        d.querySelector('#mcerr').innerHTML=
-          `<div class="t-sm c-err">${err.map(esc).join('；')}</div>`;
-        return false;            // 校验不过，弹窗不关，填的东西不丢
+      const read=id=>d.querySelector('#'+id).value.trim();
+      const invalid=(field,msg)=>{
+        d.querySelector('#mcerr').textContent=msg;
+        d.querySelector('#'+field).focus();
+        return false;
+      };
+      const label=read('mcn'),key=read('mck'),address=read('mcb');
+      if(!label)return invalid('mcn','请填写接入名称。');
+      if(!key&&!hasKey)return invalid('mck','请填写 API Key。');
+      let url;
+      try{url=new URL(address)}catch(e){return invalid('mcb','请填写完整的 HTTP 或 HTTPS 接口地址。')}
+      if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)
+        return invalid('mcb','请填写 HTTP 或 HTTPS 接口地址，去掉账号、查询参数和片段。');
+      const base=url.href.replace(/\/+$/,'').replace(/\/chat\/completions$/,'');
+      const addressChanged=exist&&base!==exist.base.replace(/\/+$/,'');
+      if(addressChanged&&!key)return invalid('mck','接口地址已更改，请填写该接口的 API Key。');
+      const names=read('mcmodels').split(/\r?\n/).map(n=>n.trim()).filter(Boolean);
+      if(!names.length)return invalid('mcmodels','请至少填写一个模型名称。');
+      if(names.some(n=>/::|\|/.test(n)))return invalid('mcmodels','模型名称中不能包含 :: 或 |。');
+      if(new Set(names).size!==names.length)return invalid('mcmodels','模型名称重复，请每个模型只填写一行。');
+      const id=exist?exist.id:'custom-'+crypto.randomUUID();
+      const models=names.map(name=>(!key&&!addressChanged&&previous.find(m=>m.name===name))||{name,st:'untested'});
+      const patch={label,base,models,at:nowStamp()};
+      if(key||addressChanged||!exist||previous[0]?.name!==names[0])patch.st='untested';
+      if(!exist||exist.prov==='custom')patch.sname=label;
+      if(exist)msSet(id,patch);
+      else msAdd({id,prov:'custom',...patch});
+      if(key)MC.setKeyOf(id,key);
+      previous.filter(m=>key||!names.includes(m.name)).forEach(m=>MC.setKeyOfM(id,m.name,''));
+      if(exist&&mActive().sid===id){
+        mUse(id,mActive().name);
+        if(patch.st)LS.set('mstat',null);
       }
-      if(isEdit){msSet(id,Object.assign({label:nm,base:base,st:'untested',models:(exist.models||[]).map(m=>({...m,st:'untested',at:null}))},snEl?{sname:sname}:{}));if(mActive().sid===id)LS.set('mstat',null);}
-      else{msAdd({id:id,prov:pv.id,label:nm,sname:sname||undefined,base:base,st:'untested',at:nowStamp(),
-        models:(pv.seed||[]).map(n=>({name:n,st:'untested'}))});}
-      if(k)MC.setKeyOf(id,k);    // 留空 = 不改已存的那把
-      render();
-      toast(isEdit?'已保存，授权状态已重置为未测试':'已接入，请测试连接');
+      d.querySelector('#mck').value='';
+      render();toast(exist?'已保存模型接入':'已接入，可在对话中选择模型');
     });
-}
-
-function msDrawer(sid){
-  const x=msFind(sid);if(!x)return '';
-  const act=mActive();
-  const rows=(x.models||[]).map(m=>{
-    /* 版本号和价目原来在设置页上，重建的时候弄丢了。
-       这是选模型时真要看的两个数，补回来。 */
-    const meta=MODELS[m.name]||null;
-    return `<tr>
-    <td class="t-md"><div class="col" style="gap:1px">
-      <strong>${esc(m.name)}${(!x.builtin&&MC.keyOfM(sid,m.name))
-        ?'　<span class="chip-solid" title="这个模型用它自己的一把密钥，不用系列那一把">独立密钥</span>':''}</strong>
-      ${meta?`<span class="t-xs mut2">${esc(meta.note)}　${esc(meta.ctx)}　${esc(meta.price)}</span>`:''}
-    </div></td>
-    <!-- 操作列照 bootcamp：编辑、删除。「测试」跟着授权状态走——它改的就是这一格。
-         「对话用这个」拿掉了：对话用哪个模型在输入框里按句选。 -->
-    <td><div class="row" style="gap:var(--s2)">${msChip(m.st||(x.builtin?'na':'untested'))}
-      <button class="alnk" type="button" data-msmtest="${esc(sid)}|${esc(m.name)}"
-        title="用这个模型发一次真请求，按结果改它的授权状态">测试</button></div></td>
-    <td><div class="acts">
-      ${x.builtin
-        ?`<button class="alnk" type="button" disabled title="内置系列不可编辑">编辑</button>
-          <button class="alnk" type="button" disabled title="内置系列不可删除">删除</button>`
-        :`<button class="alnk" type="button" data-msmedit="${esc(sid)}|${esc(m.name)}">编辑</button>
-          <button class="alnk" type="button" data-msmdel="${esc(sid)}|${esc(m.name)}">删除</button>`}
-    </div></td></tr>`}).join('');
-  return drawer({title:msSeries(x)+' · 模型管理',close:'msmdl',
-    body:`<div class="col" style="gap:var(--s4)">
-      <div class="tbl-wrap">
-        <table aria-label="${esc(x.label)} 下的模型"><thead><tr><th scope="col">模型名称</th>
-          <th scope="col">授权状态</th><th scope="col">操作</th></tr></thead>
-        <tbody>${rows||`<tr><td colspan="3"><div class="empty">
-          还没有模型。模型名称需与服务商文档一致。
-        </div></td></tr>`}</tbody></table>
-      </div>
-      ${x.builtin?'<p class="t-sm mut2">内置系列的模型由后端提供，不可修改。</p>'
-        :`<button class="btn" type="button" data-msmadd="${esc(sid)}">添加模型</button>`}
-    </div>`});
 }
 
 /* ---------------- 在线推理 ---------------- */
@@ -17307,7 +17268,7 @@ function dressHead(root){
   const p=(root||view).querySelector('.page');
   if(!p||p.classList.contains('rw-page')||p.classList.contains('research-home')||p.classList.contains('wb')||p.classList.contains('rs'))return;
   /* 有的页面自己就写了 .pg-hd（通知、结果），这时只补返回键，不再包一层 */
-  let hd=p.querySelector(':scope > .pg-hd');
+  let hd=p.querySelector(':scope > .pg-hd, :scope > .settings-title');
   if(!hd){
     const K=[...p.children];
     const hi=K.findIndex(n=>n.tagName==='H1'||n.querySelector('h1'));
@@ -17387,13 +17348,10 @@ function render(){
     const st=S.collapsed?'1':'0';
     if(b.dataset.st!==st){
       b.dataset.st=st;
-      /* 不用「面板」那类图形：导航项全是实体图标，再放一个同族的方框，
-         收起之后它就成了第三个入口。双角标不属于任何导航项，
-         而且方向直接说明点下去往哪边动。 */
-      const d=S.collapsed?'M9 7l5 5-5 5M14.5 7l5 5-5 5'   /* 展开：指向外 */
-                         :'M15 7l-5 5 5 5M9.5 7l-5 5 5 5'; /* 折叠：指向内 */
-      b.innerHTML=`<svg width="14" height="14" style="width:0.875rem;height:0.875rem" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      const t=S.collapsed?'展开侧栏':'折叠侧栏';b.setAttribute('aria-label',t);b.title=t;
+      b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M9 4.5v15" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const t=S.collapsed?'显示侧边栏':'隐藏侧边栏';
+      b.setAttribute('aria-label',t);b.title=t;
+      b.setAttribute('aria-controls','side');
       b.setAttribute('aria-expanded',String(!S.collapsed));
     }
 })();
@@ -17555,21 +17513,14 @@ function render(){
     infSave();render()});
   q('#msq',el=>{el.oninput=()=>{S.msq=el.value;
     const k=focusKey(el);render();restoreFocus(k)}});
-  q('[data-mstest]',b=>b.onclick=()=>act('mstest',b));
-  q('[data-msmdl]',b=>b.onclick=()=>{S.msDrawer=b.dataset.msmdl;render()});
-  q('[data-dwclose="msmdl"]',b=>b.onclick=()=>{S.msDrawer=null;render()});
   q('[data-msedit]',b=>b.onclick=()=>act('msedit',b));
   q('[data-msdel]',b=>b.onclick=()=>act('msdel',b));
-  q('[data-msmadd]',b=>b.onclick=()=>act('msmadd',b));
-  q('[data-msmdel]',b=>b.onclick=()=>act('msmdel',b));
-  q('[data-msmtest]',b=>b.onclick=()=>act('msmtest',b));
   q('[data-infopen]',b=>b.onclick=()=>act('infopen',b));
   q('[data-infhdel]',b=>b.onclick=()=>act('infhdel',b));
   q('#infhq',el=>el.oninput=()=>{const v=el.value.trim().toLowerCase();let n=0;
     document.querySelectorAll('#infhl .hist').forEach(r=>{
       const hit=!v||r.dataset.t.indexOf(v)>=0;r.hidden=!hit;if(hit)n++});
     const none=document.getElementById('infhnone');if(none)none.hidden=n>0});
-  q('[data-msmedit]',b=>b.onclick=()=>act('msmedit',b));
   q('[data-theme-set]',b=>b.onclick=()=>{LS.set('theme',b.dataset.themeSet);themeApply();render()});
   q('#mdlin',el=>el.onchange=()=>{
     const f=el.files&&el.files[0]; if(!f)return;
@@ -18790,7 +18741,6 @@ function act(a,el){
     return}
   if(a==='outtoggle'){S.outOpen=!S.outOpen;render();return}
   if(a==='toolpick'){toolMenu(el);return}
-  if(a==='gohome'){go('chat');return}
   if(a==='chatclear'){S.cq='';S.cf='全部';render();return}
   if(a==='pclear'){S.pq='';S.pf='全部';render();return}
   if(a==='regds'){regDataset();return}
@@ -18903,13 +18853,10 @@ function act(a,el){
       go('pw');toast(`已创建「${n}」·${MD.n}。规格书的阈值还要你填`);
     });return}
   if(a==='askfile'){
-    /* 第二版：附件不只是「从电脑上传」。资料空间里已有的文件、要拿去训练的表格，都从这里进 */
     const html='<button class="menu-i is-go" type="button" data-go="__up"><span class="ck"></span><span><span class="nm">上传文件</span><span class="sb">从这台电脑选</span></span></button>'
-      +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+(MVP?'从数据库引用':'从资料空间选')+'</span><span class="sb">'+(MVP?'个人收藏、任务结果和导入文件':'已上传过的文献与数据')+'</span></span></button>'
-      +'<button class="menu-i is-go" type="button" data-go="__ds"><span class="ck"></span><span><span class="nm">上传数据集</span><span class="sb">表格整理成可训练的数据集</span></span></button>';
+      +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+(MVP?'从数据库引用':'从资料空间选')+'</span><span class="sb">'+(MVP?'个人收藏、任务结果和导入文件':'已上传过的文献与数据')+'</span></span></button>';
     menu(el,html,v=>{
       if(v==='__up'){const f=document.getElementById('askfile');if(f)f.click();return}
-      if(v==='__ds'){ceNewDataset(gsCurrentPid&&gsCurrentPid());return}
       if(v==='__mat')ceMaterialsMenu(el);
     });
     return}
@@ -19072,156 +19019,13 @@ function act(a,el){
     toast(par||sys.trim()?'已应用，对后续请求生效':'已恢复默认参数');return}
   if(a==='infparx'){S.infPar=null;render();return}
   if(a==='msqclr'){S.msq='';render();return}
-  /* 接入外部大模型：先选服务商，再填凭证（bootcamp 12.02 → 12.03） */
-  if(a==='msnew'){
-    modal('接入外部大模型',
-      `<div class="col" style="gap:var(--s3)">
-        <span class="t-sm mut">选择服务商</span>
-        <div class="provs" role="radiogroup" aria-label="服务商">
-        ${PROVIDERS.map(x=>`<label class="prov">
-          <input type="radio" name="prov" value="${esc(x.id)}"${x.id==='deepseek'?' checked':''}>
-          <span class="prov-mk" aria-hidden="true">${esc(x.mk)}</span>
-          <span class="col" style="gap:1px;min-width:0">
-            <strong class="t-md">${esc(x.n)}</strong>
-            <span class="t-xs mut2 num prov-u">${esc(x.base?x.base.replace(/^https?:\/\//,''):'接口地址自己填')}</span>
-          </span></label>`).join('')}
-        </div>
-      </div>`,'下一步',()=>{
-        /* modal() 调 onOk() 是不传参的——当成 dlg=> 用会当场抛错，
-           整条接入流程断在这一步。自己去拿 #dlg。 */
-        const d=document.getElementById('dlg');
-        const r=d&&d.querySelector('input[name="prov"]:checked');
-        msCred(provOf(r?r.value:'deepseek'),null);
-      });
-    return}
-  if(a==='msedit'){const x=msFind(el.dataset.msedit);
-    if(x)msCred(provOf(x.prov),x);return}
+  if(a==='msnew'){msCred(null);return}
+  if(a==='msedit'){const x=msFind(el.dataset.msedit);if(x&&!x.builtin)msCred(x);return}
   if(a==='msdel'){const x=msFind(el.dataset.msdel);if(!x)return;
     modal('删掉「'+x.label+'」？',
-      `<p class="t-md">连它的密钥一起从这台机器上删掉，不能恤复。
+      `<p class="t-md">连它的密钥一起从这台机器上删掉，不能恢复。
        ${(x.models||[]).length?'底下的 '+(x.models||[]).length+' 个模型也跟着没。':''}</p>`,
-      '删除',()=>{msDel(x.id);S.msDrawer=null;render();toast('已删除，密钥已从本机清除')});
-    return}
-  /* 添加模型：只收名字。模型名要跟服务商文档一字不差，不替用户编（R3）。 */
-  if(a==='msmadd'){const sid=el.dataset.msmadd,x=msFind(sid);if(!x)return;
-    modal('给「'+x.label+'」添加模型',
-      `<div class="col" style="gap:var(--s4)">
-       <div class="field"><label class="label" for="msmn">模型名称<span class="c-err">　*</span></label>
-       <input id="msmn" class="input num" spellcheck="false" placeholder="跟服务商文档上的写法一致">
-       <span class="t-xs mut2">需与服务商文档中的模型名称一致</span></div>
-       <label class="row" style="gap:var(--s3);min-height:1.75rem;cursor:pointer">
-         <input type="checkbox" id="msmown">
-         <span class="col" style="gap:1px"><span class="t-md">使用独立密钥</span>
-           <span class="t-xs mut2">不勾就用「${esc(x.label)}」这条凭证的那一把</span></span></label>
-       <div class="field" id="msmkw" hidden>
-         <label class="label" for="msmk">这个模型的 API Key<span class="c-err">　*</span></label>
-         <input id="msmk" class="input" type="password" autocomplete="off" spellcheck="false"
-           placeholder="粘贴 API Key">
-         <span class="t-xs mut2">只存在这台机器上，不随页面分发</span></div>
-       <div id="msmerr"></div></div>`,
-      '添加',()=>{
-        const d=document.getElementById('dlg');
-        const v=((d&&d.querySelector('#msmn')||{}).value||'').trim();
-        const own=!!(d&&d.querySelector('#msmown')||{}).checked;
-        const kEl=d&&d.querySelector('#msmk'), k=((kEl||{}).value||'').trim();
-        const box=d&&d.querySelector('#msmerr');
-        const say=t=>{if(box)box.innerHTML='<div class="t-sm c-err">'+esc(t)+'</div>';return false};
-        if(!v)return say('模型名称是必填的');
-        if(/::/.test(v))return say('模型名称里不能有「::」');
-        if((x.models||[]).some(m=>m.name===v))return say('这个名字已经在了');
-        if(own&&!k)return say('勾了「使用独立密钥」就要填这一把');
-        msSet(x.id,{models:(x.models||[]).concat([{name:v,st:'untested'}])});
-        if(own&&k)MC.setKeyOfM(x.id,v,k);
-        if(kEl)kEl.value='';
-        render();toast('已添加，请测试连接');});
-    {const d=document.getElementById('dlg'), cb=d&&d.querySelector('#msmown'), w=d&&d.querySelector('#msmkw');
-     if(cb&&w)cb.onchange=()=>{w.hidden=!cb.checked;if(cb.checked){const i=w.querySelector('input');if(i)i.focus()}}}
-    return}
-  /* 编辑模型：改名字、开关独立密钥（bootcamp 的「编辑模型」）。 */
-  if(a==='msmedit'){const [sid,nm]=el.dataset.msmedit.split('|');
-    const x=msFind(sid);if(!x)return;
-    const has=!!MC.keyOfM(sid,nm);
-    modal('编辑模型',
-      `<div class="col" style="gap:var(--s4)">
-       <div class="field"><label class="label" for="msmn">模型名称<span class="c-err">　*</span></label>
-       <input id="msmn" class="input num" spellcheck="false" value="${esc(nm)}">
-       <span class="t-xs mut2">需与服务商文档一致。修改后授权状态重置为未测试</span></div>
-       <label class="row" style="gap:var(--s3);min-height:1.75rem;cursor:pointer">
-         <input type="checkbox" id="msmown"${has?' checked':''}>
-         <span class="col" style="gap:1px"><span class="t-md">使用独立密钥</span>
-           <span class="t-xs mut2">不勾就用「${esc(x.label)}」这条凭证的那一把</span></span></label>
-       <div class="field" id="msmkw"${has?'':' hidden'}>
-         <label class="label" for="msmk">这个模型的 API Key</label>
-         <input id="msmk" class="input" type="password" autocomplete="off" spellcheck="false"
-           placeholder="${has?'已保存，留空不改':'粘贴 API Key'}">
-         <span class="t-xs mut2">只存在这台机器上，不随页面分发</span></div>
-       <div id="msmerr"></div></div>`,
-      '保存',()=>{
-        const d=document.getElementById('dlg');
-        const v=((d&&d.querySelector('#msmn')||{}).value||'').trim();
-        const own=!!(d&&d.querySelector('#msmown')||{}).checked;
-        const kEl=d&&d.querySelector('#msmk'), k=((kEl||{}).value||'').trim();
-        const box=d&&d.querySelector('#msmerr');
-        const say=t=>{if(box)box.innerHTML='<div class="t-sm c-err">'+esc(t)+'</div>';return false};
-        if(!v)return say('模型名称是必填的');
-        if(/::/.test(v))return say('模型名称里不能有「::」');
-        if(v!==nm&&(x.models||[]).some(m=>m.name===v))return say('这个名字已经在了');
-        if(own&&!k&&!has)return say('勾了「使用独立密钥」就要填这一把');
-        const old=has?MC.keyOfM(sid,nm):'';
-        const changed=v!==nm||!!k||(has&&!own);
-        MC.setKeyOfM(sid,nm,'');                       // 旧名字下的那把先撤掉
-        if(own)MC.setKeyOfM(sid,v,k||old);
-        msSet(sid,{models:(x.models||[]).map(m=>m.name===nm
-          ?Object.assign({},m,{name:v},changed?{st:'untested'}:{}):m)});
-        const ac=mActive();if(ac.sid===sid&&ac.name===nm&&v!==nm)mUse(sid,v);
-        if(kEl)kEl.value='';
-        render();toast(changed?'已保存，授权状态已重置为未测试':'已保存')});
-    {const d=document.getElementById('dlg'), cb=d&&d.querySelector('#msmown'), w=d&&d.querySelector('#msmkw');
-     if(cb&&w)cb.onchange=()=>{w.hidden=!cb.checked}}
-    return}
-  if(a==='msmdel'){const [sid,nm]=el.dataset.msmdel.split('|');
-    const x=msFind(sid);if(!x)return;
-    modal('删除模型',`<div class="col" style="gap:var(--s3)">
-      <strong class="t-md">${esc(nm)}</strong>
-      <p class="t-md mut" style="margin:0">删除后对话和推理里不能再选它，它单独配置的密钥也会从本机清除。</p></div>`,'删除',()=>{
-      const y=msFind(sid);if(!y)return;
-      msSet(sid,{models:(y.models||[]).filter(m=>m.name!==nm)});
-      MC.setKeyOfM(sid,nm,'');        // 它自己的那把密钥跟着走
-      const ac=mActive();if(ac.sid===sid&&ac.name===nm)LS.set('mactive',{});
-      setTimeout(render,0);toast('已删除 '+nm)});
-    const ok=document.querySelector('#dlg [value="ok"]');if(ok){ok.classList.remove('btn-pri');ok.classList.add('btn-danger')};return}
-  /* 测试：发一次真请求，按结果改授权状态。
-     不测就永远是「未测试」——不替它写「已授权」（R17）。 */
-  if(a==='msmtest'){const [sid,nm]=el.dataset.msmtest.split('|');
-    const x=msFind(sid);if(!x)return;
-    el.disabled=true;el.textContent='测试中';
-    const mark=st=>{if(!x.builtin)msSet(sid,{models:(msFind(sid).models||[]).map(m=>
-      m.name===nm?Object.assign({},m,{st:st,at:nowStamp()}):m)})};
-    MC.chat([{role:'user',content:'只回答两个字：收到'}],{max:16,on:{sid:sid,name:nm}})
-      .then(r=>{mark('ok');render();toast(nm+' 连接成功')})
-      .catch(e=>{mark('fail');render();toast(nm+' 连接失败：'+modelErr(e))});
-    return}
-  if(a==='mstest'){const sid=el.dataset.mstest,x=msFind(sid);if(!x)return;
-    const was=mActive();
-    const nm=((x.models||[])[0]||{}).name;
-    if(!nm&&!x.builtin){toast('该系列下还没有模型，请先添加');return}
-    el.disabled=true;el.textContent='测试中';
-    /* 原先靠「切到这一条 → 发请求 → 切回去」来指定系列。
-       那是全局状态：连点两条测试，第二条会把第一条的现场改掉。
-       现在按列指定（MC.chat 的 on），全局的当前项不动。 */
-    MC.chat([{role:'user',content:'只回答两个字：收到'}],
-            {max:16,on:{sid:sid,name:nm||was.name}}).then(r=>{
-      if(!x.builtin)msSet(sid,{st:'ok',at:nowStamp(),
-        models:(x.models||[]).map(m=>m.name===nm?Object.assign({},m,{st:'ok'}):m)});
-      LS.set('mstat',{ok:true,at:nowStamp(),msg:''});
-      render();
-      toast('连接成功');
-    }).catch(e=>{
-      if(!x.builtin)msSet(sid,{st:'fail',at:nowStamp(),
-        models:(x.models||[]).map(m=>m.name===nm?Object.assign({},m,{st:'fail'}):m)});
-      LS.set('mstat',{ok:false,at:nowStamp(),msg:modelErr(e)});
-      render();
-      toast(modelErr(e));});
+      '删除',()=>{msDel(x.id);render();toast('已删除，密钥已从本机清除')});
     return}
   /* 旧首页那个「提交→出任务配置」的编排器已随 V.home 一起去掉：
      现在一句话进来直接走 agentSend，路由到某条能力并在对话里出卡。 */
@@ -21363,6 +21167,10 @@ if(MVP){
 /* @include skin-a.js */
 /* @include research-operations.js */
 }
+/* @include thread-workspace.js */
+/* @include form-controls.js */
+/* @include table-actions.js */
+/* @include button-tooltips.js */
 labInit();
 rsLoad();
 window.addEventListener('pagehide',keepNow);

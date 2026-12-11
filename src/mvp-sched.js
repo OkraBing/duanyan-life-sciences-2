@@ -237,9 +237,11 @@ function scBind(root){
    render();toast(t.enabled?'已启用':'已暂停')});
  q('[data-scdel]',b=>b.onclick=()=>{
    const L=scItems(),t=L.find(x=>x.id===b.dataset.scdel);if(!t)return;
-   if(!confirm('删除「'+t.name+'」？它不会再自动跑了。'))return;
-   const left=L.filter(x=>x.id!==t.id);
-   if(typeof stPersist==='function')stPersist(left); else ST.items=left;
-   SC.pick='';render();toast('已删除')});
+   confirmRemoval('删除「'+t.name+'」？它不会再自动跑了。',()=>{
+     const left=scItems().filter(x=>x.id!==t.id);
+     if(typeof stPersist==='function')stPersist(left); else ST.items=left;
+     SC.pick='';render();toast('已删除');
+   });
+ });
  q('[data-scview]',b=>b.onclick=()=>toast('执行还没接进来，没有可看的记录。'));
 }

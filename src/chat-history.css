@@ -7,7 +7,7 @@ body[data-route="chat"] #main{flex-direction:row}
 .chat-history .history-new{width:100%;justify-content:center;background:var(--ink);color:var(--surface);border-radius:8px;min-height:40px}
 .history-list{flex:1;min-height:0;overflow:auto}
 .history-group{margin:16px 8px 6px;font-size:.6875rem;color:var(--ink-3)}
-.history-item{display:flex;align-items:center;border-radius:8px;margin-bottom:4px;min-width:0}
+.history-item{display:flex;align-items:center;border-radius:var(--action-radius);margin-bottom:4px;min-width:0}
 .history-item:hover{background:var(--surface-2)}
 .history-item.is-current{background:var(--surface-3)}
 .history-open{flex:1;min-width:0;text-align:left;padding:10px 8px;border:0;background:transparent;color:var(--ink);cursor:pointer}

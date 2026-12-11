@@ -218,7 +218,7 @@ html[data-mvp-skin] .chat-flow .turn-ai .turn-p{text-align:justify;white-space:p
 .rw-output-menu summary::-webkit-details-marker{display:none}
 .rw-output-menu summary:hover,.rw-output-menu[open] summary{background:var(--surface-2)}
 .rw-output-tip,.rw-output-list{position:absolute;right:0;top:calc(100% + 5px);z-index:5}
-.rw-output-tip{visibility:hidden;pointer-events:none;white-space:nowrap;padding:5px 8px;background:#303440;color:white;border-radius:5px;font-size:12px}
+.rw-output-tip{visibility:hidden;pointer-events:none;white-space:nowrap;padding:5px 8px;background:var(--tooltip-bg);color:var(--tooltip-text);border:1px solid var(--tooltip-border);border-radius:var(--action-radius);font-size:12px}
 .rw-output-menu:not([open]) summary:is(:hover,:focus-visible) .rw-output-tip{visibility:visible}
 .rw-output-list{display:grid;gap:4px;width:min(280px,76vw);max-height:48vh;overflow:auto;padding:8px;border:1px solid var(--rw-line);border-radius:8px;background:var(--surface,#fff);box-shadow:0 6px 20px #19233a18}
 .rw-output-list button{text-align:left;overflow-wrap:anywhere}

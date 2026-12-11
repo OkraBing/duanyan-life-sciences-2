@@ -2,14 +2,24 @@ const virtualSession='example-virtual-cell-drug';
 const virtualFile='T_cells_drug_A1_predicted.h5ad';
 const virtualName='T 细胞药物扰动预测';
 const virtualRef=tcellReference();
-const virtualSummary='<p><strong>IL7R · CD4 记忆 T 细胞</strong><br>对照平均表达 <b>1.5</b>，扰动后预测平均表达 <b>2.7</b>，预测差值 <b>+1.2</b>。<br><small>示意数值，两组采用相同的归一化尺度。</small></p>';
+function virtualSummary(){
+  const title='IL7R · CD4 记忆 T 细胞';
+  const metrics=[['对照平均表达','1.5'],['扰动后预测平均表达','2.7'],['预测差值','+1.2']];
+  const note='示意数值，两组采用相同的归一化尺度。';
+  if(S.route==='chat'){
+    const values=metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
+    return '<section class="cell-finding" aria-label="预测表达摘要"><h2>'+title+'</h2><dl>'+values+'</dl><small>'+note+'</small></section>';
+  }
+  const values=metrics.map(([label,value])=>label+' <b>'+value+'</b>').join('，');
+  return '<p><strong>'+title+'</strong><br>'+values+'。<br><small>'+note+'</small></p>';
+}
 function virtualOutput(r){
   const url=(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+virtualFile;
-  return '<div class="cell-result">'+virtualSummary+distributionCard()+
+  return '<div class="cell-result" data-output-id="'+esc(r.id)+'">'+virtualSummary()+distributionCard()+
     '<details open class="cell-file"><summary>H5AD 文件概要</summary><p><a href="'+url+'" download>'+virtualFile+'</a><br><small>256 份预测表达谱 × 8 个基因 · 3 个细胞亚型 · '+(predictedTcells.bytes/1024).toFixed(1)+' KB</small></p>'+cellExplorer('predicted')+'</details></div>';
 }
 function virtualCard(r){
-  return '<div class="cell-run">'+tag(r.state)+'　'+btn('查看虚拟细胞任务','run',r.id,'link')+'</div>'+
+  return '<div class="cell-run"><strong>药物扰动预测</strong>'+tag(r.state)+btn('查看任务','run',r.id,'link')+'</div>'+
     (r.state==='已完成'?virtualOutput(r):hint('正在生成模拟预测表达矩阵。'));
 }
 CARD.virtualCell=c=>virtualCard(getRun(c.run));

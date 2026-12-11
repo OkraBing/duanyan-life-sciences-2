@@ -124,8 +124,8 @@ function scpCopy(f){
  const r=SCP.rows.find(x=>x.f===f);if(!r||!r.u)return;
  const done=()=>toast('已复制下载直链');
  if(navigator.clipboard&&navigator.clipboard.writeText)
-   navigator.clipboard.writeText(r.u).then(done,()=>prompt('复制这个链接：',r.u));
- else prompt('复制这个链接：',r.u);
+   navigator.clipboard.writeText(r.u).then(done,()=>showCopyLink(r.u));
+ else showCopyLink(r.u);
 }
 
 /* 数据库页上的第二张源卡 */

@@ -18,6 +18,13 @@ const miniBrief=`**设计目标**：设计一个全新的、热稳定性显著�
 **输出格式**：输出完整的一维氨基酸序列（单字母缩写），并标注 Ca²⁺ 结合位点位置。`;
 const miniSequence='AGSLTQNV'.repeat(9);
 const miniAnswer='我用一条 72 个氨基酸的模拟序列展示这个设计的输出。下面可以逐段查看序列，两个带颜色的区段示范了 Ca²⁺ 位点的标注方式。\n\n三维图可以拖动旋转，方便观察螺旋束的空间排布。这是示意构象；这条序列的实际折叠、钙结合能力和在 70°C 下的稳定性都尚未验证。';
+const renderBeforeMiniProtein=replyBody;
+replyBody=m=>{
+  if(!m.cards?.some(c=>c.t==='miniDesign'))return renderBeforeMiniProtein(m);
+  const [intro,...notes]=m.text.split('\n\n');
+  const sequenceBlock='<pre data-code-label="模拟蛋白质序列 · '+miniSequence.length+' aa" data-copy-label="复制序列"><code>'+esc(miniSequence)+'</code></pre>';
+  return '<p>'+esc(intro)+'</p>'+sequenceBlock+notes.map(note=>'<p>'+esc(note)+'</p>').join('');
+};
 const renderUserText=userMessageBody;
 userMessageBody=m=>{
   if(m.text!==miniBrief)return renderUserText(m);
@@ -44,7 +51,13 @@ CARD.miniDesign=()=>{
   const groups=miniSequence.match(/.{1,10}/g).map((chunk,i)=>'<span><small>'+Math.min((i+1)*10,miniSequence.length)+'</small><code>'+[...chunk].map((aa,j)=>{
     const pos=i*10+j+1;return (pos>=19&&pos<=24)||(pos>=49&&pos<=54)?'<mark>'+aa+'</mark>':aa;
   }).join('')+'</code></span>').join('');
-  return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section><section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
+  const spans=[[19,24],[49,54]];
+  const features='<section class="mini-feature"><h3>序列特征</h3><p>模拟序列 · '+miniSequence.length+' 个氨基酸</p><div class="mini-feature-track" aria-hidden="true">'+
+    spans.map(([start,end])=>'<i style="left:'+100*(start-1)/miniSequence.length+'%;width:'+100*(end-start+1)/miniSequence.length+'%"></i>').join('')+
+    '</div><div class="mini-feature-scale"><span>1</span><span>36</span><span>72 aa</span></div>'+
+    spans.map(([start,end],i)=>'<div class="mini-feature-row"><b>标注区段 '+(i+1)+'</b><span>'+start+'–'+end+' aa</span><code>'+miniSequence.slice(start-1,end)+'</code></div>').join('')+
+    '<small>色带表示示例标注位置。实际钙结合能力尚未验证。</small></section>';
+  return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section>'+features+'<section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
 };
 function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],cards:[{t:'miniDesign',id:uid('card')}]};}
 const sendProteinExample=agentSend;

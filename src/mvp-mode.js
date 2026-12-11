@@ -743,13 +743,17 @@ V.apikey=()=>`<div class="page">
 function mvKeyAct(id,act){
  const k=MV_KEYS.find(x=>x.id===id);if(!k)return;
  if(act==='rename'){
-  const n=prompt('这个 key 叫什么？',k.n);
-  if(n&&n.trim()){k.n=n.trim();render();toast('已改名')}
+  modal('重命名凭证','<label>名称<input class="input" id="credential-name" value="'+esc(k.n)+'"></label>','保存',()=>{
+    const name=document.getElementById('credential-name').value.trim();
+    if(!name){toast('请输入名称');return false;}
+    k.n=name;render();toast('已改名');
+  });
   return}
  if(act==='toggle'){k.on=!k.on;render();toast(k.on?'已启用':'已停用');return}
  if(act==='del'){
-  if(!confirm('删除「'+k.n+'」？用它的调用会立即失败，且不可恢复。'))return;
-  MV_KEYS=MV_KEYS.filter(x=>x.id!==id);render();toast('已删除');return}
+  confirmRemoval('删除「'+k.n+'」？用它的调用会立即失败，且不可恢复。',()=>{
+    MV_KEYS=MV_KEYS.filter(x=>x.id!==id);render();toast('已删除');
+  });return}
 }
 
 /* 工作台上的任务行：一眼扫完就行，细节在各自那一页。
@@ -969,9 +973,10 @@ function mvBatchAct(id,act){
   b.done+=b.fail;b.fail=0;b.st=b.done>=b.all?'done':'running';
   toast('失败条目已重新排入队列');render();return}
  if(act==='del'&&a.del){
-  if(!confirm('删除「'+b.n+'」？该批次及其结果将不再保留。'))return;
-  MV_BATCH=MV_BATCH.filter(x=>x.id!==id);
-  if(MV_PICK===id)MV_PICK=null;
-  if(S.route==='batchdetail')go('batchjobs');else render();
-  toast('已删除');return}
+  confirmRemoval('删除「'+b.n+'」？该批次及其结果将不再保留。',()=>{
+    MV_BATCH=MV_BATCH.filter(x=>x.id!==id);
+    if(MV_PICK===id)MV_PICK=null;
+    if(S.route==='batchdetail')go('batchjobs');else render();
+    toast('已删除');
+  });return}
 }

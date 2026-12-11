@@ -1,0 +1,290 @@
+/* Chat surfaces share one reading grid. Keep scientific colours local to each plot. */
+body[data-route="chat"] {
+  --chat-font: var(--sans);
+  --chat-mono: "JetBrains Mono", Consolas, var(--mono);
+  --chat-quiet: color-mix(in srgb, var(--surface) 72%, var(--surface-3));
+  --chat-gutter: clamp(16px, 3vw, 40px);
+  font-family: var(--chat-font);
+}
+body[data-route="chat"] #view:has(.chat-flow) {
+  background: var(--surface);
+  padding-inline: 0 !important;
+}
+html body[data-route="chat"] #view .page.chat:has(.chat-flow) {
+  width: 100%; max-width: none !important; padding: 0 !important;
+}
+html body[data-route="chat"] #view .rw-chat-title {
+  width: 100%; max-width: none; min-width: 0; box-sizing: border-box;
+  margin: 0; padding: 0 var(--chat-gutter); min-height: 64px;
+  border-bottom: 1px solid var(--line-2); background: var(--surface);
+}
+body[data-route="chat"] #view .rw-chat-title strong {
+  font: var(--type-section); letter-spacing: -.025em; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html body[data-route="chat"] #view .page.chat .chat-flow,
+html body[data-route="chat"] #view .page.chat .chat-ask {
+  box-sizing: border-box; width: 100%; max-width: 880px; margin-inline: auto;
+  padding-inline: var(--chat-gutter) !important;
+}
+body[data-route="chat"] #view .chat-flow { padding-block: 32px 24px; }
+.turn-me:has(> .user-copy) { position: relative; padding-bottom: 28px; }
+.turn-me > .user-copy {
+  position: absolute; inset-inline-end: 0; bottom: 0; display: grid; place-items: center;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ink-3); cursor: pointer; opacity: 0; pointer-events: none;
+}
+.user-copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; }
+.turn-me > .turn-b:hover + .user-copy, .turn-me > .user-copy:is(:hover,:focus-visible),
+.turn-me > .turn-b:focus-within + .user-copy { opacity: 1; pointer-events: auto; }
+.turn-me > .user-copy:is(:hover,:focus-visible) { background: var(--surface-2); color: var(--dry-ink); }
+@media (hover: none) { .turn-me > .user-copy { opacity: 1; pointer-events: auto; } }
+body[data-route="chat"] #view .chat-flow .turn-me .turn-b {
+  width: fit-content; max-width: min(90%, 600px); margin-inline-start: auto;
+  padding: 12px 20px; background: var(--chat-quiet); color: var(--ink);
+  border: 0; border-radius: 20px; box-shadow: none;
+  font: var(--type-body);
+}
+body[data-route="chat"] #view .chat-flow .turn-ai .turn-p {
+  width: 100%; max-width: none; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere;
+  font: var(--type-body); color: var(--ink); text-align: start;
+}
+body[data-route="chat"] #view .cot {
+  padding-inline-start: 16px; border-inline-start: 1px solid var(--line);
+  border-radius: 0; box-shadow: none;
+}
+body[data-route="chat"] #view .cot-t { color: var(--ink-2); font-weight: 600; }
+body[data-route="chat"] #view .cot-n { color: var(--ink); font-size: var(--type-body-size); }
+body[data-route="chat"] #view .cot-x { color: var(--ink-3); font-size: var(--type-caption-size); }
+body[data-route="chat"] .dock-chart-link {
+  min-height: 36px; border: none; border-radius: 20px;
+  padding: 8px 16px; background: var(--dry-soft); color: var(--dry-ink); box-shadow: none;
+}
+body[data-route="chat"] .dock-chart-link:hover { background: color-mix(in srgb, var(--dry) 17%, var(--surface)); }
+body[data-route="chat"] .dock-feature-link { border-radius: 12px; }
+body[data-route="chat"] #view .chat-ask { padding-block: 8px 20px; background: var(--surface); box-shadow: none; }
+body[data-route="chat"] #view .research-composer { background: transparent; box-shadow: none; }
+html body[data-route="chat"] #view .page.chat .ask {
+  border: 1px solid var(--line); border-radius: 24px;
+  background: var(--chat-quiet); box-shadow: none;
+}
+html body[data-route="chat"] #view .page.chat .ask:focus-within { border-color: var(--dry); }
+body[data-route="chat"] #view .ask .ask-b { padding: 12px 16px; }
+body[data-route="chat"] #view .ask textarea { background: transparent; font: var(--type-body); }
+body[data-route="chat"] #view .ask-bar .ctl-ic {
+  border: 0; background: transparent; border-radius: 50%; box-shadow: none;
+}
+body[data-route="chat"] #view .ask-bar .ctl-ic:hover { background: var(--surface-3); }
+html body[data-route="chat"] #view .ask .ctl-go { border-radius: 50%; background: var(--dry-ink); }
+body[data-route="chat"] #view .start-greeting h1 { font: var(--type-page) !important; }
+body[data-route="chat"] #view :is(.start-scenes,.start-scenes button,.start-row button) { border-radius: 24px; box-shadow: none; }
+html body[data-route="chat"] #side { background: var(--chat-quiet) !important; }
+body[data-route="chat"] #side :is(.gs-trigger,.nav,.history-item) { border-radius: var(--action-radius); box-shadow: none; }
+body[data-route="chat"] #side .history-item.is-current { color: var(--dry-ink); background: var(--dry-soft); }
+body[data-route="chat"] #threadDock { background: var(--surface); }
+body[data-route="chat"] .dock-bar {
+  min-height: 64px; padding-inline: 16px 12px;
+  background: var(--surface); border-bottom: 1px solid var(--line-2);
+}
+body[data-route="chat"] .dock-tabs { align-self: stretch; gap: 8px; }
+body[data-route="chat"] .dock-tabs button {
+  font: var(--type-control); padding-inline: 8px;
+  border-radius: 0; border-bottom: 2px solid transparent;
+}
+body[data-route="chat"] .dock-tabs button[aria-selected="true"] {
+  background: transparent; box-shadow: none; border-bottom-color: var(--dry); color: var(--dry-ink); font-weight: 600;
+}
+body[data-route="chat"] .dock-close { border-radius: 50%; }
+body[data-route="chat"] .dock-page { padding: 32px var(--chat-gutter); }
+body[data-route="chat"] .dock-page h2 { font: var(--type-section); letter-spacing: -.025em; }
+body[data-route="chat"] .cell-finding dl {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px;
+  margin: 12px 0 8px;
+}
+body[data-route="chat"] .cell-finding dt { color: var(--ink-3); font-size: var(--type-caption-size); }
+body[data-route="chat"] .cell-finding dd { margin: 4px 0 0; font: var(--type-semibold) var(--type-section-size)/var(--type-section-line) var(--chat-mono); }
+body[data-route="chat"] .cell-finding dl > div:last-child dd { color: var(--dry-ink); }
+body[data-route="chat"] .cell-finding small { color: var(--ink-3); font-size: var(--type-caption-size); }
+body[data-route="chat"] .dock-page :is(.cell-comparison,.cell-file) {
+  border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  padding: 24px 0 0; margin: 24px 0 0; box-shadow: none; background: transparent;
+}
+body[data-route="chat"] .dock-page :is(.cell-comparison h3,.cell-file > summary) {
+  font: var(--type-section); color: var(--ink); margin: 0 0 16px;
+}
+body[data-route="chat"] .dock-page .cell-controls { gap: 12px; }
+body[data-route="chat"] .dock-page .cell-controls .ctl-dd { border-radius: 20px; }
+body[data-route="chat"] .dock-page .cell-distribution-table summary { color: var(--dry-ink); }
+body[data-route="chat"] :is(#threadDock,#view,#side) :is(button,a,summary,[role="separator"]):focus-visible {
+  outline: 2px solid var(--dry); outline-offset: 2px;
+}
+
+/* Messages share a type scale even when a renderer supplies its own paragraph or list. */
+body[data-route="chat"] #view .chat-flow :is(.turn-me .turn-b,.turn-ai .turn-p) :is(p,li,blockquote,pre,code):not(.dock-code *) {
+  font-size: var(--type-body-size); line-height: var(--type-body-line);
+}
+body[data-route="chat"] #view .turn-p :is(h1,h2,h3,h4),
+body[data-route="chat"] .dock-page :is(h3,h4) {
+  font: var(--type-section);
+}
+body[data-route="chat"] #view :is(.thread-file-link,.history-title,.start-scenes button,.start-row button),
+body[data-route="chat"] #side :is(.nav-tx,.history-title),
+body[data-route="chat"] .dock-page :is(p,summary,td,th) {
+  font-size: var(--type-body-size);
+}
+body[data-route="chat"] #view :is(.cot-t,.cot-t .t-xs,.cot-s .t-sm,.cot-k,.reply-tool-tag),
+body[data-route="chat"] .dock-page :is(small,.cell-legend,.cell-controls label,.cell-controls .dd-v) {
+  font-size: var(--type-caption-size); line-height: 1.5;
+}
+body[data-route="chat"] #view .dock-chart-link b { font-size: var(--type-body-size); }
+body[data-route="chat"] #view .dock-chart-link small { font-size: var(--type-caption-size); }
+
+@media (max-width: 800px) {
+  body[data-route="chat"] { --chat-gutter: 20px; }
+  body[data-route="chat"] .dock-page { padding-block: 24px; }
+  html body[data-route="chat"] #view .rw-chat-title,
+  body[data-route="chat"] .dock-bar { min-height: 52px; }
+}
+@media (max-width: 480px) {
+  body[data-route="chat"] { --chat-gutter: 16px; }
+  body[data-route="chat"] #view .chat-flow .turn-me .turn-b { max-width: 96%; }
+}
+
+/* Task information and previews form the result. Attribution sits with reply actions. */
+body[data-route="chat"] #view .turn-ai [data-kind="virtualCell"]:has(> .cell-run) {
+  width: 100%; box-sizing: border-box; padding: 0; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface); box-shadow: none; overflow: visible;
+}
+body[data-route="chat"] #view [data-kind="virtualCell"] > .cell-run {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  min-height: 40px; margin: 0; padding: 6px 12px; box-sizing: border-box;
+}
+body[data-route="chat"] #view .cell-run strong { font: var(--type-control); color: var(--ink); }
+body[data-route="chat"] #view .cell-run button { margin-inline-start: auto; font: var(--type-caption); }
+body[data-route="chat"] #view [data-kind="virtualCell"] > .dock-chart-link {
+  display: flex; align-items: center; width: 100%; margin: 0;
+  border: 0; border-top: 1px solid var(--line-2); border-radius: 0 0 9px 9px;
+  padding: 9px 12px; background: var(--chat-quiet); color: var(--dry-ink);
+}
+body[data-route="chat"] #view [data-kind="virtualCell"] > .dock-chart-link i { margin-inline-start: auto; }
+body[data-route="chat"] #view .reply-files {
+  display: grid; width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px;
+}
+body[data-route="chat"] #view .reply-files .thread-file-link {
+  display: flex; align-items: center; gap: 10px; width: auto; min-width: 0;
+  margin: 0; padding: 8px 12px; border-radius: inherit; color: var(--dry-ink);
+  font: var(--type-control); text-decoration: none;
+}
+body[data-route="chat"] #view .reply-files a + a { border-top: 1px solid var(--line-2); }
+body[data-route="chat"] #view .reply-files svg {
+  width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5;
+}
+body[data-route="chat"] #view .reply-files a span { min-width: 0; overflow-wrap: anywhere; }
+body[data-route="chat"] #view .reply-files a small { margin-inline-start: auto; flex: none; font: var(--type-caption); }
+body[data-route="chat"] #view :is(.reply-files .thread-file-link,[data-kind="virtualCell"] > .dock-chart-link):hover { background: var(--dry-soft); }
+body[data-route="chat"] #view .reply-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: fit-content; max-width: 100%;
+}
+body[data-route="chat"] #view :is(.reply-foot,.reply-files):empty { display: none; }
+body[data-route="chat"] #view .reply-foot :is(.reply-tool-labels,.reply-actions) { margin: 0; }
+body[data-route="chat"] #view .reply-foot .reply-tool-tag {
+  background: transparent; color: var(--ink-3); padding: 0; font: var(--type-caption);
+}
+body[data-route="chat"] #view .reply-foot .reply-tool-labels + .reply-actions { align-items: center; }
+body[data-route="chat"] #view .reply-tool-labels + .reply-actions::before {
+  content: ""; width: 1px; height: 14px; margin-inline-end: 4px; background: var(--line);
+}
+
+/* New conversation: one scene selector, one writing surface and draft suggestions. */
+html body[data-route="chat"] #view .rw-home-inner {
+  width: min(100%, clamp(760px, 72vw, 1040px)); min-width: 0;
+}
+#view .rw-home .start-scenes {
+  padding: 4px; gap: 2px; margin: 0 auto 32px; border: 0; border-radius: 24px;
+  background: var(--surface-3); box-shadow: none;
+}
+#view .rw-home .start-scenes button {
+  min-height: 36px; padding: 6px 14px; border: 0; border-radius: 20px;
+  font: var(--type-control); color: var(--ink-2);
+}
+#view .rw-home .start-scenes button[aria-pressed=true] {
+  background: var(--dry-ink); color: var(--surface); box-shadow: none;
+}
+#view .rw-home .start-compose {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 18px; text-align: start;
+}
+#view .rw-home .start-compose:focus-within { border-color: var(--dry-dim); }
+#view .rw-home .start-tools {
+  margin: 0; padding: 8px 16px;
+  background: var(--chat-quiet); border-radius: 18px 18px 0 0; border-bottom: 1px solid var(--line-2);
+}
+#view .rw-home .start-tools > div { justify-content: flex-start; gap: 4px; }
+#view .rw-home .start-tools button {
+  font: var(--type-control); min-height: 32px; padding: 4px 10px;
+  background: transparent; border: 0; color: var(--ink-2); border-radius: 8px;
+}
+#view .rw-home .start-tools button:is(:hover,[aria-pressed=true]) {
+  color: var(--dry-ink); background: var(--dry-soft);
+}
+#view .rw-home .start-tools button[aria-pressed=true] { font-weight: var(--type-semibold); }
+html body[data-route="chat"] #view .start-compose :is(.research-composer,.ask,.ask-b) {
+  border: 0 !important; border-radius: inherit; background: transparent !important; box-shadow: none !important;
+}
+html body[data-route="chat"] #view .start-compose .research-composer { padding: 0; }
+#view .rw-home .start-compose .ask-b { padding: 16px 20px 12px; }
+html body[data-route="chat"] #view .rw-home textarea#ask {
+  font: var(--type-body) !important; height: clamp(96px, 12vh, 144px) !important;
+  min-height: 96px !important; max-height: none !important;
+}
+#view .rw-home .start-prompts { margin: 12px 0 0; }
+#view .rw-home .start-prompts > div { justify-content: flex-start; flex-wrap: wrap; gap: 4px 12px; }
+html body[data-route="chat"] #view .rw-home .start-prompts button {
+  display: inline-flex; gap: 6px; align-items: center; padding: 4px 8px;
+  font: var(--type-control); border: 0; border-radius: 8px; background: transparent; color: var(--ink-3);
+}
+#view .rw-home .start-prompts button span { color: var(--dry); }
+html body[data-route="chat"] #view .rw-home .start-prompts button:hover { color: var(--dry-ink); background: var(--dry-soft); }
+@media(max-width: 600px) {
+  #view .rw-home .start-scenes { margin-bottom: 20px; }
+  #view .rw-home .start-scenes button { padding: 5px 8px; }
+  #view .rw-home .start-tools { padding: 8px; }
+  #view .rw-home .start-tools button { padding: 4px 6px; }
+  #view .rw-home .start-compose .ask-b { padding-inline: 12px; }
+  #view .rw-home .start-prompts > div { gap: 2px 4px; }
+}
+
+/* The entire follow-up composer is a single surface, including the toolbar. */
+html body[data-route="chat"] #view .chat-ask .research-composer {
+  padding: 0 !important; border: 0 !important; border-radius: 0;
+  background: transparent !important; box-shadow: none !important;
+}
+html body[data-route="chat"] #view .page.chat .chat-ask .ask {
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+  border-radius: 16px !important; box-shadow: none !important;
+}
+html body[data-route="chat"] #view .page.chat .chat-ask .ask:focus-within {
+  border-color: var(--dry) !important;
+}
+html body[data-route="chat"] #view .chat-ask .ask .ask-b {
+  padding: 14px 16px 10px !important; background: transparent !important;
+  border: 0; border-radius: inherit; box-shadow: none;
+}
+#view .chat-ask .rw-refs:empty { display: none; }
+html body[data-route="chat"] #view .chat-ask textarea#ask {
+  width: 100%; box-sizing: border-box; min-height: 72px; max-height: max(120px,min(216px,26dvh));
+  margin: 0; padding: 0; resize: none; overflow-y: auto;
+  border: 0; outline: 0 !important; background: transparent; font: var(--type-body);
+}
+html body[data-route="chat"] #view .chat-ask .ask-bar {
+  align-items: center; margin: 6px 0 0; padding: 0; min-height: 34px; gap: 6px; border: 0;
+}
+html body[data-route="chat"] #view .chat-ask .ask-bar :is(.ctl-ic,.rw-picker-toggle) {
+  display: grid; place-items: center; width: 28px; min-width: 28px; height: 28px;
+  border: 0; background: transparent; box-shadow: none; color: var(--ink-3); border-radius: 8px;
+}
+html body[data-route="chat"] #view .chat-ask .ask-bar :is(.ctl-ic,.rw-picker-toggle):hover {
+  color: var(--dry-ink); background: var(--chat-quiet);
+}
+#view .chat-ask .research-send-controls { margin-inline-start: auto; }
+#view .chat-ask .ask-bar .dd-v { color: var(--ink-3); font: var(--type-caption); }

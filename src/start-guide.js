@@ -33,8 +33,8 @@ function startGuide(){
   const prompts=active?[[active.key,startPrompts[active.key]],[active.key+'/more',moreStartPrompts[active.key]]]:tools.map(t=>[t.key,startPrompts[t.key]]);
   return '<header class="start-greeting"><h1>今天想研究什么？</h1></header>'+
     '<nav class="start-scenes" aria-label="科研场景">'+sceneButtons+'</nav>'+
-    '<div class="start-row" role="group" aria-label="选择工具"><div>'+tools.map(t=>'<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active?.key===t.key)+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join('')+'</div></div>'+composer()+
-    '<div class="start-row start-prompts" role="group" aria-label="快速开始"><div>'+prompts.map(([id,prompt])=>'<button type="button" data-rw="startPrompt" data-id="'+id+'">'+esc(prompt[0])+' ↗</button>').join('')+'</div></div>';
+    '<div class="start-compose"><div class="start-row start-tools" role="group" aria-label="选择工具"><div>'+tools.map(t=>'<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active?.key===t.key)+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join('')+'</div></div>'+composer()+'</div>'+
+    '<div class="start-row start-prompts" role="group" aria-label="快速开始"><div>'+prompts.map(([id,prompt])=>'<button type="button" data-rw="startPrompt" data-id="'+id+'"><span aria-hidden="true">↗</span>'+esc(prompt[0])+'</button>').join('')+'</div></div>';
 }
 actions.startScene=id=>{
   startScene=Number(id);

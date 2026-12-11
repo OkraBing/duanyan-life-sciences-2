@@ -126,45 +126,35 @@ function navigationProjectsPage(mode){
 
 function settingsLayout(current,content){
  const items=[['settings','常规设置'],['set','模型服务接入'],...(MVP?[['apikey','平台访问密钥']]:[])];
- return `<div class="settings-layout">
-  <nav class="settings-menu" aria-label="设置分类">
-   ${items.map(([route,name])=>`<a href="#${route}" data-go="${route}"${route===current?' aria-current="page"':''}>${name}</a>`).join('')}
-  </nav>
-  ${content}
- </div>`;
+ const template=document.createElement('template');template.innerHTML=content;
+ const page=template.content.querySelector('.page');
+ const heading=page.querySelector('h1'),header=heading?.closest('.pg-hd,.rw-head');
+ heading?.remove();
+ if(header){
+   if(header.textContent.trim()||header.querySelector('button,a'))header.className='settings-section-tools';
+   else header.remove();
+ }
+ const body=document.createElement('div');body.className='settings-content';
+ if(page.classList.contains('me'))body.classList.add('me');
+ body.append(...page.childNodes);page.append(body);
+ page.className='page settings-layout'+(MVP?' rw-page':'');
+ page.insertAdjacentHTML('afterbegin','<header class="settings-title '+(MVP?'rw-head':'pg-hd')+'"><div><h1>系统设置</h1></div></header>'+
+  '<nav class="settings-menu db-tabs is-flat" aria-label="设置分类">'+
+  items.map(([route,name])=>`<a class="db-tab${route===current?' on':''}" href="#${route}" data-go="${route}"${route===current?' aria-current="page"':''}>${name}</a>`).join('')+'</nav>');
+ return template.innerHTML;
 }
 const navigationGeneralSettings=V.me;
-V.me=V.settings=()=>{
- const template=document.createElement('template');template.innerHTML=navigationGeneralSettings();
- const heading=template.content.querySelector('h1');
- heading.classList.remove('sr');
- heading.textContent='设置';
- return settingsLayout('settings',template.innerHTML);
-};
+V.me=V.settings=()=>settingsLayout('settings',navigationGeneralSettings());
 const navigationModelSettings=V.set;
 V.set=()=>settingsLayout('set',navigationModelSettings());
-// One fixed tooltip escapes the sidebar scroll container, including short window heights.
-const navigationTip=document.createElement('div');navigationTip.id='navigation-tooltip';navigationTip.className='navigation-tooltip';navigationTip.setAttribute('role','tooltip');navigationTip.hidden=true;document.body.appendChild(navigationTip);
-function navigationHideTip(){navigationTip.hidden=true;document.querySelectorAll('[aria-describedby="navigation-tooltip"]').forEach(b=>b.removeAttribute('aria-describedby'));}
-function navigationShowTip(button){
- navigationHideTip();if(!button.matches('.acct-b')&&(!S.collapsed||matchMedia('(max-width:860px)').matches))return;
- const rect=button.getBoundingClientRect();navigationTip.textContent=button.getAttribute('aria-label')||button.textContent.trim();
- navigationTip.hidden=false;navigationTip.style.left=(rect.right+12)+'px';navigationTip.style.top=Math.max(8,Math.min(innerHeight-navigationTip.offsetHeight-8,rect.top+(rect.height-navigationTip.offsetHeight)/2))+'px';button.setAttribute('aria-describedby','navigation-tooltip');
-}
 const navigationOriginalPaint=paintNav;
 paintNav=function(force){
- navigationHideTip();navigationOriginalPaint(force);
+ navigationOriginalPaint(force);
  document.querySelectorAll('#side .nav[data-navid], #side .acct-b').forEach(b=>{
-  const label=b.getAttribute('aria-label')||b.querySelector('.nav-tx')?.textContent||b.textContent.trim();b.setAttribute('aria-label',label);b.removeAttribute('title');/* 展开时标签可见，原生 title 会盖在字上；收起时由自定义 tip 负责 */
-  if(b.dataset.navigationBound)return;b.dataset.navigationBound='1';
-  b.addEventListener('mouseenter',()=>navigationShowTip(b));b.addEventListener('mouseleave',navigationHideTip);
-  b.addEventListener('focus',()=>navigationShowTip(b));b.addEventListener('blur',navigationHideTip);b.addEventListener('click',navigationHideTip);
+  const label=b.getAttribute('aria-label')||b.querySelector('.nav-tx')?.textContent||b.textContent.trim();
+  b.setAttribute('aria-label',label);b.removeAttribute('title');
  });
 };
-document.getElementById('side').addEventListener('scroll',navigationHideTip);
-window.addEventListener('resize',navigationHideTip);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')navigationHideTip();});
-
 function navigationProjectTeam(p,s){
  const members=s?s.members.filter(m=>m.status==='active'):[{name:'我'}];
  const role=s?.members.find(m=>m.id==='me'&&m.status==='active')?.role;

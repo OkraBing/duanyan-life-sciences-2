@@ -1,0 +1,28 @@
+/* Shared role definitions. Both editions load this file. */
+:root {
+  --type-page-size: 20px;
+  --type-section-size: 16px;
+  --type-body-size: 14px;
+  --type-caption-size: 12px;
+  --type-page-line: 28px;
+  --type-section-line: 24px;
+  --type-body-line: 24px;
+  --type-control-line: 20px;
+  --type-caption-line: 18px;
+  --type-regular: 400;
+  --type-medium: 500;
+  --type-semibold: 600;
+  --type-page: var(--type-semibold) var(--type-page-size)/var(--type-page-line) var(--sans);
+  --type-section: var(--type-semibold) var(--type-section-size)/var(--type-section-line) var(--sans);
+  --type-body: var(--type-regular) var(--type-body-size)/var(--type-body-line) var(--sans);
+  --type-control: var(--type-medium) var(--type-body-size)/var(--type-control-line) var(--sans);
+  --type-caption: var(--type-regular) var(--type-caption-size)/var(--type-caption-line) var(--sans);
+}
+
+html body #view .page h1 { font: var(--type-page) !important; }
+html body #view .page :is(h2,h3), html dialog :is(h2,h3) { font: var(--type-section); }
+#view :is(.rw-panel,.rw-overview,.rd-plan,.rd-batch) > p { font: var(--type-body); }
+#view :is(.rw-btn,.db-tab,.pjx-tab), dialog :is(.btn,.rw-btn) { font: var(--type-control); }
+html #view table tbody td { font-size: var(--type-body-size); line-height: var(--type-control-line); }
+html #view table thead th { font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+#view :is(.rd-progress-label,.rw-status,.history-meta-at) { font: var(--type-caption); }

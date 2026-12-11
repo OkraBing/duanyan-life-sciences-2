@@ -308,29 +308,25 @@ function threadFiles(){
 }
 window.threadFileLinks=(m,i)=>{
   const last=convOf().findLastIndex(x=>x.role==='ai');
-  return threadFiles().filter(f=>f.index===i||(f.index<0&&i===last)).map(f=>'<a class="thread-file-link" href="#chat" data-preview-file="'+esc(f.id)+'">'+esc(f.name)+'</a>').join('');
+  const files=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last));
+  if(!files.length)return '';
+  const rows=files.map(f=>'<div class="thread-file-row"><a class="thread-file-link" href="#chat" data-preview-file="'+esc(f.id)+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6l4 4v11H5z M11 2.5v4h4"/></svg><span>'+esc(f.name)+'</span><small>预览</small></a><button type="button" data-button="text" data-download-file="'+esc(f.id)+'" aria-label="下载 '+esc(f.name)+'">下载</button></div>');
+  return '<div class="reply-files" role="group" aria-label="产出文件">'+rows.join('')+'</div>';
 };
 function threadDialog(label,cls,body){
   const d=document.createElement('dialog');d.className='thread-dialog '+cls;d.setAttribute('aria-label',label);
   d.innerHTML='<header><strong>'+esc(label)+'</strong><button type="button" aria-label="关闭">×</button></header>'+body;
   document.body.append(d);d.querySelector('header button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();return d;
 }
-async function threadFilePanel(id){
-  const files=threadFiles(),d=threadDialog('产出文件','thread-drawer','<main><p>产物（'+files.length+'）</p>'+files.map((f,i)=>'<button class="thread-file-row" data-file-index="'+i+'">'+esc(f.name)+'</button>').join('')+(files.length?'':'<p>当前对话暂无产出文件</p>')+'<article></article></main>');
-  let chosen;
-  async function preview(f){
-    if(!f)return;chosen=f;
-    const box=d.querySelector('article');box.innerHTML='<h3>'+esc(f.name)+'</h3>';
-    if(f.r?.virtualCell)box.insertAdjacentHTML('beforeend',virtualOutput(f.r));
-    else{
-      const body=f.r?await outputBlob(f.r).text():await f.d.make?.();
-      if(chosen!==f)return;
-      const pre=document.createElement('pre');pre.textContent=body||f.d?.note||'暂无内容预览';box.append(pre);
-    }
-    const dl=document.createElement('button');dl.className='btn';dl.textContent='下载文件';dl.onclick=()=>f.r?exportOutput(f.r):docDl(f.d);box.append(dl);
-  }
-  d.querySelectorAll('[data-file-index]').forEach(b=>b.onclick=()=>preview(files[Number(b.dataset.fileIndex)]));await preview(files.find(f=>f.id===id));
-}
+window.threadWorkspaceFiles=threadFiles;
+window.threadWorkspaceFileBody=async(f,box)=>{
+  if(f.r?.virtualCell){box.innerHTML=virtualOutput(f.r);return;}
+  const data=f.r?outputBlob(f.r):await f.d.make?.();
+  const pre=document.createElement('pre');
+  pre.textContent=(data instanceof Blob?await data.text():data)||f.d?.note||'暂无内容预览';
+  box.append(pre);
+};
+window.threadWorkspaceDownload=f=>f.r?exportOutput(f.r):docDl(f.d);
 function threadSearch(){
   const turns=[...document.querySelectorAll('#view .turn')];
   const d=threadDialog('对话内搜索','thread-search','<main><input type="search" aria-label="关键词" placeholder="输入关键词"><div class="thread-matches"></div></main>');
@@ -346,9 +342,15 @@ function threadSearch(){
   };
 }
 document.addEventListener('click',e=>{
+  const download=e.target.closest('[data-download-file]');
+  if(download){
+    const file=threadFiles().find(f=>f.id===download.dataset.downloadFile);
+    if(file)window.threadWorkspaceDownload(file);
+    return;
+  }
   const link=e.target.closest('[data-preview-file]'),button=e.target.closest('[data-thread-ui]');
-  if(link){e.preventDefault();threadFilePanel(link.dataset.previewFile);}
-  else if(button?.dataset.threadUi==='files')threadFilePanel();
+  if(link){e.preventDefault();openThreadWorkspace(link.dataset.previewFile);}
+  else if(button?.dataset.threadUi==='files')openThreadWorkspace();
   else if(button?.dataset.threadUi==='search')threadSearch();
 });
 window.openThreadShare=index=>{

@@ -97,7 +97,7 @@ function installScenePicker(){
     panel.style.top=top+'px';panel.style.left=Math.max(8,Math.min(rect.left,innerWidth-panel.offsetWidth-8))+'px';
     button.setAttribute('aria-expanded','true');
     panel.ontoggle=()=>button.setAttribute('aria-expanded',String(panel.matches(':popover-open')));
-    if(focus)panel.querySelector('[aria-pressed="true"]').focus();
+    if(focus)panel.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   }
   document.addEventListener('pointerover',e=>{
     if(e.pointerType==='touch'||!e.target.closest('.rw-picker'))return;
@@ -120,7 +120,10 @@ function installScenePicker(){
   }
   document.addEventListener('pointerdown',dismissOutside,true);
   document.addEventListener('focusin',dismissOutside);
-  document.addEventListener('scroll',dismissOutside,true);
+  document.addEventListener('scroll',e=>{
+    const panel=document.querySelector('#rw-tool-choices:popover-open');
+    if(panel&&!panel.contains(e.target))open(panel.previousElementSibling,false);
+  },true);
   window.addEventListener('resize',()=>document.querySelector('#rw-tool-choices:popover-open')?.hidePopover());
   document.addEventListener('keydown',e=>{
     const panel=document.querySelector('#rw-tool-choices:popover-open');

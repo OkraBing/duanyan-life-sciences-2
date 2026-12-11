@@ -297,7 +297,7 @@ if(typeof datasetTable==='function'){
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
         '<span class="favorite-actions">'+btn('引用到对话','datasetRef',r.id,'link')+r.tools+
-        btn('下载','datasetDownload',r.id,'link')+'</span>']))):none);
+        btn('下载','datasetDownload',r.id,'link')+btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none);
   };
 }
 /* 筛选器只重画表身和这三颗按钮，不整页重绘——整页重绘会把搜索框的焦点弄丢 */
@@ -396,7 +396,7 @@ if(typeof toolShelf==='function'){
     }
     groups.get(toolTaxonomy.vcell?.category||'通用工具').push({key:'vcbench'});
     const card=t=>{
-      if(t.key==='vcbench')return '<article class="rw-panel rw-tool-card" role="button" tabindex="0" data-rw="benchOpen" aria-label="虚拟细胞评测　查看详情"><span class="rw-tool-tile">'+toolIcon('vcell')+'</span><div><div class="rw-discipline">模型评测</div><h3><span class="tool-bilingual">虚拟细胞评测<small>VCBench</small></span></h3><p>比较扰动预测方法的泛化表现，评测已接入的模型。</p></div><footer class="rw-tool-foot">'+btn('新建评测任务','benchSubmit','','rw-btn-outline')+'</footer></article>';
+      if(t.key==='vcbench')return '<article class="rw-panel rw-tool-card" role="button" tabindex="0" data-rw="benchOpen" aria-label="虚拟细胞评测　查看详情"><span class="rw-tool-tile">'+toolIcon('vcell')+'</span><div><div class="rw-discipline">模型评测</div><h3><span class="tool-bilingual">虚拟细胞评测<small>VCBench</small></span></h3><p>比较扰动预测方法的泛化表现，评测已接入的模型。</p></div><footer class="rw-tool-foot">'+btn('新建评测任务','benchSubmit','','rw-btn-outline')+btn('查看详情','benchOpen','','tool-detail-button')+'</footer></article>';
       const tax=toolTaxonomy[t.key];
       return '<article class="rw-panel rw-tool-card" role="button" tabindex="0"'
         +' data-rw="toolDetail" data-id="'+esc(t.key)+'"'
@@ -407,7 +407,7 @@ if(typeof toolShelf==='function'){
         +'<p>'+esc(t.summary)+'</p></div>'
         +'<footer class="rw-tool-foot">'
         +'<button type="button" class="rw-btn rw-btn-outline" data-rw="chooseTool"'
-        +' data-id="'+esc(t.key)+'">添加到对话</button></footer></article>';
+        +' data-id="'+esc(t.key)+'">添加到对话</button>'+btn('查看详情','toolDetail',t.key,'tool-detail-button')+'</footer></article>';
     };
     const ordered=[...groups].sort(([a],[b])=>(parseInt(a,10)||Infinity)-(parseInt(b,10)||Infinity));
     /* 这一页只有 8 个工具、6 个分组，其中 5 个组各只有 1 个——
@@ -734,3 +734,36 @@ document.addEventListener('click',e=>{
 });
 
 }
+/* Results and built-in examples may also belong to a task or conversation.
+   Keep those records when removing a file from the personal library. */
+const allFileReferences=databaseReferenceRows;
+databaseReferenceRows=function(){
+  const removed=runState.removedFiles||{};
+  return allFileReferences().filter(({category,ref})=>{
+    if(category===datasetTabs.results)return !removed.results?.includes(ref.id);
+    if(category===datasetTabs.imports)return !removed.imports?.includes(ref.id);
+    return true;
+  });
+};
+actions.removeMyFile=key=>{
+  const cut=key.indexOf(':'),kind=key.slice(0,cut),id=key.slice(cut+1);
+  const file=datasetRows(kind).find(r=>r.id===id);
+  if(!file)return;
+  confirmRemoval('从我的文件中删除「'+file.ref.name+'」？',()=>{
+    const removed=runState.removedFiles||={};
+    const rememberRemoval=()=>{
+      const ids=removed[kind]||=[];
+      if(!ids.includes(id))ids.push(id);
+    };
+    if(kind==='favorites'){
+      delete runState.collection[id];
+      rememberRemoval();
+    }else if(kind==='imports'){
+      const stored=runState.imports?.find(f=>f.id===id);
+      if(!stored||id.startsWith('chat-upload:'))rememberRemoval();
+      if(stored)runState.imports=runState.imports.filter(f=>f.id!==id);
+    }else rememberRemoval();
+    for(const view of Object.values(datasetViews))view.ids.delete(id);
+    save();render();toast('已删除文件');
+  });
+};

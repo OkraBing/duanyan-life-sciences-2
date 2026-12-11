@@ -122,8 +122,7 @@ html[data-mvp-skin] .cot-s{grid-template-columns:9px 15px minmax(0,1fr) auto;
 html[data-mvp-skin] .cot-s .cot-x{grid-column:3/5}
 /* 4.5rem 放不下「Mann-Whitney U」这种标签，会折成两行 */
 html[data-mvp-skin] .cot-s .cot-io{grid-template-columns:6.5rem minmax(0,1fr)}
-html[data-mvp-skin] .cot-i{width:5px;height:5px;background:var(--line);justify-self:center}
-html[data-mvp-skin] .cot-s.is-key .cot-i{background:var(--zhu)}
+html[data-mvp-skin] .cot-i{width:5px;height:5px;justify-self:center}
 html[data-mvp-skin] .cot-k{color:var(--ink-4);font-weight:500}
 html[data-mvp-skin] .cot-n{font-size:.8125rem;color:var(--ink-3)}
 html[data-mvp-skin] .cot-ms{font-family:var(--num);font-variant-numeric:tabular-nums}
@@ -570,7 +569,7 @@ html[data-mvp-skin] .brand-mark{
   border-radius:11px;padding:4px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(59,95,155,.05);
 }
-html[data-mvp-skin] .brand-home:hover .brand-mark{background:rgba(59,95,155,.11)}
+
 
 /* ── 25 工具卡：定高、可点、一个动作 ──────────────────────── */
 html[data-mvp-skin] .rw-tool-card{
@@ -756,7 +755,6 @@ html[data-mvp-skin] .gs-box{
 }
 /* 一条细墨蓝代替那道黑杠；没有焦点时只是普通分隔线 */
 html[data-mvp-skin] .gs-bar{height:48px;padding:0 14px;gap:11px;color:var(--ink-4)}
-html[data-mvp-skin] .gs-dlg .gs-bar:focus-within{box-shadow:inset 0 -1.5px 0 rgba(59,95,155,.55)}
 html[data-mvp-skin] .gs-input{font-size:14.5px}
 /* 底部那行已经写了「esc 关闭」，输入框右边就不必再放一个 esc 按钮；
    触屏没有键盘，才把它留下来 */

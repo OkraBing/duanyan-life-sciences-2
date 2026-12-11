@@ -1,0 +1,83 @@
+#threadDock{position:relative;z-index:3;display:flex;flex-flow:column;align-self:stretch;flex:0 0 var(--dock-size);width:var(--dock-size);min-width:0;height:100dvh;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink);border-left:1px solid var(--line);animation:dock-arrive .18s ease-out}
+#threadDock[hidden]{display:none}
+@keyframes dock-arrive{from{opacity:.5;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#threadDock{animation:none}}
+body.thread-split #main,body.thread-split #view{min-width:0}
+body.thread-split #view .page.chat{width:100%;max-width:100%;padding-inline:clamp(12px,1.8vw,28px)!important;box-sizing:border-box}
+body.thread-split #view .chat-ask,body.thread-split #view .chat-flow{max-width:100%;min-width:0}
+body.thread-split #main{container:split-chat / inline-size}
+@container split-chat (max-width:850px){#chatHistory{display:none}}
+.dock-grip{position:absolute;z-index:2;top:0;bottom:0;left:-4px;width:8px;cursor:col-resize;touch-action:none}
+.dock-grip:hover,.dock-grip:focus-visible,#threadDock.resizing .dock-grip{background:linear-gradient(to right,transparent 3px,var(--dry) 3px,var(--dry) 5px,transparent 5px)}
+#threadDock.resizing{user-select:none}
+.dock-bar{display:flex;align-items:center;min-height:44px;padding:0 8px 0 6px;gap:6px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.dock-tabs{display:flex;align-items:stretch;min-width:0;flex:1;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.dock-tabs button,.dock-close{border:0;background:transparent;color:var(--ink-3);cursor:pointer}
+.dock-tabs button{padding:0 10px;display:flex;align-items:center;gap:7px;max-width:215px;min-height:34px;flex:none;border-radius:6px;font:inherit;font-size:12px}
+.dock-tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-tabs button svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
+.dock-tabs button:hover,.dock-close:hover{background:var(--surface-3)}
+.dock-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.dock-close{flex:none;width:30px;height:30px;border-radius:5px;font-size:20px;line-height:1}
+.dock-page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,2.2vw,36px);scrollbar-gutter:stable}
+.dock-page h2{margin:0 0 20px;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+.dock-page h2 small{font-size:13px;color:var(--ink-3);margin-left:5px}
+.dock-page pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 var(--mono)}
+.dock-page :is(.kard,.kbare,.cell-result,.mini-fig){max-width:100%;min-width:0;margin:0}
+.dock-page svg:not([width]){max-width:100%}
+.dock-page .rw-table{overflow:auto}
+.dock-figure-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.dock-empty{color:var(--ink-3);font-size:14px}
+.dock-file-head,.dock-file-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dock-file-head{margin-bottom:20px}.dock-file-head h2{margin:0}
+.dock-file-row{border:0;background:transparent;width:100%;padding:12px 4px;cursor:pointer;text-align:left;color:var(--ink);font:var(--type-control)}
+.dock-file-row span:first-of-type{flex:1;overflow-wrap:anywhere}
+.dock-file-row small{font:var(--type-caption);color:var(--dry)}
+.dock-file-row:hover{background:var(--surface-2)}
+.dock-chart-link{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin:8px 0;padding:8px 12px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit}
+.dock-chart-link:hover{border-color:var(--dry);background:var(--dry-soft)}
+.dock-chart-link.dock-group-link{white-space:normal;overflow-wrap:anywhere}
+.dock-chart-link b{font-size:13px;font-weight:550}.dock-chart-link small{display:block;color:var(--ink-3);font-size:12px}
+.dock-link-icon,.dock-chart-link i{color:var(--dry);font-style:normal}.dock-chart-link i{margin-left:10px}
+.mini-feature-track{position:relative;height:10px;background:var(--surface-3);border-radius:3px}.mini-feature-track i{position:absolute;inset-block:0;background:var(--dry)}
+.mini-feature-scale,.mini-feature-row{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.mini-feature-scale{color:var(--ink-3);font-size:11px;margin:5px 0 15px}
+.mini-feature-row{padding:7px 0;border-top:1px solid var(--line-2);font-size:13px}.mini-feature p{margin:0 0 12px;font-size:13px}
+@media(max-width:800px){#threadDock{position:fixed;inset:0 0 0 auto;width:min(100vw,var(--dock-size));height:100dvh;z-index:30}}
+@media(max-width:620px){#threadDock{width:100vw}.dock-grip{display:none}}
+
+.dock-feature-link{width:min(100%,350px);padding:14px 16px;justify-content:space-between;align-items:flex-start}
+.dock-feature-link small{margin-top:3px}
+.dock-sites{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;color:var(--ink-3);font-size:12px}
+.dock-sites code{font-size:11px;padding:2px 5px;background:var(--dry-soft);border-radius:3px;color:var(--dry-ink)}
+
+@container split-chat (max-width:700px){
+  html body.thread-split #view :is(.page.chat,.chat-flow,.chat-ask){padding-inline:12px!important}
+}
+
+
+/* A reply card has one visible surface. Composite cards let their content draw it. */
+:is(.turn-ai,.dock-page) [data-card]{min-width:0;max-width:100%;box-sizing:border-box}
+:is(.turn-ai,.dock-page) .kard[data-card]{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:none
+}
+:is(.turn-ai,.dock-page) .kard[data-card]:has(> :is(.rw-run-card,.rw-panel,.rw-plan,.rw-output,.rw-table,.cell-run,.dock-chart-link)){
+  border:0;border-radius:0;padding:0;background:transparent;box-shadow:none
+}
+:is(.turn-ai,.dock-page) [data-card] > :is(.rw-panel,.rw-run-card,.rw-output,.rw-plan){
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0
+}
+:is(.turn-ai,.dock-page) [data-card] > .rw-run-card{
+  padding:14px 16px;border-radius:var(--r2);box-shadow:none
+}
+.turn-ai .turn-b > .dock-chart-link{align-self:flex-start;margin-block:0}
+.turn-ai [data-card] > .cell-run{margin:0 0 8px;flex-wrap:wrap}
+.turn-ai [data-card] > .dock-chart-link{margin-block:0}
+.dock-chart-link.has-output-tip{position:relative}
+.dock-output-tip{
+  position:absolute;z-index:4;inset-inline-start:0;bottom:100%;
+  width:max-content;max-width:min(32ch,70vw);overflow-wrap:anywhere;
+  padding:4px 8px;border:1px solid var(--tooltip-border);border-radius:var(--action-radius);background:var(--tooltip-bg);color:var(--tooltip-text);
+  font:var(--type-caption);visibility:hidden;
+}
+.dock-chart-link:is(:hover,:focus-visible) .dock-output-tip{visibility:visible}

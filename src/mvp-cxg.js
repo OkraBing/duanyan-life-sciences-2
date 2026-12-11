@@ -136,8 +136,8 @@ function cxgCopy(id){
   const r=CXG.rows.find(x=>x.id===id);if(!r||!r.u)return;
   const done=()=>toast('已复制 H5AD 链接（'+cxgSize(r.sz)+'）');
   if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(r.u).then(done,()=>prompt('复制这个链接：',r.u));
-  else prompt('复制这个链接：',r.u);
+    navigator.clipboard.writeText(r.u).then(done,()=>showCopyLink(r.u));
+  else showCopyLink(r.u);
 }
 
 /* 数据库这一页做成两个页签：公共数据集 / 我的数据集。

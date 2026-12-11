@@ -84,7 +84,7 @@
    只留 6 / 8 / 12 / 16 和药丸形。原来全站有 4/5/6/7/8/8.8/9/10/12/14/20 十一种，
    其中 8.8px 是 .55rem 算出来的，没有人会这样设计。 */
 #view .lv-ref,#view .lv-tag,#view .al-number,#view .al-flow-device-image,
-#view .device-state,#view .navigation-tooltip{border-radius:6px!important}
+#view .device-state{border-radius:6px!important}
 #view .al-dialog fieldset,#view .al-node,#view .al-preflight-state,
 #view .tl-seg-b,#view .tl-seg,#view .rs-tag-choice,#view .lv-share,
 #view .lab-flow-map .lab-map-node,#view .projects-page .project-update,
@@ -163,7 +163,7 @@ dialog{border-radius:12px}
 #view .st-card strong{font-size:16px!important;line-height:1.5!important}
 /* 对话正文是 15px，整个产品里只有这一处。归到 14px——它比正文大一档，
    仍然是「这一段是要读的」，但不再自成一档。 */
-#view .turn-p{font-size:14px!important}
+#view .turn-p{font-size:var(--type-body-size)}
 
 /* 13b. 行高：按钮和标签用行高把文字顶到中间是常见做法，但 13px 的字配 30px 行高
    会在换行时裂开。改成按高度居中，行高回到正常比例。 */
