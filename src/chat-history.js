@@ -1,4 +1,10 @@
 /* 与全部对话共用 SESSIONS / CONV，搜索只刷新列表，不重建正在编辑的正文。 */
+const historyUpdates=LS.get('chat_unread_v1',{'example-weekly-literature':true,'example-completed-fasta':true,'example-virtual-cell-drug':true});
+function setHistoryUpdate(id,unread){
+  if(unread)historyUpdates[id]=true;
+  else delete historyUpdates[id];
+  LS.set('chat_unread_v1',historyUpdates);
+}
 function researchHistoryList(){
   const host=document.querySelector('.history-list');if(!host)return;
   const scroll=host.scrollTop;
@@ -17,7 +23,7 @@ function researchHistoryList(){
       const projectName=window.DY_MVP?'':(DB.projects.find(p=>p.id===x.pid)?.name||'未关联课题');
       const title=esc(x.title||'未命名对话');
       const meta=window.DY_MVP?'':`<span class="history-meta"><span class="history-meta-name">${esc(projectName)}</span><span class="history-meta-at">${esc(when(x))}</span></span>`;
-      return `<div class="history-item${S.sid===x.id?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${S.sid===x.id?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${meta}</button><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多：${title}">···</button></div>`;
+      return `<div class="history-item${S.sid===x.id?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${S.sid===x.id?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多：${title}">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;
@@ -131,8 +137,7 @@ document.addEventListener('click',async e=>{
       keepSoon();
     }
     if(action==='share'){
-      if(navigator.share)await navigator.share({text});
-      else {await navigator.clipboard.writeText(text);toast('已复制回复，可粘贴分享');}
+      window.openThreadShare?.(Number(bar.dataset.replyIndex));
     }
     if(action==='more')menu(b,'<button class="menu-i" data-pick="feedback">提交反馈</button><button class="menu-i" data-pick="download">下载回复文本</button>',choice=>{
       if(choice==='feedback')return openReplyFeedback(b,message);

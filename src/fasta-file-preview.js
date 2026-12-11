@@ -28,7 +28,7 @@ function sequenceWindow(seq,start,end,focus){
   return esc(seq.slice(start-1,focus-1))+'<mark>'+esc(seq[focus-1])+'</mark>'+esc(seq.slice(focus,end));
 }
 function fastaFileView(){
-  const back=btn('‹ 返回文件导入','tcellBack','','link');
+  const back=btn('‹ 返回我的文件','tcellBack','','link');
   if(!sequenceFile)return page(back+hint('请从文件导入选择一条 FASTA 记录。'));
   const f=sequenceFile,record=f.records[f.index],seq=record.seq;
   const dna=/\.fna$/i.test(f.name)||(!/\.faa$/i.test(f.name)&&/^[ACGTRYSWKMBDHVN.-]+$/.test(seq));

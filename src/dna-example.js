@@ -70,7 +70,7 @@ customElements.define('dna-sequence-reader',class extends HTMLElement{
   disconnectedCallback(){this.observer?.disconnect();}
 });
 BARE.dnaContinuation=true;
-CARD.dnaContinuation=c=>'<dna-sequence-reader prefix="'+esc(c.prefix)+'" suffix="'+esc(c.suffix)+'"></dna-sequence-reader><span class="reply-tool-tag">'+toolIcon('resist')+toolNameMarkup(dnaTool)+'</span>';
+CARD.dnaContinuation=c=>'<dna-sequence-reader prefix="'+esc(c.prefix)+'" suffix="'+esc(c.suffix)+'"></dna-sequence-reader>';
 const userTextBeforeDNA=userMessageBody;
 userMessageBody=m=>{
   if(!m.text?.includes(dnaPrefix))return userTextBeforeDNA(m);

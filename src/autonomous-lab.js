@@ -237,7 +237,7 @@ V.labnew=()=>{
  const saveStatus=f.dirty?'有未保存的修改':f.savedAt?'本机已保存 '+f.savedAt:'还没保存';
  return `<div class="page al-page">
   <header class="al-page-head">
-   <div><button class="rs-link" data-go="lab">← 实验管理</button><h1>设计实验</h1></div>
+   <div><button class="rs-link" data-go="lab">← 返回实验管理</button><h1>设计实验</h1></div>
    <div class="rs-actions"><span class="al-save-status">${esc(saveStatus)}</span><button class="btn" data-al-save="draft" ${disabled}>保存草稿</button><button class="btn btn-pri" data-al-panel="preflight" ${disabled}>预检并创建任务</button></div>
   </header>
   ${alComposerContent(f)}
@@ -414,7 +414,7 @@ function alLegacyView(batch){
  map?.remove();
  return `<div class="page al-page">
   <header class="al-page-head">
-   <div><button class="rs-link" data-go="lab">← 实验管理</button><h1>${esc(String(batch.name||batch.id).replace(' · 异常示例',''))}</h1><p>${esc(batch.id)} · 历史实验记录</p></div>
+   <div><button class="rs-link" data-go="lab">← 返回实验管理</button><h1>${esc(String(batch.name||batch.id).replace(' · 异常示例',''))}</h1><p>${esc(batch.id)} · 历史实验记录</p></div>
    <div class="rs-actions">${actions}</div>
   </header>
   ${alComposerContent(alLegacyForm(batch),true,execution)}
@@ -429,7 +429,7 @@ V.labdet=()=>{
  const draft=batch.workflow.phase==='draft',editable=can('edit');
  return `<div class="page al-page">
   <header class="al-page-head">
-   <div><button class="rs-link" data-go="lab">← 实验管理</button><h1>${esc(String(batch.workflow?.snapshot?.name||batch.name||batch.id))}</h1><p>${esc(batch.id)} · 方案快照</p></div>
+   <div><button class="rs-link" data-go="lab">← 返回实验管理</button><h1>${esc(String(batch.workflow?.snapshot?.name||batch.name||batch.id))}</h1><p>${esc(batch.id)} · 方案快照</p></div>
    <div class="rs-actions"><span class="al-tag">${draft?'草稿':'待就绪'}</span>${editable?`<button class="btn" data-al-copy="${esc(batch.id)}">${draft?'继续编辑':'复制为新实验'}</button>`:''}<button class="btn" data-al-export="${esc(batch.id)}">导出方案</button></div>
   </header>
   ${alComposerContent(form,true)}

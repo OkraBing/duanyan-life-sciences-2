@@ -335,7 +335,7 @@ html[data-mvp-skin] .rw-tool-grid{align-items:start}
    所以改的是图，不是内容：把图和内容锚在同一条轴上。 */
 html[data-mvp-skin] .rw-home::before{
   background-position:center top;
-  background-size:min(100%,1180px) auto;
+  background-size:100% auto;
   opacity:.52;
 }
 /* 场景胶囊原本是带投影的浮层材质，下面的方向卡却是描边方块——
@@ -352,7 +352,7 @@ html[data-mvp-skin] .rw-home .research-composer{
   background:rgba(255,255,255,.96);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -22px rgba(23,26,31,.2)!important;
 }
-html[data-mvp-skin] .rw-home textarea#ask{height:62px!important;min-height:48px!important}
+html[data-mvp-skin] .rw-home textarea#ask{height:clamp(96px,12vh,156px)!important;max-height:none}
 /* 示例链接：和方向卡拉开，别贴着输入框 */
 html[data-mvp-skin] .start-prompts{margin-top:var(--s4)}
 
@@ -948,9 +948,9 @@ html[data-mvp-skin] [data-ds-section="all"] td:nth-child(7){width:13rem}
   html[data-mvp-skin] [data-ds-section="all"] th:nth-child(4),
   html[data-mvp-skin] [data-ds-section="all"] td:nth-child(4){white-space:nowrap}
   html[data-mvp-skin] [data-ds-section="all"] th:nth-child(5),
-  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5){display:none}
   html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
-  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){display:none}
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){display:table-cell}
 }
 
 /* ── 34 工具条：筛选贴左，动作靠右，控件同高 ────────────────
@@ -1096,3 +1096,47 @@ html[data-mvp-skin] .mini-fig section{
 }
 html[data-mvp-skin] .mini-fig small,
 html[data-mvp-skin] .mini-stats span{color:var(--ink-4)!important}
+html[data-mvp-skin] .rw-tool-groups .vc-tool-pair{grid-column:1/-1}
+html[data-mvp-skin] .vc-tool-pair .rw-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+@media(max-width:600px){html[data-mvp-skin] .vc-tool-pair .rw-tool-grid{grid-template-columns:1fr}}
+/* Shared form-dialog shell: only the body scrolls. */
+html[data-mvp-skin] dialog.rw-dialog{
+  --dialog-pad:clamp(16px,3vw,28px);
+  width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 32px);box-sizing:border-box;padding:0;overflow:hidden
+}
+html[data-mvp-skin] dialog.rw-dialog.watch-create-dialog{width:min(840px,calc(100vw - 32px))}
+html[data-mvp-skin] .rw-dialog>form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px);gap:0;margin:0}
+html[data-mvp-skin] .rw-dialog>form>h2,
+html[data-mvp-skin] .rw-dialog .rw-dialog-actions{flex:none;margin:0;padding:16px var(--dialog-pad)}
+html[data-mvp-skin] .rw-dialog>form>.rw-dialog-body{
+  display:flow-root;flex:1 1 auto;min-height:0;min-width:0;overflow:auto;
+  overscroll-behavior:contain;padding:20px var(--dialog-pad);margin:0;box-sizing:border-box
+}
+.rw-dialog-body>:first-child{margin-top:0}
+.rw-dialog-body>:last-child{margin-bottom:0}
+.rw-dialog-body :is(input,textarea,select,fieldset){min-width:0;max-width:100%;box-sizing:border-box}
+html[data-mvp-skin] .watch-create-dialog .rw-dialog-body{display:grid;gap:16px}
+.watch-create-dialog .wc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.watch-create-dialog .wc-controls label{min-width:0;white-space:nowrap}
+.watch-create-dialog .wc-controls input[type=time]{min-width:104px}
+html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:28px;
+  padding:3px 10px!important;background:#394f91!important;color:white!important;
+  border:1px solid #394f91!important;border-radius:6px;font:600 13px/1.4 var(--sans);
+  cursor:pointer;box-shadow:none
+}
+html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn:hover{
+  background:#2b407b!important;border-color:#2b407b!important
+}
+.vc-model-options{max-height:200px;overflow:auto}.vc-model-option{display:block;padding:5px 0;cursor:pointer}
+
+html[data-mvp-skin] .rw-home-inner{width:min(100%,clamp(820px,66%,1280px));min-width:0}
+html[data-mvp-skin] .ask-bar .ctl-mdl,
+html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd{
+  width:auto!important;flex:0 1 auto!important;min-width:0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd{color:var(--ink-2);padding-inline:5px}
+html[data-mvp-skin] .ask-bar .ctl-mdl .tool-ic{display:none}
+html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd:focus-visible{outline:2px solid var(--rw-accent);outline-offset:2px}

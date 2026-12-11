@@ -18,7 +18,7 @@ function exportEntryList(id,failedOnly){
   const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
 }
-function changeTab(t){Object.assign(ui,{tab:t,status:'全部',query:'',source:'全部',scroll:0});managing=false;selected.clear();showList();}
+function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0});managing=false;selected.clear();showList();}
 const actions={
   entryResult:key=>{
     const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
@@ -32,13 +32,9 @@ const actions={
   },
   entryRetry:key=>{
     const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
-    if(e.status!=='失败'||runs().some(x=>x.parent===id))return;
-    const wasActive=['排队中','运行中','待补充','已停止'].includes(r.state);
-    r.retryLog||=[];r.retryLog.push({name:e.name,reason:e.reason,at:Date.now()});
-    e.status='完成';e.reason='';e.retried=true;
-    if(!wasActive)r.state=r.entries.every(x=>x.status==='完成')?'已完成':'部分成功';
-    if(r.teachingMethod)batchProduct(r);
-    save();render();
+    if(e.status!=='失败')return;
+    const retry=retryRun(r,[e]);
+    if(retry)showRun(retry.id);
   },
   entryCsv:id=>exportEntryList(id,false),failedCsv:id=>exportEntryList(id,true),
   teachingStart:id=>{
@@ -51,7 +47,7 @@ const actions={
   teachingTail:id=>{const r=getRun(id);exportOutput({...r,artifact:{file:'CEN-201-tail.fasta',body:'>CEN-201-tail\nTACGGTAC'}});},
   teachingInterpret:id=>{acceptMessage('解读此候选：LNK-01 · v1');teachingConfirm('interpretation',id);},
   readNotices:()=>{noticeRuns().forEach(markNoticeRead);save();render();},
-  tab:changeTab,list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
+  tab:t=>changeTab(t),list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';if(route&&route!=='tasklist'&&V[route])go(route);else showList();},
   createBatch:()=>batchWizard(),
   retry:id=>{const child=retryRun(getRun(id));if(child)showRun(child.id);},
@@ -163,3 +159,13 @@ function installSidebarResize(){
 }
 installSidebarResize();
 seedReview();
+
+document.addEventListener('change',e=>{
+  const box=e.target.closest('[data-task-state]');if(!box)return;
+  const filter=box.closest('details'),checks=[...filter.querySelectorAll('input')];
+  ui.statuses=box.dataset.taskState?checks.filter(c=>c.checked&&c.dataset.taskState).map(c=>c.dataset.taskState):[];
+  checks.forEach(c=>c.checked=c.dataset.taskState?ui.statuses.includes(c.dataset.taskState):!ui.statuses.length);
+  filter.querySelector('summary').textContent=ui.statuses.join('、')||'全部状态';
+  remember();document.getElementById('rw-task-body').innerHTML=taskContent();
+});
+document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(d&&!d.contains(e.target))d.open=false;});

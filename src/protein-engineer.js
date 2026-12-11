@@ -240,8 +240,8 @@ V.penew=()=>{
  return `<div class="page pe">
   <div class="pg-hd">
     ${(typeof MVP!=='undefined'&&MVP)
-      ? '<button class="lnk pg-back" type="button" data-go="chat">← 科研对话</button>'
-      : '<button class="lnk pg-back" type="button" data-go="project">← '+esc(p.name)+'</button>'}
+      ? '<button class="lnk pg-back" type="button" data-go="chat">← 返回科研对话</button>'
+      : '<button class="lnk pg-back" type="button" data-go="project">← 返回'+esc(p.name)+'</button>'}
     <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:4px;min-width:0">
         <h1>蛋白改造</h1>

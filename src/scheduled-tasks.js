@@ -3,7 +3,7 @@ const ST={items:null,form:null,pick:null,query:'',filter:'all',search:false,filt
 const ST_TEMPLATES=[
  ['data','每日文献追踪','每天追踪课题相关新论文，汇总关键发现与原文链接。'],
  ['lab','实验数据周报','每周整理新增实验数据，汇总结果、异常与待办。'],
- ['model','候选序列评分','按计划使用指定模型评分，保存排序结果与运行记录。'],
+ ['model','候选序列评分','按计划使用指定模型评分，保存排序结果与执行记录。'],
  ['layers','课题进展汇总','定期汇总实验与模型任务，梳理下一步研究安排。'],
  ['data','数据集更新检查','定期检查已接入数据源，提示新增数据与版本变化。'],
  ['clock','自定义科研任务','描述任务内容与执行周期，安排自己的科研计划。']
@@ -90,7 +90,7 @@ function stDetail(){
   +'<form class="st-nl" data-st-nl><input class="input" name="nl" maxlength="300" autocomplete="off" placeholder="用一句话修改，例如「只看近一周发表的论文」「改成每周五早上 9 点」「暂停」"><button class="btn" type="submit">修改</button></form>'
   +(hist.length?'<details class="st-hist"><summary>修改记录 '+hist.length+'</summary><ul>'+hist.slice().reverse().map(h=>'<li><time>'+esc(h.at)+'</time><span>「'+esc(h.text)+'」</span><em>'+esc(h.effect)+'</em></li>').join('')+'</ul></details>':'')
   +'</section>'
-  +'<section class="st-card2"><h3>运行记录</h3>'+(runs.length?runs.slice().reverse().map(r=>'<article class="st-run'+(r.ok===false?' is-failed':'')+'"><time>'+esc(r.at||'')+'</time><p>'+esc(r.content)+'</p></article>').join(''):'<p class="st-empty-runs">还没有运行记录。</p>'+(t.example&&typeof stSampleOutput==='function'?'<details class="st-sample"><summary>示例输出（不是运行结果）</summary>'+stSampleOutput(t)+'</details>':''))+'</section>'
+  +'<section class="st-card2"><h3>执行记录</h3>'+(runs.length?runs.slice().reverse().map(r=>'<article class="st-run'+(r.ok===false?' is-failed':'')+'"><time>'+esc(r.at||'')+'</time><p>'+esc(r.content)+'</p></article>').join(''):'<p class="st-empty-runs">还没有执行记录。</p>'+(t.example&&typeof stSampleOutput==='function'?'<details class="st-sample"><summary>示例输出（不是运行结果）</summary>'+stSampleOutput(t)+'</details>':''))+'</section>'
   +'</div><aside class="st-col-side"><section class="st-card2"><h3>执行计划</h3><form class="st-plan" data-st-plan>'+stScheduleFields(t,'p_')+'</form><p class="st-next">'+(t.enabled?(stNext(t)?'下次执行：'+esc(stWhen(stNext(t),t.zone)):'没有下一次执行时间，请重新选择'):'已暂停，开启后按这个计划执行')+'</p></section></aside></div>'
 
   +'</main>';
@@ -185,7 +185,7 @@ ST.pick=LS.get('scheduled_pick',null);
 
 /* ---------- 第二版：定时任务回到课题里 ----------
    定时任务必须关联课题、结果也写回课题，所以课题详情左栏多一个「定时」页签，只列本课题的计划。
-   状态全部由计划本身推出来，不编运行结果：后台调度还没接入，原型里没有真实运行记录，
+   状态全部由计划本身推出来，不编运行结果：后台调度还没接入，原型里没有真实执行记录，
    所以「本次失败」只在 runs 里真有一条失败记录时才会出现。 */
 function stState(t){
  if(!DB.projects.some(p=>p.id===t.pid))return {k:'orphan',label:'课题已删除',tone:'err'};

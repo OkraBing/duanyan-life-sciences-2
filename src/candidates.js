@@ -113,7 +113,7 @@ V.cands=()=>{
  const opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+esc(n)+'</option>';
  return `<div class="page cd">
   <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-go="project">← ${esc(p.name)}</button>
+    <button class="lnk pg-back" type="button" data-go="project">← 返回${esc(p.name)}</button>
     <div class="row wrap cd-head" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:4px;min-width:0">
         <h1>${esc(K.n)}</h1>

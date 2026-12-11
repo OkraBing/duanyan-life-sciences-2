@@ -129,6 +129,7 @@ function gsIcon(kind){
 function gsPaint(){
  const d=document.getElementById('gs-dlg');if(!d)return;
  const list=d.querySelector('.gs-list');
+ d.querySelectorAll('[data-gs-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gsCategory===GS.category)));
  GS.rows=gsSearch(GS.q);
  if(GS.i>=GS.rows.length)GS.i=Math.max(0,GS.rows.length-1);
  if(!GS.rows.length){
@@ -140,7 +141,7 @@ function gsPaint(){
  let last='';
  list.innerHTML=GS.rows.map((r,i)=>{
   const head=r.group!==last?'<div class="gs-group" role="presentation">'+esc(r.group)+'</div>':'';last=r.group;
-  return head+'<div class="gs-row'+(i===GS.i?' is-on':'')+'" role="option" id="gs-opt-'+i+'" aria-selected="'+(i===GS.i)+'" data-gs-i="'+i+'"><span class="gs-ic">'+(r.feature?gsFeatureIcon(r.feature.id):gsIcon(r.kind))+'</span><span class="gs-tx"><span class="gs-label">'+esc(r.label)+'</span>'+(r.sub?'<span class="gs-sub">'+esc(r.sub)+'</span>':'')+'</span>'+(i===GS.i?'<span class="gs-enter" aria-hidden="true">↵</span>':'')+'</div>';
+  return head+'<div class="gs-row'+(i===GS.i?' is-on':'')+'" role="option" id="gs-opt-'+i+'" aria-selected="'+(i===GS.i)+'" data-gs-i="'+i+'"><span class="gs-ic">'+(r.feature?gsFeatureIcon(r.feature.id):gsIcon(r.kind==='文件'?'资料':r.kind))+'</span><span class="gs-tx"><span class="gs-label">'+esc(r.label)+'</span>'+(r.sub?'<span class="gs-sub">'+esc(r.sub)+'</span>':'')+'</span>'+(i===GS.i?'<span class="gs-enter" aria-hidden="true">↵</span>':'')+'</div>';
  }).join('');
  d.querySelector('.gs-input').setAttribute('aria-activedescendant','gs-opt-'+GS.i);
  list.querySelectorAll('[data-gs-i]').forEach(el=>{
@@ -164,6 +165,11 @@ function gsOpen(){
  if(!d){
   d=document.createElement('dialog');d.id='gs-dlg';d.className='gs-dlg';d.setAttribute('aria-label','搜索');
   d.innerHTML='<div class="gs-box"><div class="gs-bar">'+gsIcon('搜索')+'<input class="gs-input" type="text" role="combobox" aria-expanded="true" aria-controls="gs-list" aria-autocomplete="list" placeholder="'+(window.DY_MVP?'搜索入口、对话、任务和数据…':'搜索功能、课题、对话、任务、资料…')+'" autocomplete="off" spellcheck="false"><button type="button" class="gs-close" data-gs-close aria-label="关闭搜索" title="关闭（esc）">esc</button></div><div class="gs-list" id="gs-list" role="listbox" aria-label="搜索结果"></div><div class="gs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span></div></div>';
+  if(window.DY_MVP){
+    const foot=d.querySelector('.gs-foot');
+    foot.innerHTML=['全部','对话','功能','文件'].map(k=>'<button type="button" data-gs-category="'+k+'">'+(k==='功能'?'操作':k)+'</button>').join('');
+    foot.onclick=e=>{const b=e.target.closest('[data-gs-category]');if(b){GS.category=b.dataset.gsCategory;GS.i=0;gsPaint();d.querySelector('input').focus();}};
+  }
   document.body.appendChild(d);
   const input=d.querySelector('.gs-input');
   input.addEventListener('input',()=>{GS.q=input.value;GS.i=0;gsPaint()});
@@ -176,7 +182,7 @@ function gsOpen(){
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-gs-close]'))gsClose()});
   d.addEventListener('close',()=>{GS.open=false;const t=document.querySelector('.gs-trigger');t?.setAttribute('aria-expanded','false')});
  }
- GS.q='';GS.i=0;GS.open=true;
+ GS.category='全部';GS.q='';GS.i=0;GS.open=true;
  const input=d.querySelector('.gs-input');input.value='';
  d.showModal();gsPaint();input.focus();
  document.querySelector('.gs-trigger')?.setAttribute('aria-expanded','true');

@@ -107,7 +107,7 @@ V.schedules=()=>{
  </div>`;
 };
 V.scheduledetail=()=>MVP
- ? '<div class="page"><button type="button" class="lnk pg-back" data-mvgo="tasklist">← 任务</button>'+scDetail(scCur())+'</div>'
+ ? '<div class="page"><button type="button" class="lnk pg-back" data-mvgo="tasklist">← 返回批量任务</button>'+scDetail(scCur())+'</div>'
  : V.schedules();
 
 /* ── 新建 / 编辑：一个输入框加时间 ──────────────────────────

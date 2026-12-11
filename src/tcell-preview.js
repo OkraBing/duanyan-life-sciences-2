@@ -21,12 +21,17 @@ function cellScatter(d,ids,s){
     const [x,y]=d.coords[i].map((v,j)=>(v-lo[j])/(hi[j]-lo[j]));
     /* 表达着色原来是 hsl(215°)，正好是蛋白质线的色相——挪到虚拟细胞的 243° */
     const color=gene<0?cellColors[tcellGroups.indexOf(d.types[i])]:'hsl(243,38%,'+(88-52*d.x[i][gene]/max)+'%)';
-    return '<circle cx="'+(35+x*480)+'" cy="'+(190-y*170)+'" r="3.6" style="fill:'+color+'"><title>'+d.ids[i]+' · '+cellLabels[d.types[i]]+(gene<0?'':' · '+s.color+' '+d.x[i][gene])+'</title></circle>';
+    const px=35+x*480,py=190-y*170,type=tcellGroups.indexOf(d.types[i]);
+    const title='<title>'+d.ids[i]+' · '+cellLabels[d.types[i]]+(gene<0?'':' · '+s.color+' '+d.x[i][gene])+'</title>';
+    const marker=gene>=0||type===0?'<circle cx="'+px+'" cy="'+py+'" r="3.6"/>':
+      type===1?'<rect x="'+(px-3.2)+'" y="'+(py-3.2)+'" width="6.4" height="6.4"/>':
+      '<path d="M'+px+' '+(py-4.4)+'l4 7.4h-8z"/>';
+    return '<g style="fill:'+color+'">'+title+marker+'</g>';
   });
-  return '<svg class="cell-scatter" viewBox="0 0 550 220" role="img" aria-label="细胞分布 UMAP"><path d="M22 9V199H530" fill="none" style="stroke:var(--line,#ccd2db)"/>'+dots.join('')+'<text x="465" y="216">UMAP 1</text><text x="4" y="16">2</text></svg>'+
+  return '<svg class="cell-scatter" viewBox="0 0 550 220" role="img" aria-label="细胞分布 UMAP"><path d="M28 9V199H530" fill="none" style="stroke:var(--line,#ccd2db)"/>'+dots.join('')+'<text x="465" y="216">UMAP 1</text><text transform="translate(15 115) rotate(-90)" text-anchor="middle">UMAP 2</text></svg>'+
     '<small>'+(gene<0?tcellGroups.map((g,i)=>/* 颜色上在色块上，字留给墨：把色相直接当文字色，浅的那一档在白底只有
    2.9:1，读不了。 */
-      '<span class="cell-key"><i style="background:'+cellColors[i]+'"></i>'+cellLabels[g]+'</span>').join('　'):'着色范围　0 — '+max+'（归一化表达）')+'</small>';
+      '<span class="cell-key"><i data-marker="'+i+'" style="background:'+cellColors[i]+'"></i>'+cellLabels[g]+'</span>').join('　'):'<span class="cell-ramp" aria-hidden="true"></span> 0 — '+max+'（归一化表达）')+'</small>';
 }
 function cellExplorer(key){
   const d=cellDatasets[key],s=cellState(key),ids=d.ids.map((_,i)=>i).filter(i=>s.group==='全部'||d.types[i]===s.group);
@@ -39,7 +44,7 @@ function cellExplorer(key){
     '<div class="cell-controls">'+cellSelect('每页行数','size',[8,16,32,64,256],s.size)+'<button data-cell-step="-1" '+(s.page===0?'disabled':'')+'>上一页</button><span>第 '+(s.page+1)+' / '+pageMax+' 页 · 共 '+ids.length+' 条</span><button data-cell-step="1" '+(s.page+1>=pageMax?'disabled':'')+'>下一页</button></div>'+
     '<details><summary>细胞注释 obs</summary>'+table(['细胞','分组','细胞类型','供体','样本','批次','总计数'],obs)+'</details><details><summary>基因注释 var</summary>'+table(['基因符号','特征类型'],d.genes.map(g=>tr([g,'Gene Expression'])))+'</details></div>';
 }
-function tcellPreview(){return page(btn('‹ 返回文件导入','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
+function tcellPreview(){return page(btn('‹ 返回我的文件','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
 V.tcellpreview=tcellPreview;NAV_PARENT.tcellpreview='data';NAVNAME.tcellpreview='H5AD 预览';NAV_ROUTE.tcellpreview=1;
 actions.tcellOpen=()=>go('tcellpreview');
 actions.tcellBack=()=>{DBT.tab='mine';DBT.section='imports';go('data');};

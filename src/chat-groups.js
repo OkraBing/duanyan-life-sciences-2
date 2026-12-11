@@ -35,16 +35,33 @@ function assignChatGroup(sessionId,group){
   if(group){group.members.unshift(sessionId);group.folded=false}
 }
 
+const groupIconPaths={
+  '文件夹':'M3 7V5h6l2 2h10v12H3z',
+  '星标':'m12 3 2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.3-.9z',
+  '实验':'M9 3h6 M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2L14 9V3 M7 15h10',
+  '书签':'M6 3h12v18l-6-4-6 4z',
+  '文献':'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4z M12 6v15',
+  '标签':'M3 3h8l10 10-8 8L3 11z M7 7h.1'
+};
+const groupColors={'墨灰':'#515b69','靛蓝':'#435897','湖蓝':'#28718c','青绿':'#317661','紫色':'#79599b','橙色':'#aa6227'};
+function groupChoices(name,options,current){
+  const icon=name==='groupIcon';
+  return '<fieldset class="group-choices"><legend>'+(icon?'分组图标':'图标颜色')+'</legend>'+Object.entries(options).map(([key,value])=>
+    '<label title="'+key+'"><input type="radio" name="'+name+'" aria-label="'+key+'" value="'+key+'" '+(current===key?'checked':'')+'><span>'+
+    (icon?mvSvg(value,19):'<i style="background:'+value+'"></i>')+'</span></label>').join('')+'</fieldset>';
+}
 function editChatGroup(group=null,session=null){
   modal(group?'编辑分组':'新建分组',
-    '<label class="field"><span class="label">分组名称</span><input class="input" id="groupName" maxlength="40" value="'+esc(group?.name||'')+'"></label>',
+    '<label class="field"><span class="label">分组名称</span><input class="input" id="groupName" maxlength="40" value="'+esc(group?.name||'')+'"></label>'+groupChoices('groupIcon',groupIconPaths,group?.icon||'文件夹')+groupChoices('groupColor',groupColors,group?.color||'靛蓝'),
     group?'保存':'创建',()=>{
       const name=document.getElementById('groupName').value.trim();
       if(!name){toast('请输入分组名称');return false}
       if(chatGroups.some(g=>g!==group && g.name===name)){toast('分组名称已存在');return false}
-      if(group)group.name=name;
+      const icon=document.querySelector('#dlg [name="groupIcon"]:checked').value;
+      const color=document.querySelector('#dlg [name="groupColor"]:checked').value;
+      if(group)Object.assign(group,{name,icon,color});
       else{
-        const created={id:crypto.randomUUID(),name,members:[],folded:false,pinned:false};
+        const created={id:crypto.randomUUID(),name,icon,color,members:[],folded:false,pinned:false};
         chatGroups.push(created);
         if(session)assignChatGroup(session.id,created);
       }
@@ -109,6 +126,10 @@ function paintChatGroups(){
   for(const g of sorted){
     const section=document.createElement('section');
     section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" title="'+esc(g.name)+'"><span aria-hidden="true">'+(g.folded?'▸':'▾')+'</span> '+esc(g.name)+(g.pinned?' · 置顶':'')+'</button><button type="button" data-group-chat title="组内新建对话" aria-label="组内新建对话">＋</button><button type="button" data-group-menu title="分组操作" aria-label="分组操作">···</button></div>';
+    if(Object.hasOwn(groupIconPaths,g.icon)){
+      const mark=section.querySelector('.group-name span');
+      mark.insertAdjacentHTML('afterend','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+mvSvg(groupIconPaths[g.icon],16)+'</span>');
+    }
     section.querySelector('.group-name').onclick=()=>{g.folded=!g.folded;saveChatGroups()};
     const more=section.querySelector('[data-group-menu]');
     more.onclick=()=>groupOptions(more,g);

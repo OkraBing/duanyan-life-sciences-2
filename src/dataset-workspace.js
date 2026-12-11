@@ -61,7 +61,7 @@ function datasetTable(key){
   const available=visible.filter(r=>!r.unavailable);
   const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+(available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
   const headers={favorites:['名称','简介','序列','来源'],imports:['文件名称','文件格式','版本','导入来源','状态'],results:['名称','来源运行','版本','状态']};
-  const toolbar='<div class="rw-bulk"><span>已选 '+view.ids.size+' 项</span>'+[['批量创建任务','datasetTask'],['批量引用到对话','datasetRefs'],['批量下载','datasetZip']].map(([label,act])=>'<button class="rw-btn" data-rw="'+act+'" '+(!view.ids.size?'disabled':'')+'>'+label+'</button>').join('')+'</div>';
+  const toolbar='<div class="rw-bulk"><span>已选 '+view.ids.size+' 项</span>'+[['批量引用到对话','datasetRefs'],['批量下载','datasetZip']].map(([label,act])=>'<button class="rw-btn" data-rw="'+act+'" '+(!view.ids.size?'disabled':'')+'>'+label+'</button>').join('')+'</div>';
   return toolbar+(visible.length?table([box,...headers[key],'操作'],visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+(r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,'<span class="favorite-actions">'+btn('引用到对话','datasetRef',r.id,'link')+r.tools+btn('下载','datasetDownload',r.id,'link')+'</span>']))):hint('暂无匹配记录。'));
 }
 function refreshDatasetRows(){document.querySelector('[data-dataset-body]').innerHTML=datasetTable(DBT.section);}

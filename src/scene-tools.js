@@ -157,3 +157,49 @@ function toolShelf(){
     return '<section aria-label="'+heading+'"><h2>'+heading+'</h2><div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
   }).join('')+'</div>');
 }
+
+window.replyToolLabels=function(message){
+  const steps=(message.cot?.steps||[]).filter(step=>step.k==='tool'&&step.st==='ok');
+  const names=new Set([...(message.usedTools||[]),...steps.map(step=>step.n)].map(toolDisplayName).filter(Boolean));
+  // Older saved replies can identify their tool only through the output card.
+  for(const card of message.cards||[]){
+    if(card.t==='proteinReply'||card.t==='miniDesign')names.add(toolDisplayName('protein'));
+    if(card.t==='dnaContinuation')names.add(toolDisplayName('resist'));
+    if(card.t==='reviewRun'){
+      const run=getRun(card.run);
+      if(run?.largeFasta)names.add(toolDisplayName(run.tool||'resist'));
+    }
+  }
+  if(!names.size)return '';
+  const tags=Array.from(names,name=>{
+    const key=resolveSceneTool(name)?.key||(name==='文件检索'?'database':'auto');
+    return '<span class="reply-tool-tag" aria-label="使用的工具：'+esc(name)+'">'+toolIcon(key)+esc(name)+'</span>';
+  });
+  return '<div class="reply-tool-labels">'+tags.join('')+'</div>';
+};
+
+const exampleTraceSteps={
+  'example-hemoglobin':['解析 UniProt 链接|从链接提取 P69905，定位人血红蛋白 α 亚基条目。','读取功能注释|核对蛋白名称、血红素结合与氧运输注释。','整理功能解读|分别说明单条 α 链和完整血红蛋白的作用。'],
+  'example-pasted-protein':['读取粘贴序列|清理空白并确认氨基酸序列边界。','比对参考条目|与人血红蛋白 α 链记录核对，保留序列匹配依据。','整理注释|结合匹配结果解释氧结合功能。'],
+  'example-linker':['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],
+  'example-continuation':['读取输入片段|校验粘贴序列的字符与长度。','读取续写结果|区分原始输入和示例返回的 100 bp。','生成 FASTA|核对输出记录和下载文件。'],
+  'example-batch-score':['核对批量输入|读取三个 FASTA 文件的名称和大小，合计 518 MB。','提交评分任务|为每个文件建立评分条目并加入同一任务。','返回执行进度|关联任务详情，显示已提交文件的处理状态。'],
+  'example-completed-fasta':['读取任务产物|核对三个文件的完成状态和评分记录。','汇总评分|按材料对齐各项评分与总分。','生成结果排名|按总分降序排列，关联原始文件和任务记录。'],
+  'example-virtual-cell-drug':['读取对照数据|从数据库引用的 H5AD 读取表达矩阵和细胞亚型。','执行扰动预测|将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。','比较组内表达|在相同尺度上统计 IL7R 平均表达和各表达区间的占比。','写出预测文件|返回 H5AD，关联矩阵预览及细胞分布图。'],
+  'example-external-database':['解析检索对象|提取人、血红蛋白及 α 链三个限定条件。','匹配数据库记录|分别核对蛋白条目和相关基因条目的标识。','整理来源|按记录类型汇总命中结果并保留原始链接。'],
+  'example-weekly-literature':['确认检索范围|记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。','登记每周计划|采用北京时间每周一 09:00，首期回看七天。','整理首期周报|按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。']
+};
+window.exampleProcess=function(message,thread){
+  if(!message.cot){
+    const id=Object.keys(exampleTraceSteps).find(key=>CONV[key]===thread);
+    if(!id)return '';
+    const index=thread.indexOf(message);
+    const clarification=id==='example-weekly-literature'&&index===1;
+    if(!clarification&&!message.usedTools?.length)return '';
+    const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:exampleTraceSteps[id];
+    message.cot={t:'cot',id:uid('cot'),open:true,steps:lines.map((line,i)=>{
+      const [n,d]=line.split('|');return {k:i===0?'ctx':i===lines.length-1?'out':'exec',n,d};
+    })};
+  }
+  return cardHTML(message.cot);
+};

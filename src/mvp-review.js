@@ -5,11 +5,8 @@ MV_DEMO_CHATS.forEach(([k],i)=>MV_DIR['mvdemo-'+i]=k);
 const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
-  const artifacts=runs().filter(r=>r.session===sid()&&count(r,'完成'));
-  const docs=convDocs(),name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  const files=docs.map(d=>fileBox({k:'out.'+d.key,name:d.name,inline:1,note:d.note||'',make:d.make,dl:'data-docdl="'+esc(d.key)+'"'})).join('');
-  const label='本次对话的产出';
-  return '<header class="rw-chat-title"><strong title="'+esc(name)+'">'+esc(name)+'</strong><details class="rw-output-menu"><summary aria-label="'+label+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M15 5v14"/></svg><span class="rw-output-tip" role="tooltip">'+label+'</span></summary><div class="rw-output-list">'+(files+artifacts.map(r=>btn(outputName(r),'output',r.id)).join('')||hint('当前对话暂无产出'))+'</div></details></header>';
+  const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出文件面板" aria-label="打开产出文件面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -113,7 +110,7 @@ agentSend=function(){
   setDraft('');const t=document.getElementById('ask');if(t)t.value=text;S.ask=text;originalSend();
 };
 function formDialog(name,html,submit,callback){
-  const d=document.createElement('dialog');d.className='rw-dialog';d.innerHTML='<form><h2>'+esc(name)+'</h2>'+html+
+  const d=document.createElement('dialog');d.className='rw-dialog';d.innerHTML='<form><h2>'+esc(name)+'</h2><div class="rw-dialog-body">'+html+'</div>'+
     '<div class="rw-dialog-actions"><button type="button" class="rw-btn" data-cancel>取消</button><button class="rw-btn primary">'+esc(submit)+'</button></div></form>';
   const opener=document.activeElement;document.body.append(d);d.querySelector('[data-cancel]').onclick=()=>d.close();
   d.onclose=()=>{d.remove();if(opener?.isConnected)opener.focus();};d.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));d.close();callback(values);};d.showModal();return d;
@@ -126,6 +123,7 @@ function batchWizard(thread='',text=''){
     const list=all.map(n=>{const valid=/\.(csv|tsv|txt)$/i.test(n)&&!seen.has(n);seen.add(n);return {name:n,valid};}),valid=list.filter(e=>e.valid);
     const d=formDialog('确认批次',hint('有效 '+valid.length+' 项 · 无效 '+(all.length-valid.length)+' 项。仅提交有效条目。')+
       table(['输入','校验'],list.map(e=>tr([esc(e.name),e.valid?'有效':'格式不支持或名称重复'])))+field('批次名称','<input required name="name" value="文件质量批量检查">'), '提交批次',v2=>{
+      if(!valid.length)return;
       if(thread){acceptMessage(text);}
       const r=record({name:v2.name,source:'批量执行',batch:uid('BATCH'),session:thread,entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'});
       r.tool=v.method;
@@ -143,7 +141,7 @@ function showRun(id){
 function showPlan(id){if(S.route==='tasklist')ui.scroll=view.scrollTop;ui.plan=id;remember();go('scheduledetail');}
 function showList(){remember();go('tasklist');view.scrollTop=ui.scroll||0;}
 function noticeRuns(){
-  return runs().filter(r=>!r.plan&&r.source!=='定时执行'&&(r.batch||r.session||r.parent));
+  return runs().filter(r=>r.watchReport||(!r.plan&&r.source!=='定时执行'&&(r.batch||r.session||r.parent)));
 }
 // Preserve reads from the previous inbox, which stored only the run ID.
 const noticeReads=runState.noticeReads||=Object.fromEntries(
@@ -185,9 +183,9 @@ function notifyPage(){
   return page(title('通知','',records.some(r=>!noticeIsRead(r))?btn('全部标为已读','readNotices'):'')+
     (sections||hint('暂无任务通知。')));
 }
-V.runview=runDetail;V.tasklist=taskPage;V.schedules=V.schedulenew=V.scheduledetail=taskPage;V.batchdetail=batchPage;V.runnotices=notifyPage;
+V.runview=runDetail;V.tasklist=taskPage;V.schedules=V.schedulenew=V.scheduledetail=taskPage;V.batchdetail=batchPage;V.runnotices=()=>V.researchdesk();
 NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAVNAME.runnotices='通知';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
-inboxMenu=()=>go('runnotices');
+inboxMenu=()=>go('researchdesk');
 inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
 function mineData(){
   return datasetWorkspace();
@@ -224,10 +222,37 @@ const originalKeyPage=V.apikey;
 V.apikey=()=>{
  const t=document.createElement('template');t.innerHTML=originalKeyPage();
  const credentials=t.content.querySelector('[data-mvnewkey]').closest('section');
- credentials.querySelector('h2').textContent='演示凭证';
- credentials.querySelector('[data-mvnewkey]').textContent='新建演示凭证';
- const empty=credentials.querySelector('.mv-empty p');if(empty)empty.textContent='创建本地示例凭证，预览管理操作。';
- return settingsLayout('apikey',page(title('平台访问密钥','供外部程序访问端砚。当前为本地演示，示例密钥仅用于预览。')+credentials.outerHTML+
-   '<h2>访问范围</h2>'+hint('读取示例运行及汇总表。当前科研工具的接入状态可在工具目录查看。')+
-   '<h2>调用示例</h2><pre class="rw-panel">GET /v1/runs/RUN-WEEKLY-01\nAuthorization: Bearer dy_demo_preview_only</pre>'));
+ return settingsLayout('apikey',page(title('平台访问密钥')+credentials.outerHTML+
+   platformApiGuide()));
+
 };
+
+function platformApiGuide(){
+  const code=value=>'<pre><code>'+esc(value)+'</code></pre>';
+  const json=value=>code(JSON.stringify(value,null,2));
+  const section=(name,body,open=false)=>'<details class="api-guide-section"'+(open?' open':'')+'><summary>'+esc(name)+'</summary><div>'+body+'</div></details>';
+  const run={id:'RUN-001',task_id:'TASK-001',task_type:'batch',status:'partial',completed:2,total:3,parent_run_id:null};
+  const endpoint=(method,path,summary)=>'<p><code>'+esc(method+' '+path)+'</code></p><p>'+esc(summary)+'</p>';
+  return '<section class="api-guide"><h2>API 文档</h2>'+hint('本原型展示拟定的接口契约。示例地址、凭证和响应仅用于说明调用方式。')+
+    section('快速开始与认证','<p>将平台服务地址保存为 DUANYAN_BASE_URL，将新建凭证时显示的完整密钥保存为 DUANYAN_API_KEY。请求使用 HTTPS，并在 Authorization 请求头中传入 Bearer 凭证。</p>'+
+      code('curl -H "Authorization: Bearer ${DUANYAN_API_KEY}" "${DUANYAN_BASE_URL}/v1/runs?limit=10"')+
+      '<p>先列出执行记录，复制返回的 id 查询详情，再通过该记录的产出列表获取文件。</p>',true)+
+    section('任务与定时计划',endpoint('GET','/v1/tasks','列出任务。type 可选 batch（批量任务）或 scheduled（定时任务）。')+
+      endpoint('GET','/v1/tasks/{task_id}','获取任务名称和类型。定时任务还返回启用状态、执行周期、时区和下次执行时间。')+
+      json({id:'TASK-002',name:'肿瘤免疫微环境文献周报',type:'scheduled',schedule:{enabled:true,frequency:'weekly',weekday:'MON',time:'09:00',timezone:'Asia/Shanghai',next_at:'2026-12-14T09:00:00+08:00'}}))+
+    section('查询执行记录',endpoint('GET','/v1/runs','按执行时间倒序返回。可按 task_id、task_type 或 status 筛选。任务类型沿用 batch 和 scheduled。')+
+      endpoint('GET','/v1/runs/{run_id}','读取单次执行的状态、完成数和总数。每次重试都有独立 id，parent_run_id 指向发起重试的记录。')+
+      json({items:[run],next_cursor:null})+
+      '<p>列表接口使用 limit 和 cursor 分页。limit 默认为 20，范围为 1–100。下一页沿用原筛选条件并传入返回的 next_cursor，值为 null 时已到末页。</p>'+
+      '<p>状态值：queued 排队中、running 运行中、succeeded 已完成、partial 部分成功、failed 失败、stopped 已停止。</p>')+
+    section('重试失败条目',endpoint('POST','/v1/runs/{run_id}/retries','请求体使用 application/json。传入 entry_ids 仅重试指定失败项，传入空对象则重试该次执行的全部失败项。')+
+      code('POST /v1/runs/RUN-001/retries\nContent-Type: application/json\nAuthorization: Bearer <平台访问密钥>\n\n{"entry_ids":["ENTRY-003"]}')+
+      '<p>返回 201 Created。新记录继承原任务类型，原记录保留。</p>'+json({...run,id:'RUN-002',status:'queued',completed:0,total:1,parent_run_id:'RUN-001'}))+
+    section('执行明细与文件下载',endpoint('GET','/v1/runs/{run_id}/entries','查询文件或条目级别的状态。失败条目返回原因，可使用条目 id 发起重试。')+
+      json({items:[{id:'ENTRY-003',name:'样本_C.fasta',status:'failed',reason:'文件格式校验失败'}],next_cursor:null})+
+      endpoint('GET','/v1/runs/{run_id}/artifacts','列出该次执行已经生成的文件，每项包含 id、filename 和 size_bytes。')+
+      endpoint('GET','/v1/artifacts/{artifact_id}/download','使用相同的 Bearer 凭证下载文件。成功时返回文件内容，文件名见 Content-Disposition 响应头。')+
+      code('curl -f -H "Authorization: Bearer ${DUANYAN_API_KEY}" "${DUANYAN_BASE_URL}/v1/artifacts/ART-001/download" -o report.md'))+
+    section('错误响应',table(['HTTP 状态','含义','处理方式'],[['400','参数无效','检查筛选值、分页参数和条目编号'],['401','凭证无效或已停用','核对完整密钥和启用状态'],['403','无权访问资源','确认任务或文件的访问权限'],['404','资源不存在','核对任务、执行记录或文件编号'],['409','当前状态不支持操作','检查原执行是否包含可重试的失败条目'],['429','请求过于频繁','按 Retry-After 指示的时间重试']].map(tr))+
+      json({error:{code:'no_failed_entries',message:'该次执行没有可重试的失败条目。'}}))+'</section>';
+}

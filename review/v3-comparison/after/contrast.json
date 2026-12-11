@@ -1,0 +1,155 @@
+[
+  {
+    "mode": "mvp",
+    "route": "vcbench",
+    "sel": ".rw-head h1",
+    "label": "虚拟细胞评测",
+    "fg": [
+      24,
+      34,
+      46
+    ],
+    "bg": [
+      245,
+      247,
+      249
+    ],
+    "ratio": 14.96
+  },
+  {
+    "mode": "mvp",
+    "route": "vcbench",
+    "sel": ".rw-head .primary",
+    "label": "新建评测任务",
+    "fg": [
+      255,
+      255,
+      255
+    ],
+    "bg": [
+      48,
+      89,
+      146
+    ],
+    "ratio": 7.07
+  },
+  {
+    "mode": "mvp",
+    "route": "vcbench",
+    "sel": ".rw-table th",
+    "label": "排名",
+    "fg": [
+      82,
+      97,
+      116
+    ],
+    "bg": [
+      240,
+      243,
+      246
+    ],
+    "ratio": 5.68
+  },
+  {
+    "mode": "mvp",
+    "route": "vcbench",
+    "sel": ".rw-table td",
+    "label": "1",
+    "fg": [
+      24,
+      34,
+      46
+    ],
+    "bg": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 16.07
+  },
+  {
+    "mode": "mvp",
+    "route": "vcbench",
+    "sel": ".rw-table .link",
+    "label": "对比基线",
+    "fg": [
+      40,
+      78,
+      134
+    ],
+    "bg": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 8.32
+  },
+  {
+    "mode": "full",
+    "route": "project",
+    "sel": ".pjx-n",
+    "label": "Barnase–Barstar 结合界面",
+    "fg": [
+      24,
+      34,
+      46
+    ],
+    "bg": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 16.07
+  },
+  {
+    "mode": "full",
+    "route": "project",
+    "sel": ".pjx-new",
+    "label": "处理 3 个批次",
+    "fg": [
+      255,
+      255,
+      255
+    ],
+    "bg": [
+      48,
+      89,
+      146
+    ],
+    "ratio": 7.07
+  },
+  {
+    "mode": "full",
+    "route": "project",
+    "sel": ".pjx-f-n",
+    "label": "PNAS 2020, 117(31):18456",
+    "fg": [
+      24,
+      34,
+      46
+    ],
+    "bg": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 16.07
+  },
+  {
+    "mode": "full",
+    "route": "project",
+    "sel": ".pjx-f .mut2",
+    "label": "我上传的",
+    "fg": [
+      82,
+      97,
+      116
+    ],
+    "bg": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 6.32
+  }
+]

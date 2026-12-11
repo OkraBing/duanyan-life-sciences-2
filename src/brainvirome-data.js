@@ -447,7 +447,7 @@ const BV_VIEW={signal:d=>bvTree(d)+bvSignal(d),psg:d=>bvHypnogram(d)+bvSignal(d)
   votu:bvVotu,msl:bvMsl,struct:bvStruct,qpcr:bvQpcr};
 
 function bvFileView(){
-  const back=btn('‹ 返回文件导入','tcellBack','','link');
+  const back=btn('‹ 返回我的文件','tcellBack','','link');
   if(!bvFile)return page(back+hint('请从文件导入选择一份数据。'));
   const d=bvFile;
   return page(back+title(d.name,d.fmt+' · '+d.scale,

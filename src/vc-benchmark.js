@@ -26,8 +26,9 @@ function vcBoard(){
   const task=vcTasks[vcTask], col=vcTask+1;
   const sorted=[...vcRanks].sort((a,b)=>a[col]-b[col]);
   const tabs=vcTasks.map(([name],i)=>'<button role="tab" aria-selected="'+(i===vcTask)+'" data-rw="benchTask" data-id="'+i+'">'+name+'</button>').join('');
-  return page(btn('‹ 专家工具','benchShelf','','back')+
-    title('虚拟细胞扰动预测评测','VCBench · 分布外泛化评测',btn('发起模型评测','benchSubmit','','primary'))+
+  return page(btn('‹ 返回专家工具','benchShelf','','back')+
+    title('虚拟细胞评测','VCBench · 扰动预测与分布外泛化评测',btn('新建评测任务','benchSubmit','','primary'))+
+    '<section class="rw-panel"><h2>工具概述</h2><p>用于比较不同方法在留出条件下的扰动预测表现。切换任务可查看公开基准排名，点击方法旁的「对比基线」可查看名次差异。</p><p>新建评测时选择评测任务、已接入模型及指标。提交后可在批量任务中查看运行状态、各项指标和评测报告。</p></section>'+
     '<div class="dataset-sections" role="tablist" aria-label="评测任务">'+tabs+'</div>'+
     '<section class="rw-panel"><h2>'+task[0]+'</h2><p>'+task[2]+'。按六项核心指标的平均名次升序排列，越接近 1 越好。</p>'+
     table(['排名','方法','类别','平均名次 ↓','操作'],sorted.map((r,i)=>tr([i+1,r[0],vcBaseline.includes(vcRanks.indexOf(r))?'基线':'预测模型',r[col].toFixed(3),btn('对比基线','benchCompare',String(vcRanks.indexOf(r)),'link')])))+
@@ -47,21 +48,22 @@ actions.benchCompare=id=>{
   const d=formDialog(row[0]+' · 基线对比',body,'关闭',()=>{});d.querySelector('[data-cancel]').hidden=true;
 };
 actions.benchSubmit=()=>{
-  const models=msPairs(),task=vcTask;
-  const options=models.map((m,i)=>'<option value="'+i+'">'+esc(m.label)+'</option>').join('');
+  const models=msPairs();
+  const options=models.map((m,i)=>'<label class="vc-model-option"><input type="checkbox" data-bench-model name="model'+i+'"> '+esc(m.label)+'</label>').join('');
   const checks=vcMetrics.map(([key,label,dir],i)=>'<label style="display:block;margin:10px 0"><input type="checkbox" name="metric'+i+'" checked> '+key+' '+dir+' · '+label+'</label>').join('');
-  const dialog=formDialog('发起模型评测','<p>评测任务　<b>'+vcTasks[task][0]+'</b></p>'+
-    field('外部接入模型','<select required name="model"><option value="">请选择模型</option>'+options+'</select>')+
+  const dialog=formDialog('新建评测任务',field('评测任务名称','<input name="name" required maxlength="80" placeholder="输入评测任务名称">')+
+    field('评测场景','<select name="task">'+vcTasks.map(([name],i)=>'<option value="'+i+'" '+(i===vcTask?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>')+
+    '<fieldset class="vc-model-options"><legend>评测模型（可多选）</legend>'+options+'</fieldset>'+
     '<fieldset><legend>评测指标</legend>'+checks+'</fieldset>'+hint('本地演示使用固定样例预测计算指标。模型名称来自接入列表，原型不会调用外部服务。'),'提交',v=>{
-      const model=models[Number(v.model)],metrics=vcMetrics.filter((_,i)=>v['metric'+i]);
-      if(!model||!metrics.length)return;
-      const r=record({name:vcTasks[task][0]+'评测 · '+model.name,source:'批量执行',batch:uid('BATCH'),state:'排队中',scope:vcTasks[task][0],entries:metrics.map(([name])=>({name,status:'等待',version:'演示 v1'}))});
-      r.vcBench={model:model.label,task,version:'演示响应向量 v1'};
+      const task=Number(v.task),selected=models.filter((_,i)=>v['model'+i]),metrics=vcMetrics.filter((_,i)=>v['metric'+i]);
+      if(!v.name.trim()||!selected.length||!metrics.length)return;
+      const r=record({name:v.name.trim(),source:'批量执行',batch:uid('BATCH'),state:'排队中',scope:vcTasks[task][0],entries:selected.flatMap(m=>metrics.map(([name])=>({name,model:m.label,status:'等待',version:'演示 v1'})))});
+      r.vcBench={models:selected.map(m=>m.label),task,version:'演示响应向量 v1'};
       save();showRun(r.id);
     });
   const submit=dialog.querySelector('button.primary');
-  function validate(){submit.disabled=!dialog.querySelector('select').value||!dialog.querySelector('input:checked');}
-  dialog.addEventListener('change',validate);validate();
+  function validate(){submit.disabled=!dialog.querySelector('[name=name]').value.trim()||!dialog.querySelector('[data-bench-model]:checked')||!dialog.querySelector('[name^=metric]:checked');}
+  dialog.addEventListener('input',validate);validate();
   if(!models.length)dialog.querySelector('fieldset').insertAdjacentHTML('beforebegin',hint('接入列表为空，请先在模型接入中配置模型。'));
 };
 // Synthetic response vectors provide a reproducible demonstration, independent of the selected endpoint.
@@ -84,20 +86,23 @@ function advanceVcBench(r){
     if(e.status==='完成')e.score=vcDemoScore(e.name,r.vcBench.task);
   });
   r.state=r.entries.every(e=>e.status==='完成')?'已完成':'运行中';
-  if(r.state==='已完成')r.artifact={file:r.id+'-评测结果.csv',body:[['运行','模型','任务','来源','指标','数值'],...r.entries.map(e=>[r.id,r.vcBench.model,r.scope,'本地演示',e.name,e.score.toFixed(5)])].map(row=>row.map(csvCell).join(',')).join('\r\n')};
+  if(r.state==='已完成')r.artifact={file:r.id+'-评测结果.csv',body:[['运行','模型','任务','来源','指标','数值'],...r.entries.map(e=>[r.id,e.model||r.vcBench.model,r.scope,'本地演示',e.name,e.score.toFixed(5)])].map(row=>row.map(csvCell).join(',')).join('\r\n')};
   return previous!==r.state+count(r,'完成');
 }
 function vcReport(r){
   const done=count(r,'完成');
-  return page(btn('‹ 批量任务','list','','back')+title(r.name,r.batch+' · '+stamp(r.at),tag(r.state))+
-    '<section class="rw-panel"><h2>评测配置</h2><p>外部接入模型　'+esc(r.vcBench.model)+'</p><p>留出任务　'+esc(r.scope)+'　·　'+esc(r.vcBench.version)+'</p></section>'+
+  return page(btn('‹ 返回批量任务','list','','back')+title(r.name,r.batch+' · '+stamp(r.at),tag(r.state))+
+    '<section class="rw-panel"><h2>评测配置</h2><p>外部接入模型　'+esc(r.vcBench.models?.join('、')||r.vcBench.model)+'</p><p>留出任务　'+esc(r.scope)+'　·　'+esc(r.vcBench.version)+'</p></section>'+
     '<section class="rw-panel"><h2>评测结果预览</h2><p>已完成 '+done+' / '+r.entries.length+' 项。以下数值由本地固定样例计算，不计入论文榜单。</p>'+
-    table(['指标','方向','状态','演示结果'],r.entries.map(e=>tr([esc(e.name),vcMetrics.find(m=>m[0]===e.name)[2],tag(e.status),e.score==null?'—':e.score.toFixed(5)])))+
+    table(['模型','指标','方向','状态','演示结果'],r.entries.map(e=>tr([esc(e.model||r.vcBench.model),esc(e.name),vcMetrics.find(m=>m[0]===e.name)[2],tag(e.status),e.score==null?'—':e.score.toFixed(5)])))+
     (r.artifact?btn('下载结果 CSV','download',r.id):'')+btn('查看论文榜单','benchRunBoard',r.id,'link')+'</section>');
 }
 actions.benchRunBoard=id=>{vcTask=getRun(id).vcBench.task;go('vcbench');};
 const vcPreviousRun=V.runview,vcPreviousBatch=V.batchdetail;
-V.runview=()=>getRun(ui.run)?.vcBench?vcReport(getRun(ui.run)):vcPreviousRun();
+V.runview=()=>{
+  const r=getRun(ui.run);
+  return r?.vcBench?vcReport(r)+page('<h2>执行记录</h2>'+runTable(related('batch',r.batch))):vcPreviousRun();
+};
 V.batchdetail=()=>{const r=related('batch',ui.batch).find(item=>item.vcBench);return r?vcReport(r):vcPreviousBatch();};
 setInterval(()=>{
   const changed=runs().filter(r=>r.vcBench).map(advanceVcBench).some(Boolean);

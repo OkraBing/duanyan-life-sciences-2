@@ -44,7 +44,7 @@ CARD.miniDesign=()=>{
   const groups=miniSequence.match(/.{1,10}/g).map((chunk,i)=>'<span><small>'+Math.min((i+1)*10,miniSequence.length)+'</small><code>'+[...chunk].map((aa,j)=>{
     const pos=i*10+j+1;return (pos>=19&&pos<=24)||(pos>=49&&pos<=54)?'<mark>'+aa+'</mark>':aa;
   }).join('')+'</code></span>').join('');
-  return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section><section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div><span class="reply-tool-tag">'+toolIcon('protein')+toolNameMarkup(proteinTool)+'</span>';
+  return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section><section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
 };
 function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],cards:[{t:'miniDesign',id:uid('card')}]};}
 const sendProteinExample=agentSend;

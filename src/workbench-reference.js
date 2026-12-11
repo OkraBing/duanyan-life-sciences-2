@@ -53,7 +53,7 @@ function researchActivities(){
   const hit=p?tasks.find(t=>t.pid===p.id&&t.at&&a.at&&t.at===a.at):null;
   return {id:'activity-'+i,title:a.t||'研究记录已更新',by:a.by||'我',at:a.at,pid:p?.id,project:p?.name||a.p||'研究记录',
    key:hit?.key||null,list:a.k==='dry'?'train':'experiment'};}).filter(a=>a.pid);
- /* 定时任务的真实运行记录也算一条动态，带「定时」标记，点进去是那个计划。
+ /* 定时任务的真实执行记录也算一条动态，带「定时」标记，点进去是那个计划。
     后台调度还没接入时 runs 是空的，这里就一条都不加，不拿示例冒充运行结果。 */
  try{if(typeof stLoad==='function'){stLoad();(ST.items||[]).forEach(t=>{const runs=Array.isArray(t.runs)?t.runs.filter(r=>r&&typeof r.content==='string'&&r.at):[];const r=runs[runs.length-1];const p=projects.find(p=>p.id===t.pid);
   if(r&&p)entries.push({id:'schedule-'+t.id,title:t.name+'：'+String(r.content).replace(/\s+/g,' ').slice(0,30),by:'定时',at:r.at,pid:p.id,project:p.name,schedule:t.id});});}}catch(e){}

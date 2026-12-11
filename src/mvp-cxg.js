@@ -51,7 +51,7 @@ V.cxg=()=>{
   const pages=Math.max(1,Math.ceil(L.length/CXG_PAGE));
   return `<div class="page">
    <div class="pg-hd">
-     <button class="lnk pg-back" type="button" data-mvgo="data">← 数据库</button>
+     <button class="lnk pg-back" type="button" data-mvgo="data">← 返回数据库</button>
      <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
        <div class="col grow" style="gap:6px;min-width:0">
          <h1>CZ CELLxGENE Discover</h1>
@@ -143,7 +143,7 @@ function cxgCopy(id){
 /* 数据库这一页做成两个页签：公共数据集 / 我的数据集。
    原先是我的源卡叠在完整版那张资源页上面，两层东西挤在一起，中间也没有分界。
    现在公共源是这一页自己的内容，完整版那一页收进第二个页签。 */
-const DBT={tab:'mine',section:'favorites'};
+const DBT={tab:'external',section:'favorites'};
 function dbSrcCard(o){
  return '<article class="mv-bt db-card">'
   +'<div class="row" style="gap:var(--s2);align-items:center">'

@@ -197,12 +197,16 @@ function detailVisual(d){
   return '<figure class="td-photo"><img src="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+d.photo+'" alt="'+esc(d.alt)+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(photo.page)+'" title="'+esc(photo.author+' · '+photo.license)+'">'+esc(photo.author.replace('&amp;','&'))+' · '+esc(photo.license)+'</a></figcaption></figure>';
 }
 function detailTranscript(scene){
-  return scene.turns.map(m=>{
+  return scene.turns.map((m,index)=>{
     if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
       (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
     return '<div class="turn turn-ai" aria-label="端砚回复"><div class="turn-b"><span class="td-speaker">端砚</span>'+
+      '<details class="cot" open><summary class="cot-t">执行过程 <span class="t-xs mut2">3 步</span></summary><div class="cot-b">'+
+      cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
+      cotRow({k:'exec',n:scene.name,d:scene.turns[index-1]?.text})+
+      cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+
       m.text.split('\n').map(line=>'<p class="turn-p">'+esc(line)+'</p>').join('')+
-      (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+'</div></div>';
+      (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+window.replyToolLabels({usedTools:[currentDetailTool]})+'</div></div>';
   }).join('');
 }
 actions.detailExample=(id,button)=>{
@@ -221,7 +225,7 @@ actions.detailExample=(id,button)=>{
 V.tooldetail=()=>{
   const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0],d=toolDetailContent[t.key];
   const scenes=detailScenarios[t.key],scene=scenes[detailSceneIndex]||scenes[0];
-  return page('<article class="td-sheet"><nav>'+btn('‹ 工具目录','toolShelfBack','','back')+btn('添加到对话','chooseTool',t.key,'primary')+'</nav>'+
+  return page('<article class="td-sheet"><nav>'+btn('‹ 返回专家工具','toolShelfBack','','back')+btn('添加到对话','chooseTool',t.key,'primary')+'</nav>'+
     '<header class="td-hero"><div class="td-id"><span class="td-icon">'+toolIcon(t.key)+'</span><div><h1>'+esc(t.zh)+'</h1><p>'+esc(t.en)+'</p><small>'+esc(toolTaxonomy[t.key]?.group||'通用工具')+'</small></div></div>'+detailVisual(d)+'</header>'+
     '<section><h2>概述</h2><p>'+esc(d.overview)+'</p></section><section><h2>使用场景与输入输出</h2>'+table(['使用场景','输入','输出'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(s.input),esc(s.output)])))+'</section>'+
     '<section class="td-examples"><header><h2>场景示例对话</h2><small>模拟对话与结果</small></header>'+

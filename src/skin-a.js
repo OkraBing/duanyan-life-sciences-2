@@ -113,19 +113,12 @@ function skinSplitPickers(root){
   if(!root||!root.querySelector)return;
   const box=root.querySelector('.research-send-controls');if(!box)return;
   const det=box.querySelector('details.rw-settings');if(!det)return;
-  const sels=[...det.querySelectorAll('.ctl-sel')];
-  if(sels.length<2)return;
-  const frag=document.createDocumentFragment();
-  ['Harness','模型'].forEach((name,i)=>{
-    if(!sels[i])return;
-    const wrap=document.createElement('span');
-    wrap.className='skin-pick';
-    const lab=document.createElement('span');
-    lab.className='skin-pick-l';lab.textContent=name;
-    wrap.append(lab,sels[i]);
-    frag.append(wrap);
-  });
-  det.replaceWith(frag);
+  const model=det.querySelector('#askmdl')?.closest('.ctl-sel');
+  if(!model)return;
+  const wrap=document.createElement('span');
+  wrap.className='skin-pick';
+  wrap.append(model);
+  det.replaceWith(wrap);
 }
 
 /* ── 8 侧栏：入口不跟着历史滚 ────────────────────────────────
@@ -150,6 +143,7 @@ function skinPaint(root){
   if(!root||!root.querySelectorAll)return;
   root.querySelectorAll('.group-name').forEach(b=>{
     if(b._skin)return;b._skin=1;
+    if(b.querySelector('.group-custom-icon'))return;
     const name=b.textContent||'';
     const hit=SKIN_GROUP.find(([re])=>re.test(name));
     if(!hit)return;
@@ -269,10 +263,13 @@ if(typeof datasetRows==='function'){
       if(!SKIN_DBF[k])continue;
       for(const r of skinPrevRows(k)){
         const c=r.cells;
-        const 说明=k==='favorites'?c[1]:k==='imports'?c[4]:c[3];
+        const name=document.createElement('template');
+        name.innerHTML=c[0];
+        const preview=k==='favorites'?btn('预览','libraryDetail',r.id,'link'):!r.tools?btn('预览','previewImportedFile',r.id,'link'):'';
+
         const 来源=k==='favorites'?c[3]:k==='imports'?c[3]:c[1];
         out.push(Object.assign({},r,{kind:k,
-          cells:[c[0],esc(label),esc(skinExt(r.name)),skin1l(说明),skin1l(来源)],
+          tools:preview+r.tools,cells:[esc(name.content.textContent),esc(label),esc(skinExt(r.name)),skin1l(来源)],
           search:r.search+' '+label.toLowerCase()}));
       }
     }
@@ -291,12 +288,12 @@ if(typeof datasetTable==='function'){
     const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+
       (available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
     const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'"><span>已选 '+view.ids.size+' 项</span>'+
-      [['批量创建任务','datasetTask'],['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
+      [['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
     const none=Object.values(SKIN_DBF).every(v=>!v)
       ? hint('三个来源都关掉了，所以没有东西可列。打开上面任意一个来源。')
       : hint('没有匹配的文件。换个关键词，或者打开更多来源。');
-    return bulk+(visible.length?table([box,'名称','类别','格式','状态','来源','操作'],
+    return bulk+(visible.length?table([box,'名称','类别','格式','来源','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
         '<span class="favorite-actions">'+btn('引用到对话','datasetRef',r.id,'link')+r.tools+
@@ -328,7 +325,12 @@ function skinMineFiles(){
     btn('导入文件','openFileImport')+'<input type="file" hidden multiple data-personal-import>'+
     '</div></div><div data-dataset-body data-ds-section="all">'+datasetTable('all')+'</div>';
 }
-const SKIN_DBTABS=[['mine','我的文件'],['pub','公共数据集'],['external','综合检索']];
+const SKIN_DBTABS=[['external','综合检索'],['mine','我的文件'],['pub','公共数据集']];
+actions.openImportedFiles=()=>{
+  Object.assign(SKIN_DBF,{favorites:false,imports:true,results:false});
+  datasetViews.all.query='';
+  actions.dbPick('mine');
+};
 actions.dbPick=id=>{DBT.tab=String(id);go('data')};
 if(typeof V!=='undefined'&&V.data){
   V.data=()=>{
@@ -392,7 +394,9 @@ if(typeof toolShelf==='function'){
       if(!groups.has(name))groups.set(name,[]);
       groups.get(name).push(tool);
     }
+    groups.get(toolTaxonomy.vcell?.category||'通用工具').push({key:'vcbench'});
     const card=t=>{
+      if(t.key==='vcbench')return '<article class="rw-panel rw-tool-card" role="button" tabindex="0" data-rw="benchOpen" aria-label="虚拟细胞评测　查看详情"><span class="rw-tool-tile">'+toolIcon('vcell')+'</span><div><div class="rw-discipline">模型评测</div><h3><span class="tool-bilingual">虚拟细胞评测<small>VCBench</small></span></h3><p>比较扰动预测方法的泛化表现，评测已接入的模型。</p></div><footer class="rw-tool-foot">'+btn('新建评测任务','benchSubmit','','rw-btn-outline')+'</footer></article>';
       const tax=toolTaxonomy[t.key];
       return '<article class="rw-panel rw-tool-card" role="button" tabindex="0"'
         +' data-rw="toolDetail" data-id="'+esc(t.key)+'"'
@@ -418,7 +422,7 @@ if(typeof toolShelf==='function'){
       +'</div></div>';
     return page(title('工具')+bar+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
       const heading=esc(toolTaxonomy[tools[0].key]?.group||name);
-      return '<section aria-label="'+heading+'"><h2>'+heading+'</h2>'
+      return '<section '+(tools.some(t=>t.key==='vcbench')?'class="vc-tool-pair" ':'')+'aria-label="'+heading+'"><h2>'+heading+'</h2>'
         +'<div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
     }).join('')+'</div>'
     +'<p class="hint" data-tool-empty hidden></p>');
@@ -476,17 +480,6 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;
   e.preventDefault();card.click();
 });
-/* 评测榜单挪进详情页 */
-if(typeof V!=='undefined'&&V.tooldetail){
-  const skinPrevDetail=V.tooldetail;
-  V.tooldetail=function(){
-    const html=skinPrevDetail.apply(this,arguments);
-    if(currentDetailTool!=='vcell')return html;
-    return html.replace('</nav>',btn('扰动预测评测榜单','benchOpen','','link')+'</nav>');
-  };
-}
-
-
 /* ── 10 评测集卡片：和工具卡同一套 ──────────────────────────
    原来一张卡上有三个可点的东西：标题是链接、「查看详情」是按钮、
    「下载」是文字链——三个入口里有两个去同一个地方。
@@ -522,7 +515,7 @@ document.addEventListener('keydown',e=>{
    改成：点候选只把词填进输入框并聚焦，搜不搜由「搜索」键决定。
    候选也从一个变成三个，因为这个框接受三种不同形状的输入
    （中文名、UniProt 编号、基因符号），一个例子说明不了这件事。 */
-const SKIN_EXT_TRY=['人血红蛋白 α 链','P69905','HBA1'];
+const SKIN_EXT_TRY=['人血红蛋白 α 链','P69905','HBA1','U49845.1','SRR390728'];
 if(typeof externalSearchPage==='function'){
   externalSearchPage=function(){
     const s=extState,rows=s.rows.filter(r=>s.filter==='全部'||r.source===s.filter);
@@ -532,14 +525,14 @@ if(typeof externalSearchPage==='function'){
     return '<section class="rw-panel ext-search"><h2>综合检索</h2>'+
       '<form data-ext-form class="rw-filters">'+
       '<input name="query" type="search" required maxlength="240" aria-label="公共数据库关键词"'+
-      ' placeholder="输入基因名、蛋白质编号或官方链接" value="'+esc(s.query)+'">'+
+      ' placeholder="输入名称、物种、条目编号或官方链接" value="'+esc(s.query)+'">'+
       '<button class="rw-btn primary">搜索</button></form>'+
       '<div class="skin-tries"><span class="skin-tries-l">试试</span>'+chips+'</div>'+
-      hint('跨 UniProtKB 和 NCBI Gene 查找。点候选只会把词填进去，搜不搜由你决定。')+
+      hint('数据源：UniProtKB、NCBI Gene、ENA、NCBI SRA。')+
       '</section>'+
       (s.pending?hint('正在查询公共数据库…'):s.notes.length?
         '<section class="rw-panel ext-results"><div class="dataset-sections" role="group"'+
-        ' aria-label="按数据库来源筛选">'+['全部','UniProtKB','NCBI Gene'].map(k=>
+        ' aria-label="按数据库来源筛选">'+['全部',...extSources].map(k=>
           '<button aria-pressed="'+(k===s.filter)+'" data-rw="extFilter" data-id="'+k+'">'+k+
           '</button>').join('')+'</div>'+hint(s.notes.join('　｜　'))+
         (rows.length?extRows(rows):hint('暂无匹配结果，可更换来源、关键词或编号。'))+'</section>':'');
@@ -570,15 +563,57 @@ if(typeof toolPaths!=='undefined'){
 /* ── 13 快捷搜索：删掉每行重复的那句话 ──────────────────────
    MVP 的五个入口，副标题都是「侧栏入口」，五行一模一样；
    分组标题又每条都带「全部能力 · 」前缀。两处都是填位置，删掉。 */
-if(typeof gsIndex==='function'){
-  const skinPrevGsIndex=gsIndex;
-  gsIndex=()=>skinPrevGsIndex().map(r=>r.sub==='侧栏入口'?{...r,sub:''}:r);
+actions.previewImportedFile=async id=>{
+  const row=datasetRows('imports').find(r=>r.id===id);
+  if(!row)return;
+  const dialog=formDialog(row.name,'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">正在读取文件…</pre>','关闭',()=>{});
+  dialog.querySelector('[data-cancel]').hidden=true;
+  const preview=dialog.querySelector('pre');
+  try{
+    const {blob}=await datasetFile(row);
+    const text=await blob.slice(0,16000).text();
+    preview.textContent=/[\u0000\uFFFD]/.test(text)?'二进制文件 · '+blob.size+' 字节':text+(blob.size>16000?'\n…':'');
+  }catch{preview.textContent='无法读取此文件的内容。';}
+};
+function searchFileOpen(kind,row){
+  DBT.tab='mine';SKIN_DBF[kind]=true;datasetViews.all.query=row.name;go('data');
+  if(kind==='favorites')return actions.libraryDetail(row.id);
+  if(kind==='results')return openOutput(row.r);
+  if(row.id===virtualRef.id)return actions.tcellOpen();
+  if(/\.(fa|faa|fna|fasta)$/i.test(row.name))return actions.openSequenceFile(row.id);
+  const body=row.file?.body;
+  const dialog=formDialog(row.name,body?'<pre style="white-space:pre-wrap">'+esc(String(body).slice(0,8000))+'</pre>':hint('此文件可在「我的文件」中查看或下载。'),'关闭',()=>{});
+  dialog.querySelector('[data-cancel]').hidden=true;
 }
-if(typeof gsSearch==='function'){
-  const skinPrevGsSearch=gsSearch;
-  gsSearch=q=>skinPrevGsSearch(q).map(r=>
-    r.group?{...r,group:r.group.replace(/^全部能力\s*·\s*/,'')}:r);
-}
+const searchTime=value=>typeof value==='number'?value:Date.parse(value)||0;
+const previousSearchIndex=gsIndex;
+gsIndex=()=>{
+  const rows=previousSearchIndex().map(r=>r.sub==='侧栏入口'?{...r,sub:''}:r);
+  rows.push({kind:'功能',key:'quick-import',label:'导入文件',sub:'',hay:'导入文件 上传',open:()=>{
+    DBT.tab='mine';SKIN_DBF.imports=true;datasetViews.all.query='';go('data');actions.openFileImport();
+  }});
+  for(const kind of ['imports','results','favorites']){
+    for(const r of datasetRows(kind)){
+      const at=searchTime(r.file?.at||r.r?.at||r.version?.at||runState.collection?.[r.id]?.at);
+      rows.push({kind:'文件',key:'file:'+kind+':'+r.id,label:r.name,sub:datasetTabs[kind],hay:r.search,at,open:()=>searchFileOpen(kind,r)});
+    }
+  }
+  return rows;
+};
+GS_ORDER.push('文件');
+const previousSearch=gsSearch;
+gsSearch=q=>{
+  const filter=GS.category||'全部';
+  if(q.trim())return previousSearch(q).filter(r=>filter==='全部'||r.kind===filter);
+  const rows=gsIndex();
+  const shortcuts=['f:chat','quick-import'].map(key=>({...rows.find(r=>r.key===key),group:'快捷操作'}));
+  const chats=rows.filter(r=>r.kind==='对话').sort((a,b)=>searchTime(b.sub)-searchTime(a.sub)).slice(0,5).map(r=>({...r,group:'最近对话'}));
+  const seen=new Set();
+  const files=rows.filter(r=>r.kind==='文件').sort((a,b)=>b.at-a.at).filter(r=>{
+    if(seen.has(r.label))return false;seen.add(r.label);return true;
+  }).slice(0,5).map(r=>({...r,group:'最近文件'}));
+  return [...shortcuts,...chats,...files].filter(r=>filter==='全部'||r.kind===filter);
+};
 
 /* ── 14 给卡片根写上类型，图表才知道自己属于哪条线 ───────────
    cardHTML 原来只写 data-card（实例 id），同一张卡里的条形、树、矩阵

@@ -1,4 +1,4 @@
-// 只汇总对话里留下的引用、任务卡与运行记录。
+// 只汇总对话里留下的引用、任务卡与执行记录。
 function conversationDetails(session){
   const tools=new Set(),tasks=new Set(),sources=new Set(),linkedRuns=new Set();
   const add=(set,value)=>{if(typeof value==='string' && value.trim() && !(set===tools&&['证据链检索','Evidence Search','eviden'].includes(value)))set.add(value.trim());};

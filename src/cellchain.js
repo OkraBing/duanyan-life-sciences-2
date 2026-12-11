@@ -24,7 +24,7 @@ function ccList(){
 }
 function ccDetail(){
   const d=ccDataset(),pair=ccRecords(d).slice(2*ccView.index,2*ccView.index+2),s=pair[0];
-  return page(btn('‹ 公共数据集','ccBack','','back')+title(d.name,'CellChain · 虚拟细胞')+
+  return page(btn('‹ 返回公共数据集','ccBack','','back')+title(d.name,'CellChain · 虚拟细胞')+
     '<section class="rw-panel"><p>'+esc(d.desc)+'</p><dl><dt>论文规模</dt><dd>'+d.cases+' 个案例 × 4 种证据条件，共 '+d.instances+' 个实例</dd><dt>数据来源</dt><dd>'+d.source+'</dd><dt>评分方式</dt><dd>'+d.rule+'</dd><dt>文献</dt><dd><a target="_blank" rel="noopener" href="'+ccPaper+'">CellChain · arXiv:2610.16346v2 · 表 2</a></dd></dl></section>'+
     '<h2>抽样预览</h2>'+hint('自编配对样例 · demo-1 · 2 个案例，每个案例展示 2 种证据条件。正式数据文件与许可待项目方提供。')+
     '<section class="rw-panel"><div class="cell-controls">'+d.samples.map((_,i)=>btn('案例 '+(i+1),'ccSample',String(i),i===ccView.index?'active':'')).join('')+short(s.case_id)+'</div><h3>'+esc(s.question)+'</h3>'+hint(s.options.map((v,i)=>String.fromCharCode(65+i)+'. '+v).join('　'))+

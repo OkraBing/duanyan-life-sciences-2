@@ -1306,7 +1306,7 @@ body.is-pjdrag{cursor:col-resize;user-select:none}
    上一版是三层灰叠在一起：卡头一条带、可点行一条带、预览正文又一个灰框，
    三个底色深浅几乎一样，叠出来不是层次，是糊。
    这一版只留一层底：卡身是面，正文直接坐在上面，不再套框。
-   「运行记录」这类角色标签原先单占一条通栏带子，分量远大于它的信息量，
+   「执行记录」这类角色标签原先单占一条通栏带子，分量远大于它的信息量，
    而且和文件名说的是同一件事——收进文件名下面那一行元信息里。
    页脚留着（下载按钮按要求在下面），但得有东西和它作伴：
    左边放正文的大小和行数，右边放下载。只有一颗图标的页脚是白边，不是页脚。 */
@@ -3049,6 +3049,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include external-search.css */
 /* @include brainvirome.css */
 /* @include skin-a.css */
+/* @include research-operations.css */
 
 /* 项目卡标题被挤成两行、断在「结合界 / 面」：标题被写死 max-width:calc(100% - 55px)，
    而右边那枚「共享」角标其实只有 40px 宽，行上还开了 flex-wrap。
@@ -3101,6 +3102,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 .task-bulk{margin:0 0 12px}.task-record{border-bottom:1px solid var(--line);padding:12px 0;flex-wrap:wrap}.task-record button{margin-right:auto}
 .task-page [hidden]{display:none!important}
 @container(max-width:620px){.task-grid{grid-template-columns:minmax(0,1fr)}}
+/* @include workspace-v3.css */
 </style>
 
 <div id="app">
@@ -3142,14 +3144,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
         <!-- 这颗铃铛以前被删过：角标写死 6，点下去的 inbox 路由也不存在了。
              现在它挂在 INBOX() 上——批次等你确认、结果等你审核、任务没跑成，
              都是真的事件，点一条真的会跳到那一页。角标是数出来的。 -->
-        <button class="bell" id="bell" type="button" data-act="inbox" aria-label="消息">
-          <svg width="16" height="16" style="width:1.0625rem;height:1.0625rem"
-            viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor"
-            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
-            ><path d="M6 9a6 6 0 0 1 12 0c0 4 1.2 5.4 1.8 6H4.2C4.8 14.4 6 13 6 9"/>
-             <path d="M10.2 19a2 2 0 0 0 3.6 0"/></svg>
-          <span class="nav-n" id="bellN"></span>
-        </button>
+        
       </div>
     </div>
   </aside>
@@ -3575,7 +3570,7 @@ function hsBtn(){
     <span class="car" aria-hidden="true"></span></span>`;
 }
 function mdlBtn(){
-  const a=mActive(), ps=msPairs(), h=hsCur();
+  const a=mActive(), ps=msPairs(), h=HS_OF('dy');
   /* 用产品自己的下拉外壳 .ctl-sel：页面上有一段 JS（dressSelects）会把原生 select
      换成自家按钮。不套这个壳的话，它会被当成孤立的 select 套上 .as-input——
      那个样式是给表单里的整行输入用的，184px 宽，在 360px 的屏上直接把工具条撑破。 */
@@ -4160,7 +4155,7 @@ function roundTabs(active){
   const p=PRJ();
   return `<div class="col" style="gap:var(--s4)">
     <div class="row wrap" style="gap:var(--s3)">
-      <button class="btn btn-gh" type="button" data-go="project" style="padding-left:0">← ${esc(p.name)}</button>
+      <button class="btn btn-gh" type="button" data-go="project" style="padding-left:0">← 返回${esc(p.name)}</button>
       <span class="mut2">/</span>
       <strong class="t-md num">Round ${S.round}</strong>
       <span class="chip ${deriveRound(S.round,p.archivedRounds&&p.archivedRounds[S.round]).state==='done'?'c-mut':'c-dry'}">
@@ -4276,11 +4271,12 @@ function sessMenu(btn,id){
        <span class="ck"></span><span><span class="nm">${x.pid?'改绑项目':'添加到项目'}</span></span><span class="sub-car" aria-hidden="true">›</span></button>`)
     +row('pin',x.pin?'取消置顶':'置顶')
     +row('rename','重命名')
-    +row('arch',x.arch?'取消归档':'归档')
+    +(window.threadScheduleMenu?.(id,row)||'')
     +'<div class="menu-sep"></div>'
     +`<button class="menu-i is-danger" type="button" data-pick="del">
        <span class="ck"></span><span><span class="nm">删除</span></span></button>`,
     v=>{
+      if(v.startsWith('schedule-'))return window.threadScheduleAction(id,v);
       if(v==='group')return chooseChatGroup(x);
       if(v==='proj')return setTimeout(()=>sessProj(btn,x),0);
       if(v==='rename')return sessRename(x);
@@ -5455,7 +5451,7 @@ function composer(){
         ${research?researchAgentTag():''}
         <span class="grow"></span>
         ${research?'<div class="research-send-controls">':''}
-        ${hsBtn()}${mdlBtn()}
+        ${mdlBtn()}
         <button class="ctl ctl-go" type="button" data-act="chatsend" aria-label="发送">${research||land||ROUTE_HOME(S.route)==='project'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>':'发送'}</button>
         ${research?'</div>':''}
       </div>
@@ -5685,7 +5681,7 @@ V.labnew=()=>{
   const cur=P.find(x=>x.n===E.proto)||P[0]||{};
   return `<div class="page">
   <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-go="lab">← 实验管理</button>
+    <button class="lnk pg-back" type="button" data-go="lab">← 返回实验管理</button>
     <div class="col" style="gap:6px">
       <h1>发起新实验</h1>
       <p class="mut t-md" style="margin:0;max-width:60ch">提交到自主实验网络后生成一个批次，可在实验管理中跟踪排期、执行进度与结果。</p></div>
@@ -7125,9 +7121,7 @@ if(!window.DY_MVP)V.chats=()=>{
 function lsBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
   n+=k.length+String(localStorage.getItem(k)||'').length}}catch(e){}return n}
 V.me=()=>{
-  const th=LS.get('theme','auto'), a=mActive();
-  const kb=(lsBytes()/1024);
-  const nKey=(()=>{try{return Object.keys(localStorage).filter(k=>k.indexOf('mk_')===0||k==='ds_key').length}catch(e){return 0}})();
+  const a=mActive();
   const row=(k,v,ctl)=>`<div class="set-r"><div class="col grow" style="gap:2px;min-width:0">
     <strong class="t-md">${k}</strong><span class="t-sm mut2">${v}</span></div>${ctl||''}</div>`;
   const info=(icon,k,v,actn)=>`<div class="set-r">${icon}<span class="t-md me-k">${k}</span>
@@ -7149,22 +7143,14 @@ V.me=()=>{
 
   <span class="lbl me-lbl">偏好设置</span>
   <section class="card"><div class="card-b col" style="gap:0">
-    ${row('主题','浅色、深色，或者跟着系统走',`<div class="seg" role="radiogroup" aria-label="主题">
-      ${[['auto','跟随系统'],['light','浅色'],['dark','深色']].map(([k,n])=>
-        `<button class="seg-i" type="button" role="radio" data-theme-set="${k}" aria-checked="${th===k}">${n}</button>`).join('')}</div>`)}
     ${row('对话默认模型',esc(a.name||'—')+'　'+esc(msSeries(a.series)),
-      '<button class="btn" type="button" data-go="set">去模型接入</button>')}
+      '<button class="btn" type="button" data-act="defaultmodel" aria-haspopup="true">更改</button>')}
   </div></section>
 
   <span class="lbl me-lbl">账户管理</span>
   <section class="card"><div class="card-b col" style="gap:0">
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-act="acctna">退出登录</button>')}
-  </div></section>
-  <section class="card me-danger"><div class="card-b col" style="gap:0">
-    ${row('清除本机数据','对话记录、设置、接入的模型和密钥（'+nKey+' 条）全部清掉且无法恢复。现在占用 <span class="num">'
-      +(kb<1024?kb.toFixed(1)+' KB':(kb/1024).toFixed(2)+' MB')+'</span>',
-      '<button class="btn me-wipe" type="button" data-act="wipe">清除数据</button>')}
   </div></section>
   <p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　v0.95</p>
 </div>`;
@@ -7278,12 +7264,13 @@ V.chat=()=>{
             <div class="turn-b">${userMessageBody(m)}</div></div>`
         : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
             <div class="turn-b">
-              ${m.cot?cardHTML(m.cot):''}
+              ${window.exampleProcess?window.exampleProcess(m,L):(m.cot?cardHTML(m.cot):'')}
               ${m.text||m._live?`<div class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
                 >${replyBody(m)}</div>`:''}
               ${(m.cards||[]).map(cardHTML).join('')}
               ${m.fix==='set'?'<div class="st-offer"><button class="btn st-offer-b" type="button" data-go="set">去配置模型接入</button></div>':''}
-              ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,typeof gsCurrentPid==='function'?gsCurrentPid():''):''}
+              ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,typeof gsCurrentPid==='function'?gsCurrentPid():''):''}${!m._live&&window.replyToolLabels?window.replyToolLabels(m):''}
+              ${!m._live&&window.threadFileLinks?window.threadFileLinks(m,i):''}
               ${window.DY_MVP&&!m._live&&m.text?replyToolbar(m,i):''}
             </div></div>`).join('')}
     </div>
@@ -8386,7 +8373,7 @@ function outBar(inline){
   const pv=inline?null:backPrev();
   return `<div class="outbar${inline?' is-inline':''}">
     ${!inline&&S.route==='chat'?`<strong class="history-conversation-title">${esc((SESSIONS.find(x=>x.id===S.sid)||{}).title||'科研对话')}</strong>`:''}
-    ${pv?`<button class="btn btn-gh outbar-back" type="button" data-act="goback">← ${esc(pv.n)}</button>`:''}
+    ${pv?`<button class="btn btn-gh outbar-back" type="button" data-act="goback">← 返回${esc(pv.n)}</button>`:''}
     ${inline?'':'<span class="grow"></span>'}
     <button class="outbar-b" type="button" data-act="outtoggle" ${L.length?'':'disabled'}
       aria-expanded="${L.length&&S.outOpen?'true':'false'}"
@@ -8814,7 +8801,7 @@ SUBMIT.str=(c,v)=>{
       {name:slug(v.model||'fold')+'_confidence.json',n:'置信度',kind:'dat',
        note:L.length+' 条候选的 ipTM / 自洽 RMSD',mime:'application/json',
        make:()=>artConfJson(S.pid,L)},
-      {name:'结构预测记录_'+nowStamp().replace(/[^\d]/g,'')+'.md',n:'运行记录',
+      {name:'结构预测记录_'+nowStamp().replace(/[^\d]/g,'')+'.md',n:'执行记录',
       note:'模型 '+(v.model||'')+'　'+q.length+' aa',kind:'run',mime:'text/markdown',
       make:()=>['# 结构预测记录','','- 模型：'+(v.model||'—'),'- 序列长度：'+q.length+' aa',
         '- 采样条数：'+(v.samples||PF.samples),'- 循环轮数：'+(v.recycle||PF.recycle),
@@ -10291,12 +10278,12 @@ V.project=()=>{
               <div class="turn-b">${userMessageBody(m)}</div></div>`
           : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
               <div class="turn-b">
-                ${m.cot?cardHTML(m.cot):''}
+                ${window.exampleProcess?window.exampleProcess(m,L):(m.cot?cardHTML(m.cot):'')}
                 ${m.text||m._live?`<div class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
                   >${replyBody(m)}</div>`:''}
                 ${(m.cards||[]).map(cardHTML).join('')}
                 ${m.fix==='set'?'<div class="st-offer"><button class="btn st-offer-b" type="button" data-go="set">去配置模型接入</button></div>':''}
-                ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,p.id):''}
+                ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,p.id):''}${!m._live&&window.replyToolLabels?window.replyToolLabels(m):''}
               </div></div>`).join('')}
       </div>`
       :`<div class="pjx-flow">${pjOpener(p)}</div>`}
@@ -11550,7 +11537,7 @@ function cOK(t){const c=contractOf(t);return c.i.concat(c.o).every(x=>x.f)}
      比对    .a3m
      序列    .fasta
      表格    .csv
-     运行记录 .json
+     执行记录 .json
 */
 const ARTS={
  seq:        {n:'序列',    ext:'fasta',mime:'text/plain',
@@ -11577,7 +11564,7 @@ const ARTS={
  report:     {n:'轮次报告',ext:'md',  mime:'text/markdown',
    note:'人读的交付件。每一节都标明数据来自哪里，算不出的照实写「算不出」。'
        +'报告记录的是一次决策，所以它是快照：产出即归档，不随数据变。'},
- run:        {n:'运行记录',ext:'json', mime:'application/json',
+ run:        {n:'执行记录',ext:'json', mime:'application/json',
    note:'这一次跑了什么：工具与版本、参数、随机种子、输入产物的指纹。'}};
 
 const wrap60=s=>String(s).replace(/(.{60})/g,'$1\n');
@@ -11657,7 +11644,7 @@ function artRunJson(t){
     provenance:t.params?Object.fromEntries(t.params.map(x=>[String(x[0]),String(x[1])])):null,
     provenance_note:t.params?null:'这个任务没留参数记录，复现不了。',
     inputs:t.in||null, outputs:t.out||null,
-    note:'这一份是运行记录，不是结果。复现要连同输入产物一起带走。'},null,1);
+    note:'这一份是执行记录，不是结果。复现要连同输入产物一起带走。'},null,1);
 }
 function artAnnJson(pid){
   const u=UNIP[pid];if(!u)return JSON.stringify({note:'没有登记 UniProt 记录'},null,1);
@@ -12220,7 +12207,7 @@ const FOLD_MODELS=[
    种子与采样参数来自当前配置。「原种子重跑」会把取到的这一份冻进任务，
    任务详情里看到的永远是**当时**的值，之后再改配置也不会变。 */
 /* ---- 提交那一刻的参数，必须当场冻下来 ----
-   不冻会出一个很难发现的错：运行记录回落到「当前配置」，
+   不冻会出一个很难发现的错：执行记录回落到「当前配置」，
    于是上周那次跑的记录，写的是今天改过的参数——
    一个主打可追溯的产品，这等于在记录里说谎。
    取值一律从发射台显示的同一份真值来，不另读一套。 */
@@ -13372,7 +13359,7 @@ const SEEK_EG=[
   ['人血红蛋白 α 链','库里没有同源序列，看检索如何给空结果','MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLLSHCLLVTLAALFPAEFTPAVHASLDKFLASVSTVLTSKYR']];
 
 function seekHead(){
-  return `<div class="row"><button class="btn btn-gh" type="button" data-act="seekback">← 返回</button></div>
+  return `<div class="row"><button class="btn btn-gh" type="button" data-act="seekback">← 返回文献检索</button></div>
   <div class="col" style="gap:var(--s3)">
     <h1>蛋白质检索：<span class="num" style="font-size:0.9375rem">${esc(SK.q.slice(0,24))}${SK.q.length>24?'…':''}</span></h1>
     <div class="row wrap" style="gap:var(--s2)">
@@ -13428,7 +13415,7 @@ function seekBlocked(){
 
 function kwRunning(){
   return `<div class="page seekp">
-  <div class="row"><button class="btn btn-gh" type="button" data-act="seekback">← 返回</button></div>
+  <div class="row"><button class="btn btn-gh" type="button" data-act="seekback">← 返回文献检索</button></div>
   <section class="card"><div class="card-b col" style="gap:var(--s3)">
     <strong class="t-md">正在查 UniProtKB</strong>
     <p class="t-sm mut" style="margin:0">查询：<span class="num">${esc(SK.q)}</span></p>
@@ -13439,7 +13426,7 @@ function kwRunning(){
 function kwResult(){
   const L=SK.kw;
   return `<div class="page seekp">
-  <div class="row"><button class="btn btn-gh" type="button" data-act="seekback">← 返回</button></div>
+  <div class="row"><button class="btn btn-gh" type="button" data-act="seekback">← 返回文献检索</button></div>
   <div class="col pg-hd" style="gap:6px">
     <h1>UniProtKB：<span class="num" style="font-size:0.9375rem">${esc(SK.q.slice(0,30))}${SK.q.length>30?'…':''}</span></h1>
     <p class="mut t-sm" style="margin:0">${SK.kwErr?'查询未完成'
@@ -14653,7 +14640,7 @@ function advBox(cap){
         </label>`).join('')}
         <button class="btn btn-gh advf-r" type="button" data-advreset="${cap}">恢复默认</button>
       </div>
-      <p class="advb-n">${esc(note)}改完直接发起就按新参数跑，这些值会原样记进任务的运行记录。</p>
+      <p class="advb-n">${esc(note)}改完直接发起就按新参数跑，这些值会原样记进任务的执行记录。</p>
     </div>`}
   </div>`;
 }
@@ -15110,7 +15097,7 @@ function histPage(route,cap,title,newTx){
   <div class="row wrap" style="align-items:flex-end;gap:var(--s3)">
     <div class="col grow" style="gap:6px">
       <h1>${esc(title)}</h1></div>
-    <button class="btn" type="button" data-jlaunch="${route}">← 返回</button>
+    <button class="btn" type="button" data-jlaunch="${route}">← 返回${esc(NAVNAME[route]||'任务列表')}</button>
     <button class="btn btn-pri" type="button" data-jnew="${route}">＋ ${esc(newTx)}</button>
   </div>
   ${jobList(route,cap,'提交第一个任务',newTx)}
@@ -15122,7 +15109,7 @@ function formPage(route,title,sub,body){
     <div class="col grow" style="gap:6px">
       <h1>${esc(title)}</h1>
       <p class="mut t-md" style="margin:0;max-width:58ch">${esc(sub)}</p></div>
-    <button class="btn" type="button" data-jlaunch="${route}">← 返回</button>
+    <button class="btn" type="button" data-jlaunch="${route}">← 返回${esc(NAVNAME[route]||'任务列表')}</button>
   </div>
   ${body}
 </div>`;
@@ -17339,9 +17326,7 @@ function dressHead(root){
    判定「这页自己已经有返回」只看控件，不看文案：
    流程图里的「← 已有产物」是个 <i>，它不是出路，不该把返回键挡掉。 */
 function addBack(p,hd){
-  /* 模型接入是设置页的一个分页，平时不补返回；但从模型制备右上角进来时，要能回去 */
-  const fromOutside=S.route==='set'&&(()=>{const pv=backPrev();return pv&&!['settings','me','set'].includes(pv.r)})();
-  if(!hd||NAV_ROUTE[S.route]&&!fromOutside||S.route==='bnew')return;
+  if(!hd||S.route==='set'||NAV_ROUTE[S.route]||S.route==='bnew')return;
   const own=p.querySelector('[data-jlaunch],[data-jlist],[data-crumb],[data-act="goback"]')
     ||[...p.querySelectorAll('button,a,[role="button"]')].some(e=>/^\s*←/.test(e.textContent||''));
   if(own)return;
@@ -17350,7 +17335,7 @@ function addBack(p,hd){
   /* 返回是导航不是操作：它不该长成一颗按钮，也就不该混进「次按钮有几种」里。 */
   b.className='lnk pg-back';b.type='button';
   b.setAttribute('data-act','goback');
-  b.textContent='← '+pv.n;
+  b.textContent='← 返回'+pv.n;
   hd.insertBefore(b,hd.firstChild);
 }
 /* 一个元素的稳定标识：id 优先，其次第一个 data-* 属性，再其次同类里的序号。
@@ -18734,6 +18719,15 @@ function act(a,el){
   if(a==='cottoggle'){const c=cardById(el.dataset.id);if(c){c.open=!c.open;render()}return}
   if(a==='jobhelp'){S.jobHelp=!S.jobHelp;render();return}
   if(a==='dsclose'){S.dsPick=null;render();return}
+  if(a==='defaultmodel'){
+    const models=msPairs(),active=mActive();
+    const choices=models.map((m,i)=>`<button class="menu-i" type="button" data-pick="${i}"><span class="ck">${m.sid===active.sid&&m.name===active.name?'✓':''}</span><span>${esc(m.label||m.name)}</span></button>`).join('');
+    menu(el,choices+'<div class="menu-sep"></div><button class="menu-i" type="button" data-pick="manage">管理模型接入…</button>',key=>{
+      if(key==='manage'){go('set');return}
+      const model=models[Number(key)];if(!model)return;
+      mUse(model.sid,model.name);LS.set('mstat',null);render();toast('默认模型已更改');
+    });return;
+  }
   if(a==='acctna'){toast('暂未开放');return}
   if(a==='wipe'){
     modal('清除本机数据？',`<p class="t-md" style="margin:0">这台机器上存的对话记录、设置、接入的模型和它们的密钥会全部删掉，
@@ -20584,8 +20578,8 @@ const LAB_STAGES={
  expression:{title:'蛋白表达',input:'经确认的表达构建体／培养物',data:'构建体与宿主信息、培养批号、已审核的表达 SOP',output:'表达培养物；培养条件与操作记录（产量需另行检测）'},
  harvest:{title:'细胞收集',input:'表达培养物与兼容离心容器',data:'培养批号、收集方法、转子与组分交接记录',output:'收集细胞；样本 ID 对应的沉淀与收集记录'},
  lysis:{title:'样品裂解',input:'收集后的细胞样品与适配缓冲液',data:'细胞批号、样品体积、容器与裂解 SOP',output:'裂解液；处理参数、样品温控与操作记录'},
- clarify:{title:'离心澄清',input:'裂解液、兼容转子与离心管',data:'样本映射、转子／适配器、已审核的离心条件',output:'澄清上清与沉淀；组分交接记录、运行记录'},
- purify:{title:'蛋白纯化',input:'澄清上清、匹配色谱柱与缓冲体系',data:'上样清单、柱信息、纯化方法与分馏规则',output:'纯化组分；色谱图、组分映射、方法与运行记录'},
+ clarify:{title:'离心澄清',input:'裂解液、兼容转子与离心管',data:'样本映射、转子／适配器、已审核的离心条件',output:'澄清上清与沉淀；组分交接记录、执行记录'},
+ purify:{title:'蛋白纯化',input:'澄清上清、匹配色谱柱与缓冲体系',data:'上样清单、柱信息、纯化方法与分馏规则',output:'纯化组分；色谱图、组分映射、方法与执行记录'},
  qc:{title:'浓度与样品质控',input:'纯化蛋白及空白对照',data:'蛋白消光系数／定量方法、缓冲液、质控接受标准',output:'浓度／吸收光谱、质控判定；放行样本与独立表征分样（纯度可附加电泳等证据）'},
  affinity:{title:'亲和力表征',input:'质控放行的独立分样、配体／分析物、传感器或芯片',data:'浓度系列、对照／参考通道、固定方法、拟合模型与适用量程',output:'结合曲线、拟合与质控记录；在方法有效范围内得到 ka、kd、KD'},
  stability:{title:'稳定性表征',input:'质控放行的独立蛋白分样与兼容耗材',data:'样本浓度、缓冲条件、升温方法、重复与对照',output:'荧光比值／散射曲线、转变温度、聚集相关指标及质控判定'},
@@ -20777,7 +20771,7 @@ function labStageConfig(s){
 }
 V.labnew=()=>{
  const f=labForm(),errors=Object.values(LABUI.errors);
- return `<div class="page lv"><header class="lv-head"><div><button type="button" class="lv-link" data-go="lab">← 实验管理</button><h1>${f.editing?'编辑实验草稿':'发起新实验'}</h1><p>先定义样品与检测目标，再为每个环节选择设备。</p></div><span class="lv-ref">本机实验方案 · 未下发设备</span></header>${errors.length?`<div class="lv-error-summary" role="alert">请补全 ${errors.length} 项信息：${errors.map(esc).join('；')}</div>`:''}<div class="lv-plan"><div><section class="lv-panel"><h2>01　实验与样品</h2><div class="lv-fields"><label class="lv-field"><span>关联课题 <i class="lv-required">*</i></span><select class="input" data-lv-field="pid" ${labInvalid('pid')}>${DB.projects.map(p=>`<option value="${esc(p.id)}" ${f.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${labError('pid')}</label><label class="lv-field"><span>实验模板</span><select class="input" data-lv-field="template">${Object.entries(LAB_TEMPLATES).map(([k,t])=>`<option value="${k}" ${f.template===k?'selected':''}>${t.name}</option>`).join('')}</select></label><label class="lv-field wide"><span>实验名称 <i class="lv-required">*</i></span><input class="input" id="lv-experiment-name" data-lv-field="name" value="${esc(f.name)}" placeholder="例如：R5 候选蛋白亲和力与热稳定性验证" ${labInvalid('name')}>${labError('name')}</label><label class="lv-field wide"><span>研究目标／判定标准</span><textarea class="input" id="lv-description" data-lv-field="desc" placeholder="这次实验要验证什么？用什么证据判定？">${esc(f.desc)}</textarea></label><label class="lv-field wide"><span>样本编号清单 <i class="lv-required">*</i></span><textarea class="input" id="lv-sample-ids" data-lv-field="samples" placeholder="每行一个实体样本编号，或使用逗号分隔" ${labInvalid('samples')}>${esc(f.samples)}</textarea><span class="lv-small">按编号去重；序列数据集不等同于实体样品已到位。</span>${labError('samples')}</label><label class="lv-field wide"><span>样本来源／数据版本 <i class="lv-required">*</i></span><input class="input" id="lv-source-ref" data-lv-field="sourceRef" value="${esc(f.sourceRef)}" placeholder="如：样本交接清单 v2 / 项目数据集 D001 v3" ${labInvalid('sourceRef')}>${labError('sourceRef')}</label></div></section><section class="lv-panel"><h2>02　表征目标与编排</h2><div class="lv-field"><span>需要哪些表征？</span><div class="lv-choices">${['affinity','stability','activity'].map(k=>`<label class="lv-choice"><input type="checkbox" data-lv-assay="${k}" ${f.assays.includes(k)?'checked':''}>${labStage(k).title}</label>`).join('')}</div>${labError('assays')}</div><div class="lv-field" style="margin-top:20px"><span>表征环节执行关系</span><div class="lv-choices">${[['parallel','并行表征'],['serial','依次表征']].map(([k,n])=>`<label class="lv-choice"><input type="radio" name="lv-mode" data-lv-mode="${k}" ${f.mode===k?'checked':''}>${n}</label>`).join('')}</div><p class="lv-small">前处理依次执行。并行表征在质控后分支，各分支都完成后再复核结论；依次表征也使用独立分样。</p></div>${f.mode==='parallel'&&f.assays.length>1?`<label class="lv-field"><span>分样与交接安排 <i class="lv-required">*</i></span><textarea class="input" id="lv-aliquot" data-lv-field="aliquot" placeholder="分别分配哪些样本／板位给各分支？确认样品余量与交接责任。" ${labInvalid('aliquot')}>${esc(f.aliquot)}</textarea>${labError('aliquot')}</label>`:''}${labError('graph')}</section><section class="lv-panel"><h2>03　环节设备与输入输出</h2><p class="lv-small">默认型号是能力参考，可按方法更换。设备实例与 SOP 未绑定时，这份方案还不是可执行的自动化程序。</p>${f.steps.map(labStageConfig).join('')}</section></div><aside class="lv-panel lv-preview"><h2>本次实验流程</h2><p class="lv-small">${LAB_TEMPLATES[f.template].name} · ${f.steps.length} 个环节<br>进度按完成环节计数，不代表时间或工作量。</p>${labFlowHTML(f.steps,f.mode,f.assays,false)}<div class="lv-note" style="margin-bottom:0">${f.mode==='parallel'?'独立分样 → 并行检测 → 汇总证据':'按前置依赖顺序执行'}<br>设备实例重复时需调整排期；本机暂不预约或控制设备。</div></aside></div><div class="lv-form-actions"><span class="lv-small">自动化下发尚未接入；创建后可由研究员逐环节记录。</span><button class="btn" type="button" data-lv-save="draft">保存草稿</button><button class="btn btn-pri" type="button" data-lv-save="ready">创建实验方案</button></div></div>`;
+ return `<div class="page lv"><header class="lv-head"><div><button type="button" class="lv-link" data-go="lab">← 返回实验管理</button><h1>${f.editing?'编辑实验草稿':'发起新实验'}</h1><p>先定义样品与检测目标，再为每个环节选择设备。</p></div><span class="lv-ref">本机实验方案 · 未下发设备</span></header>${errors.length?`<div class="lv-error-summary" role="alert">请补全 ${errors.length} 项信息：${errors.map(esc).join('；')}</div>`:''}<div class="lv-plan"><div><section class="lv-panel"><h2>01　实验与样品</h2><div class="lv-fields"><label class="lv-field"><span>关联课题 <i class="lv-required">*</i></span><select class="input" data-lv-field="pid" ${labInvalid('pid')}>${DB.projects.map(p=>`<option value="${esc(p.id)}" ${f.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${labError('pid')}</label><label class="lv-field"><span>实验模板</span><select class="input" data-lv-field="template">${Object.entries(LAB_TEMPLATES).map(([k,t])=>`<option value="${k}" ${f.template===k?'selected':''}>${t.name}</option>`).join('')}</select></label><label class="lv-field wide"><span>实验名称 <i class="lv-required">*</i></span><input class="input" id="lv-experiment-name" data-lv-field="name" value="${esc(f.name)}" placeholder="例如：R5 候选蛋白亲和力与热稳定性验证" ${labInvalid('name')}>${labError('name')}</label><label class="lv-field wide"><span>研究目标／判定标准</span><textarea class="input" id="lv-description" data-lv-field="desc" placeholder="这次实验要验证什么？用什么证据判定？">${esc(f.desc)}</textarea></label><label class="lv-field wide"><span>样本编号清单 <i class="lv-required">*</i></span><textarea class="input" id="lv-sample-ids" data-lv-field="samples" placeholder="每行一个实体样本编号，或使用逗号分隔" ${labInvalid('samples')}>${esc(f.samples)}</textarea><span class="lv-small">按编号去重；序列数据集不等同于实体样品已到位。</span>${labError('samples')}</label><label class="lv-field wide"><span>样本来源／数据版本 <i class="lv-required">*</i></span><input class="input" id="lv-source-ref" data-lv-field="sourceRef" value="${esc(f.sourceRef)}" placeholder="如：样本交接清单 v2 / 项目数据集 D001 v3" ${labInvalid('sourceRef')}>${labError('sourceRef')}</label></div></section><section class="lv-panel"><h2>02　表征目标与编排</h2><div class="lv-field"><span>需要哪些表征？</span><div class="lv-choices">${['affinity','stability','activity'].map(k=>`<label class="lv-choice"><input type="checkbox" data-lv-assay="${k}" ${f.assays.includes(k)?'checked':''}>${labStage(k).title}</label>`).join('')}</div>${labError('assays')}</div><div class="lv-field" style="margin-top:20px"><span>表征环节执行关系</span><div class="lv-choices">${[['parallel','并行表征'],['serial','依次表征']].map(([k,n])=>`<label class="lv-choice"><input type="radio" name="lv-mode" data-lv-mode="${k}" ${f.mode===k?'checked':''}>${n}</label>`).join('')}</div><p class="lv-small">前处理依次执行。并行表征在质控后分支，各分支都完成后再复核结论；依次表征也使用独立分样。</p></div>${f.mode==='parallel'&&f.assays.length>1?`<label class="lv-field"><span>分样与交接安排 <i class="lv-required">*</i></span><textarea class="input" id="lv-aliquot" data-lv-field="aliquot" placeholder="分别分配哪些样本／板位给各分支？确认样品余量与交接责任。" ${labInvalid('aliquot')}>${esc(f.aliquot)}</textarea>${labError('aliquot')}</label>`:''}${labError('graph')}</section><section class="lv-panel"><h2>03　环节设备与输入输出</h2><p class="lv-small">默认型号是能力参考，可按方法更换。设备实例与 SOP 未绑定时，这份方案还不是可执行的自动化程序。</p>${f.steps.map(labStageConfig).join('')}</section></div><aside class="lv-panel lv-preview"><h2>本次实验流程</h2><p class="lv-small">${LAB_TEMPLATES[f.template].name} · ${f.steps.length} 个环节<br>进度按完成环节计数，不代表时间或工作量。</p>${labFlowHTML(f.steps,f.mode,f.assays,false)}<div class="lv-note" style="margin-bottom:0">${f.mode==='parallel'?'独立分样 → 并行检测 → 汇总证据':'按前置依赖顺序执行'}<br>设备实例重复时需调整排期；本机暂不预约或控制设备。</div></aside></div><div class="lv-form-actions"><span class="lv-small">自动化下发尚未接入；创建后可由研究员逐环节记录。</span><button class="btn" type="button" data-lv-save="draft">保存草稿</button><button class="btn btn-pri" type="button" data-lv-save="ready">创建实验方案</button></div></div>`;
 };
 function labCounts(pid='all'){const list=BATCHES.filter(b=>pid==='all'||b.pid===pid).map(labSummary);return {normal:list.filter(s=>s.status==='normal').length,exception:list.filter(s=>s.status==='exception').length,conclusion:list.filter(s=>s.status==='conclusion').length,draft:list.filter(s=>s.status==='draft').length};}
 function labStats(workbench=false,pid='all'){const c=labCounts(pid);return `<div class="lv-stats">${['exception','normal','conclusion'].map(k=>`<button type="button" class="lv-stat" ${workbench?'data-lv-wb-status':'data-lv-filter'}="${k}" aria-label="查看${labStatusLabels[k]}实验">${labBadge(k)}<strong>${c[k]}</strong></button>`).join('')}</div>`;}
@@ -20794,7 +20788,7 @@ V.lab=()=>{
 const labLegacyDetail=V.labdet;
 V.labdet=()=>{
  const b=BATCHES.find(b=>b.id===S.labPick);if(!b?.workflow)return labLegacyDetail();const w=b.workflow,s=labSummary(b),c=w.conclusion;
- return `<div class="page lv lab-experiment-detail"><header class="lv-head"><div><button class="lv-link" type="button" data-go="lab">← 实验管理</button><h1>${esc(b.name||(b.ctx.assay.join(' / ')+' · Round '+b.round))}</h1><p>${esc(b.id)} · ${esc(pnOf(b.pid))} · ${b.n} 个样本</p></div><div class="lv-actions">${labBadge(s.status)}<button class="btn" type="button" data-lv-export="${esc(b.id)}">导出实验记录</button>${c?.published?`<button class="btn" type="button" data-ce-batch-ds="${esc(b.id)}">整理成数据集</button>`:''}${w.phase==='draft'?`<button class="btn btn-pri" type="button" data-lv-edit="${esc(b.id)}">编辑草稿</button>`:''}</div></header><div class="lv-note"><strong>${esc(s.current)} · 已完成 ${s.done}/${s.total} 个环节</strong>${esc(s.detail)}<br>${w.source==='demo'?'这是演示流程：阶段状态与结论用于体验设计，不代表真实样品、测量或设备执行。':'本机人工记录：方案和进度不会自动下发到设备。'}</div><div class="lv-plan"><div><section class="lv-panel"><h2>环节进展</h2>${w.steps.map(st=>`<section class="lv-stage-detail" data-lv-stage="${esc(st.id)}"><div class="lv-stage-head"><strong>${esc(st.title)}</strong>${labBadge(st.state,labStepLabels[st.state])}</div><p class="lv-small">${st.stage==='review'?'人工数据复核':esc(st.deviceSnapshot?.model||labDevice(st.deviceId)?.model||'未选择设备')} ${st.resource?' · 实例 '+esc(st.resource):''}${st.sop?' · SOP '+esc(st.sop):''}<br>前置：${st.after.map(k=>esc(labStage(k).title)).join('、')||'样品交接'} · 第 ${st.attempt||1} 次记录</p>${st.result?`<div class="lv-stage-result is-${st.state}">${esc(st.result)}</div>`:''}${st.evidence?`<p class="lv-small">证据位置：${esc(st.evidence)}</p>`:''}<details class="lv-config"><summary>输入输出与历史记录</summary><div class="lv-config-body"><p class="lv-small">来源：${(st.inputFrom||[]).map(k=>k==='source'?'样本交接':esc(labStage(k).title)).join('、')}</p>${labIO(st.stage,st.contract)}${st.history?.length?`<div class="lv-log">${st.history.slice().reverse().map(h=>`<p>${esc(h.at)} · 第 ${h.attempt} 次 · ${esc(h.state==='invalidated'?'重试后失效':labStepLabels[h.state]||h.state)}<br>${esc(h.result||'')} ${h.evidence?' · '+esc(h.evidence):''}</p>`).join('')}</div>`:'<p class="lv-small">暂无历史记录</p>'}</div></details>${st.stage!=='review'&&w.phase!=='draft'?`<div class="lv-actions">${['exception','done'].includes(st.state)?`<button class="lv-link" type="button" data-lv-retry="${esc(st.id)}">重试此环节</button>`:`<button class="btn" type="button" data-lv-record="${esc(st.id)}" ${labCanRecord(b,st)?'':'disabled'}>记录环节进展</button>${!labCanRecord(b,st)?'<span class="lv-small">等待前置环节完成</span>':''}`}</div>`:''}</section>`).join('')}</section><section class="lv-panel${c?.published?' lv-conclusion':''}"><h2>实验结论</h2>${c?.published?`<div class="lv-eyebrow">${esc(c.verdict)}</div><div class="lv-stage-result">${esc(c.text)}</div><p class="lv-small">证据索引：${esc(c.evidence)}<br>${esc(c.by||'')} ${esc(c.at||'')}</p>`:`<p class="lv-small">${s.ready?'各实验环节已完成，请复核数据并填写结论。':'完成所有前处理和表征环节后，再复核证据并发布结论。'} 有结论可以是支持假设、不支持假设或证据不足。</p><button class="btn btn-pri" data-lv-publish="${esc(b.id)}" type="button" ${s.ready&&w.phase!=='draft'?'':'disabled'}>复核并发布结论</button>`}</section><section class="lv-panel"><h2>实验事件</h2><div class="lv-log">${w.events?.length?w.events.slice().reverse().map(e=>`<p>${esc(e.at)} · ${esc(e.by)}<br>${esc(e.text)}</p>`).join(''):'<p>演示流程尚无人工操作记录</p>'}</div></section></div><aside class="lv-panel lv-preview lab-workflow-panel"><div class="lab-workflow-head"><h2>流程与样品交接</h2><p class="lv-small">${esc(LAB_TEMPLATES[w.template]?.name||'自定义流程')} · ${w.mode==='parallel'?'分支并行':'依次执行'}</p></div>${labFlowHTML(w.steps,w.mode,w.assays||[])}<details class="lv-config lab-flow-source"><summary>样本与数据来源</summary><div class="lv-config-body"><p class="lv-small">${esc(w.sampleSource||'未记录')}</p><p class="lv-small">样本：${esc(w.sampleIds?.join('、')||'未记录')}</p><p class="lv-small">分样：${esc(w.aliquot||'未记录')}</p></div></details></aside></div></div>`;
+ return `<div class="page lv lab-experiment-detail"><header class="lv-head"><div><button class="lv-link" type="button" data-go="lab">← 返回实验管理</button><h1>${esc(b.name||(b.ctx.assay.join(' / ')+' · Round '+b.round))}</h1><p>${esc(b.id)} · ${esc(pnOf(b.pid))} · ${b.n} 个样本</p></div><div class="lv-actions">${labBadge(s.status)}<button class="btn" type="button" data-lv-export="${esc(b.id)}">导出实验记录</button>${c?.published?`<button class="btn" type="button" data-ce-batch-ds="${esc(b.id)}">整理成数据集</button>`:''}${w.phase==='draft'?`<button class="btn btn-pri" type="button" data-lv-edit="${esc(b.id)}">编辑草稿</button>`:''}</div></header><div class="lv-note"><strong>${esc(s.current)} · 已完成 ${s.done}/${s.total} 个环节</strong>${esc(s.detail)}<br>${w.source==='demo'?'这是演示流程：阶段状态与结论用于体验设计，不代表真实样品、测量或设备执行。':'本机人工记录：方案和进度不会自动下发到设备。'}</div><div class="lv-plan"><div><section class="lv-panel"><h2>环节进展</h2>${w.steps.map(st=>`<section class="lv-stage-detail" data-lv-stage="${esc(st.id)}"><div class="lv-stage-head"><strong>${esc(st.title)}</strong>${labBadge(st.state,labStepLabels[st.state])}</div><p class="lv-small">${st.stage==='review'?'人工数据复核':esc(st.deviceSnapshot?.model||labDevice(st.deviceId)?.model||'未选择设备')} ${st.resource?' · 实例 '+esc(st.resource):''}${st.sop?' · SOP '+esc(st.sop):''}<br>前置：${st.after.map(k=>esc(labStage(k).title)).join('、')||'样品交接'} · 第 ${st.attempt||1} 次记录</p>${st.result?`<div class="lv-stage-result is-${st.state}">${esc(st.result)}</div>`:''}${st.evidence?`<p class="lv-small">证据位置：${esc(st.evidence)}</p>`:''}<details class="lv-config"><summary>输入输出与历史记录</summary><div class="lv-config-body"><p class="lv-small">来源：${(st.inputFrom||[]).map(k=>k==='source'?'样本交接':esc(labStage(k).title)).join('、')}</p>${labIO(st.stage,st.contract)}${st.history?.length?`<div class="lv-log">${st.history.slice().reverse().map(h=>`<p>${esc(h.at)} · 第 ${h.attempt} 次 · ${esc(h.state==='invalidated'?'重试后失效':labStepLabels[h.state]||h.state)}<br>${esc(h.result||'')} ${h.evidence?' · '+esc(h.evidence):''}</p>`).join('')}</div>`:'<p class="lv-small">暂无历史记录</p>'}</div></details>${st.stage!=='review'&&w.phase!=='draft'?`<div class="lv-actions">${['exception','done'].includes(st.state)?`<button class="lv-link" type="button" data-lv-retry="${esc(st.id)}">重试此环节</button>`:`<button class="btn" type="button" data-lv-record="${esc(st.id)}" ${labCanRecord(b,st)?'':'disabled'}>记录环节进展</button>${!labCanRecord(b,st)?'<span class="lv-small">等待前置环节完成</span>':''}`}</div>`:''}</section>`).join('')}</section><section class="lv-panel${c?.published?' lv-conclusion':''}"><h2>实验结论</h2>${c?.published?`<div class="lv-eyebrow">${esc(c.verdict)}</div><div class="lv-stage-result">${esc(c.text)}</div><p class="lv-small">证据索引：${esc(c.evidence)}<br>${esc(c.by||'')} ${esc(c.at||'')}</p>`:`<p class="lv-small">${s.ready?'各实验环节已完成，请复核数据并填写结论。':'完成所有前处理和表征环节后，再复核证据并发布结论。'} 有结论可以是支持假设、不支持假设或证据不足。</p><button class="btn btn-pri" data-lv-publish="${esc(b.id)}" type="button" ${s.ready&&w.phase!=='draft'?'':'disabled'}>复核并发布结论</button>`}</section><section class="lv-panel"><h2>实验事件</h2><div class="lv-log">${w.events?.length?w.events.slice().reverse().map(e=>`<p>${esc(e.at)} · ${esc(e.by)}<br>${esc(e.text)}</p>`).join(''):'<p>演示流程尚无人工操作记录</p>'}</div></section></div><aside class="lv-panel lv-preview lab-workflow-panel"><div class="lab-workflow-head"><h2>流程与样品交接</h2><p class="lv-small">${esc(LAB_TEMPLATES[w.template]?.name||'自定义流程')} · ${w.mode==='parallel'?'分支并行':'依次执行'}</p></div>${labFlowHTML(w.steps,w.mode,w.assays||[])}<details class="lv-config lab-flow-source"><summary>样本与数据来源</summary><div class="lv-config-body"><p class="lv-small">${esc(w.sampleSource||'未记录')}</p><p class="lv-small">样本：${esc(w.sampleIds?.join('、')||'未记录')}</p><p class="lv-small">分样：${esc(w.aliquot||'未记录')}</p></div></details></aside></div></div>`;
 };
 function labRecordDialog(id){
  const b=BATCHES.find(b=>b.id===S.labPick),s=b?.workflow?.steps.find(s=>s.id===id);if(!s)return;
@@ -20868,7 +20862,7 @@ async function rsCopyProject(pid,options={}){
 }
 function rsCopyProjectDialog(pid){
  const p=rsProject(pid),error=rsProjectCopyError(p);if(error){toast(error);return;}const models=rsCopyableModels(pid),dsets=p.dsets||[],archives=(p.arch||[]).filter(a=>typeof a.body==='string');
- modal('创建项目副本','<p class="rs-copy-summary">以「'+esc(p.name)+'」为起点，创建一个属于自己的独立我的课题。</p><label class="rs-field"><span>副本名称 <b>*</b></span><input class="input" id="rs-copy-name" value="'+esc(rsCopyProjectName(p))+'" maxlength="50" aria-describedby="rs-copy-name-error"><span class="rs-copy-name-error" id="rs-copy-name-error" role="alert"></span></label><strong class="label">副本内容</strong><div class="rs-copy-scopes"><label class="rs-copy-option"><input type="checkbox" checked disabled><span><strong>项目设置</strong><small>研究对象、目标约束与课题描述，始终保留。</small></span></label><label class="rs-copy-option"><input type="checkbox" id="rs-copy-knowledge" checked><span><strong>知识库与归档文件</strong><small>'+((p.kb||[]).length)+' 个已保存条目、'+archives.length+' 份已有归档。目录条目沿用原文件引用。</small></span></label><label class="rs-copy-option"><input type="checkbox" id="rs-copy-tools" checked><span><strong>工具引用</strong><small>'+((p.tools||[]).length)+' 个项目工具，不复制账号凭证。</small></span></label><label class="rs-copy-option"><input type="checkbox" id="rs-copy-assets" checked><span><strong>数据集与可用模型</strong><small>'+dsets.length+' 个数据集、'+models.length+' 个模型产物。新建独立编号；数据集为草稿，模型标记为导入。</small></span></label></div><p class="rs-copy-note">副本从第 1 轮开始。共享成员、权限申请、对话、任务和实验运行记录保留在原项目中；复制不会触发模型训练或实验执行。</p>','创建项目副本',()=>{
+ modal('创建项目副本','<p class="rs-copy-summary">以「'+esc(p.name)+'」为起点，创建一个属于自己的独立我的课题。</p><label class="rs-field"><span>副本名称 <b>*</b></span><input class="input" id="rs-copy-name" value="'+esc(rsCopyProjectName(p))+'" maxlength="50" aria-describedby="rs-copy-name-error"><span class="rs-copy-name-error" id="rs-copy-name-error" role="alert"></span></label><strong class="label">副本内容</strong><div class="rs-copy-scopes"><label class="rs-copy-option"><input type="checkbox" checked disabled><span><strong>项目设置</strong><small>研究对象、目标约束与课题描述，始终保留。</small></span></label><label class="rs-copy-option"><input type="checkbox" id="rs-copy-knowledge" checked><span><strong>知识库与归档文件</strong><small>'+((p.kb||[]).length)+' 个已保存条目、'+archives.length+' 份已有归档。目录条目沿用原文件引用。</small></span></label><label class="rs-copy-option"><input type="checkbox" id="rs-copy-tools" checked><span><strong>工具引用</strong><small>'+((p.tools||[]).length)+' 个项目工具，不复制账号凭证。</small></span></label><label class="rs-copy-option"><input type="checkbox" id="rs-copy-assets" checked><span><strong>数据集与可用模型</strong><small>'+dsets.length+' 个数据集、'+models.length+' 个模型产物。新建独立编号；数据集为草稿，模型标记为导入。</small></span></label></div><p class="rs-copy-note">副本从第 1 轮开始。共享成员、权限申请、对话、任务和实验执行记录保留在原项目中；复制不会触发模型训练或实验执行。</p>','创建项目副本',()=>{
  const name=document.getElementById('rs-copy-name').value.trim(),issue=rsCopyProjectNameError(name),input=document.getElementById('rs-copy-name');document.getElementById('rs-copy-name-error').textContent=issue;input.setAttribute('aria-invalid',String(!!issue));if(issue){input.focus();return false;}
  const options={name,knowledge:document.getElementById('rs-copy-knowledge').checked,tools:document.getElementById('rs-copy-tools').checked,assets:document.getElementById('rs-copy-assets').checked};
  return rsModalSave(async()=>{const copied=await rsCopyProject(pid,options);S.pid=copied.id;S.round=1;S.bind=copied.id;S.pq='';go('project');toast('已创建独立副本「'+copied.name+'」');});
@@ -21010,7 +21004,7 @@ V.sharednew=()=>{
  const gate=rsGate();if(gate)return gate;const f=RS.sharedForm||{mode:'existing',pid:rsPersonalProjects('me')[0]?.id||'',name:'',goal:'',assets:null};RS.sharedForm=f;
  const source=rsProject(f.pid);if(!f.initialized){f.name=f.mode==='existing'?source?.name||'':'';f.goal=f.mode==='existing'?source?.desc||'':'';f.initialized=true;}const candidates=f.mode==='existing'?rsCandidates(f.pid):[];
  if(f.assets===null)f.assets=candidates.map(a=>a.id);
- return '<div class="page rs rs-framed-form">'+rsHeader('新建共享课题','选择研究起点，再确定本次共享的资产范围。','<button class="btn" type="button" data-go="shared">返回</button>')+'<div class="rs-form-layout rs-form-layout-single"><div class="rs-form-card"><div class="rs-form-scroll" data-rs-form-scroll="shared"><h2>项目设置</h2><div class="rs-choice-row">'+[['existing','从已有课题开启共享'],['blank','创建空白共享课题']].map(([v,n])=>'<label class="rs-choice"><input type="radio" name="sharedmode" data-rs-shared-mode="'+v+'" '+(f.mode===v?'checked':'')+'>'+n+'</label>').join('')+'</div>'+
+ return '<div class="page rs rs-framed-form">'+rsHeader('新建共享课题','选择研究起点，再确定本次共享的资产范围。','<button class="btn" type="button" data-go="shared">返回共享课题</button>')+'<div class="rs-form-layout rs-form-layout-single"><div class="rs-form-card"><div class="rs-form-scroll" data-rs-form-scroll="shared"><h2>项目设置</h2><div class="rs-choice-row">'+[['existing','从已有课题开启共享'],['blank','创建空白共享课题']].map(([v,n])=>'<label class="rs-choice"><input type="radio" name="sharedmode" data-rs-shared-mode="'+v+'" '+(f.mode===v?'checked':'')+'>'+n+'</label>').join('')+'</div>'+
  (f.mode==='existing'?'<label class="rs-field"><span>选择我的课题</span><select class="input" data-rs-shared-source aria-label="选择我的课题">'+rsPersonalProjects('me').map(p=>'<option value="'+esc(p.id)+'" '+(p.id===f.pid?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>':'')+
  '<label class="rs-field"><span>共享课题名称 <b>*</b></span><input class="input" id="rs-shared-name" data-rs-shared-field="name" value="'+esc(f.name)+'" maxlength="50" placeholder="2–50 个字符"></label><label class="rs-field"><span>研究目标</span><textarea class="input" data-rs-shared-field="goal" rows="3" maxlength="500">'+esc(f.goal)+'</textarea></label><h2>共享资产范围</h2><p class="rs-help">仅共享所选内容，科研对话不共享。</p>'+
  (candidates.length?'<div class="rs-select-assets">'+candidates.map(a=>'<label class="rs-select-asset"><input type="checkbox" data-rs-publish-pick="'+esc(a.id)+'" '+(f.assets.includes(a.id)?'checked':'')+'><span><strong>'+esc(a.name)+'</strong><small>'+rsAssetLabel(a.kind)+' · '+esc(a.version)+' · '+esc(a.description)+'</small></span></label>').join('')+'</div>':'<div class="rs-soft-empty">创建后可以继续发布资产，并邀请成员。</div>')+'</div><div class="rs-form-footer"><p class="rs-dialog-error" id="rs-create-error" role="alert"></p><button class="btn" type="button" data-go="shared">取消</button><button class="btn btn-pri" type="button" data-rs-create-shared>创建共享课题</button></div></div></div></div>';
@@ -21019,10 +21013,10 @@ function rsPipelineNode(kind,title,description,asset,status='recorded'){return {
 function rsAssetCards(s,assets){return assets.length?'<div class="rs-assets-grid">'+assets.map(a=>'<button type="button" class="rs-asset" data-rs-asset="'+esc(a.id)+'"><span class="rs-tag">'+(a.kind==='knowledge'&&a.snapshot?.metadataOnly?'资料引用':rsAssetLabel(a.kind))+'</span><strong>'+esc(a.name)+'</strong><small>'+esc(a.version)+' · '+esc(s.members.find(m=>m.id===a.contributor)?.name||'项目成员')+'</small></button>').join('')+'</div>':'<div class="rs-soft-empty">暂无共享资产</div>';}
 V.shareddetail=()=>{
  const gate=rsGate();if(gate)return gate;const s=rsShared();if(!s)return '<div class="page rs"><div class="rs-empty">找不到共享课题<button class="btn" data-go="shared">返回共享课题</button></div></div>';
- const member=rsMember(s);if(!member)return '<div class="page rs"><div class="rs-empty">当前成员没有访问权限<button class="btn" data-go="shared">返回</button></div></div>';
+ const member=rsMember(s);if(!member)return '<div class="page rs"><div class="rs-empty">当前成员没有访问权限<button class="btn" data-go="shared">返回共享课题</button></div></div>';
  const pending=s.requests.filter(r=>r.state==='pending').length;
  const actions='<button class="btn" type="button" data-rs-members>成员 '+s.members.filter(m=>m.status==='active').length+'</button><button class="btn" type="button" data-rs-requests>权限申请'+(pending?' · '+pending:'')+'</button>'+(rsCan(s,'publish')?'<button class="btn btn-pri" type="button" data-rs-publish>发布资产版本</button>':'');
- return '<div class="page rs">'+rsHeader(s.name,s.goal||'共同管理课题资产，沿着证据推进研究。',actions)+'<div class="rs-context"><button class="rs-link" type="button" data-go="shared">← 共享课题</button><span class="rs-tag">'+rsRoleNames[member.role]+'</span></div>'+
+ return '<div class="page rs">'+rsHeader(s.name,s.goal||'共同管理课题资产，沿着证据推进研究。',actions)+'<div class="rs-context"><button class="rs-link" type="button" data-go="shared">← 返回共享课题</button><span class="rs-tag">'+rsRoleNames[member.role]+'</span></div>'+
  '<div class="rs-tabs" role="group" aria-label="共享课题内容">'+[['assets','项目资产']].map(([k,n])=>'<button type="button" data-rs-tab="'+k+'" aria-pressed="'+(RS.tab===k)+'" class="'+(RS.tab===k?'is-on':'')+'">'+n+'</button>').join('')+'</div>'+
  '<div class="rs-asset-sections">'+[['知识库与数据',['knowledge','dataset','sampleSheet','evaluation','conclusion','inference']],['工具与模型',['tool','model']],['实验',['experiment']]].map(([n,types])=>'<section class="rs-card"><h2>'+n+'</h2>'+rsAssetCards(s,s.assets.filter(a=>types.includes(a.kind)))+'</section>').join('')+'</div>'+'</div>';
 };
@@ -21367,6 +21361,7 @@ if(MVP){
 /* @include darkvirome-example.js */
 /* @include demo-favorites.js */
 /* @include skin-a.js */
+/* @include research-operations.js */
 }
 labInit();
 rsLoad();

@@ -42,7 +42,7 @@ V.scp=()=>{
    .filter(([,,n])=>n>0);
  return `<div class="page">
   <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-mvgo="data">← 数据库</button>
+    <button class="lnk pg-back" type="button" data-mvgo="data">← 返回数据库</button>
     <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:6px;min-width:0">
         <h1>scPerturb</h1>

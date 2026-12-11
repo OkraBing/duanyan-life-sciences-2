@@ -108,7 +108,7 @@ function fastaTask(r,detail=false){
     (detail?(r.artifact?btn('下载评分 CSV','download',r.id):''):btn('查看任务','run',r.id,'link'))+'</section>';
 }
 const previousFastaCard=CARD.reviewRun;
-CARD.reviewRun=c=>{const r=getRun(c.run);return r?.largeFasta?fastaTask(r)+'<span class="reply-tool-tag">'+toolIcon('resist')+toolNameMarkup(r.tool)+'</span>':previousFastaCard(c);};
+CARD.reviewRun=c=>{const r=getRun(c.run);return r?.largeFasta?fastaTask(r):previousFastaCard(c);};
 setInterval(()=>{
   for(const r of runs().filter(r=>r.largeFasta&&r.started&&r.state==='运行中')){
     const before=count(r,'完成');fastaProgress(r);

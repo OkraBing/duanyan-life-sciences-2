@@ -31,7 +31,7 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[pick('chat','新建对话'),['tasklist','批量任务',MV_IC.batch,'批量任务']].filter(Boolean);
+  const A=[['researchdesk','工作台','M3 3h8v8H3zM14 3h7v5h-7zM14 11h7v10h-7zM3 14h8v7H3z','工作台'],pick('chat','新建对话'),['tasklist','批量任务',MV_IC.batch,'批量任务']].filter(Boolean);
   GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
   Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
   NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
@@ -451,9 +451,6 @@ let MV_BATCH=[
  {id:'b3',n:'同源序列批量检索',k:'protein',st:'queued',tool:'同源检索',
   all:48,done:0,fail:0,at:'今天 11:20',from:'检索同源序列',
   note:'48 条序列各查一次同源'},
- {id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',st:'blocked',tool:'病毒暗物质挖掘',
-  all:1260,done:0,fail:0,at:'11-29 15:12',from:'这批 vOTU 里哪些是科级新',
-  note:'vOTU 表未接入，该批次无法提交'},
  {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'虚拟细胞',
   all:320,done:296,fail:24,at:'11-25 10:31',from:'这个扰动的预测和 mean baseline 比怎么样',
   note:'24 条缺对照，未产出结果'}
@@ -521,15 +518,15 @@ function taskCard(t){
 }
 V.tasklist=()=>{
   mvSeedDemo();
-  const tabs=['定时任务','批量任务','运行记录'];
+  const tabs=['定时任务','批量任务','执行记录'];
   const toolbar='<header class="task-toolbar"><div class="task-tabs">'+tabs.map(tab=>'<button aria-pressed="'+(tab===mvTaskType)+'" data-task-tab="'+tab+'">'+tab+'</button>').join('')+'</div>'+
     '<div class="task-actions"><input class="input" type="search" placeholder="搜索任务" aria-label="搜索任务" data-task-search value="'+esc(mvTaskQuery)+'">'+
     (mvTaskType==='定时任务'?'<button class="btn" data-task-manage>'+(mvManaging?'退出管理':'批量管理')+'</button>':'')+
     '<button class="btn btn-pri" data-task-new>新建 ▾</button></div></header>';
   let body;
-  if(mvTaskType==='运行记录'){
+  if(mvTaskType==='执行记录'){
     const records=scItems().flatMap(t=>scRuns(t).map(r=>({t,r}))).sort((a,b)=>b.r.at.localeCompare(a.r.at,undefined,{numeric:true}));
-    body='<h2 class="task-record-label">定时任务运行记录 · 示例</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
+    body='<h2 class="task-record-label">定时任务执行记录 · 示例</h2>'+records.map(({t,r})=>'<div class="task-record" data-task-text="'+esc(t.name)+'"><button class="lnk" data-schedule-detail="'+esc(t.id)+'">'+esc(t.name)+'</button><span>'+esc(r.say)+'</span><time>'+esc(r.at)+'</time></div>').join('');
   }else{
     const items=taskCardsData();
     const statuses=mvTaskType==='定时任务'?['进行中','已暂停']:[...new Set(items.map(t=>t.status))];
@@ -636,7 +633,7 @@ let MV_PICK=null, MV_RFILT='all';
 V.batchdetail=()=>{
  const b=mvBatchBy(MV_PICK);
  if(!b)return `<div class="page"><div class="pg-hd">
-   <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 任务</button>
+   <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 返回批量任务</button>
    <h1>批量任务</h1></div>
    <div class="mv-empty"><h2>这个任务不在了</h2><p>可能已经删掉。</p></div></div>`;
  const a=MV_BACT[b.st]||MV_BACT.queued;
@@ -647,7 +644,7 @@ V.batchdetail=()=>{
    .filter(([k,,n])=>k==='all'||n>0);
  return `<div class="page">
   <div class="pg-hd">
-    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 任务</button>
+    <button class="lnk pg-back" type="button" data-mvgo="batchjobs">← 返回批量任务</button>
     <div class="row wrap" style="gap:var(--s4);align-items:flex-end">
       <div class="col grow" style="gap:6px;min-width:0">
         <div class="row" style="gap:var(--s2);align-items:center">
@@ -689,7 +686,6 @@ V.batchdetail=()=>{
 let MV_KEYS=[
  {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28',last:'今天 09:12',calls:1284,on:true},
  {id:'k2',n:'本地调试',pre:'dy_test_a41',at:'11-14',last:'11-30 17:40',calls:96,on:true},
- {id:'k3',n:'离职同学的 key',pre:'dy_live_0b9',at:'10-02',last:'11-02 08:21',calls:0,on:false}
 ];
 V.apikey=()=>`<div class="page">
   <div class="pg-hd"><h1>API Key</h1></div>
@@ -721,13 +717,13 @@ V.apikey=()=>`<div class="page">
 
   <section class="mv-sec">
     <div class="row" style="align-items:baseline;gap:var(--s2)">
-      <h2 class="mv-wb-h grow">我的 Key</h2>
-      <button class="btn" type="button" data-mvnewkey>新建 key</button></div>
+      <h2 class="mv-wb-h grow">凭证</h2>
+      <button class="btn" type="button" data-mvnewkey>新建凭证</button></div>
     ${MV_KEYS.length?`<div class="tbl-wrap"><table>
       <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th>
         <th>近 30 天</th><th>状态</th><th><span class="sr">操作</span></th></tr></thead>
       <tbody>${MV_KEYS.map(k=>`<tr>
-        <td>${esc(k.n)} <span class="rs-tag">示例</span></td>
+        <td>${esc(k.n)}</td>
         <td class="num">${esc(k.pre)}…</td>
         <td class="num">${esc(k.at)}</td>
         <td class="num">${esc(k.last)}</td>
@@ -738,9 +734,9 @@ V.apikey=()=>`<div class="page">
           <button class="lnk" type="button" data-mvkdel="${esc(k.id)}">删除</button></td>
       </tr>`).join('')}</tbody></table></div>
       <p class="t-sm">完整 Key 仅在新建时显示一次，之后只保留前缀。停用立即生效；删除不可恢复。</p>`
-    :`<div class="mv-empty"><h2>还没有 key</h2>
+    :`<div class="mv-empty"><h2>暂无凭证</h2>
        <p>新建一个，即可在界面之外调用这些能力。</p>
-       <button class="btn btn-pri" type="button" data-mvnewkey>新建 key</button></div>`}
+       <button class="btn btn-pri" type="button" data-mvnewkey>新建凭证</button></div>`}
   </section>
 </div>`;
 
@@ -946,7 +942,7 @@ function mvNewKey(){
  const d=document.createElement('dialog');
  d.className='dlg';
  d.innerHTML='<div class="dlg-b col" style="gap:var(--s4);padding:var(--s5);max-width:30rem">'
-  +'<strong>新的 key</strong>'
+  +'<strong>新建凭证</strong>'
   +'<code class="mv-code">'+esc(key)+'</code>'
   +'<p class="t-sm">仅显示一次。关闭后只保留前缀 '+esc(key.slice(0,11))+'…</p>'
   +'<p class="t-sm">演示环境，该 Key 不可用于真实调用。</p>'

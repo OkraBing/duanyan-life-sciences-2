@@ -6,7 +6,11 @@ function savedView(){
   try{return JSON.parse(sessionStorage.getItem('dy_run_view')||'{}');}catch{return {};}
 }
 const ui = Object.assign({tab:'批量任务',query:'',status:'全部',source:'全部',items:'全部',scroll:0},savedView());
-if(!['运行记录','批量任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
+if(ui.tab==='运行记录')ui.tab='执行记录';
+ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.source]||(['批量任务','定时任务'].includes(ui.source)?ui.source:'全部');
+if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
+if(ui.tab==='执行记录')ui.tab='批量任务';
+if(!Array.isArray(ui.statuses))ui.statuses=ui.status==='异常待处理'?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
@@ -40,6 +44,9 @@ function weeklyPlan(){
 }
 function seedReview(){
   mvSeedDemo();
+  if(runState.runs.some(r=>r.id==='RUN-b4'&&r.batch==='b4'&&r.scope==='vOTU 表未接入，该批次无法提交')){
+    runState.runs=runState.runs.filter(r=>!(r.id==='RUN-b4'&&r.batch==='b4'&&r.scope==='vOTU 表未接入，该批次无法提交'));save();
+  }
   if(!runState.initialized){
     for(const b of MV_BATCH){
       const states={running:'运行中',done:'已完成',partial:'部分成功',blocked:'待补充',queued:'排队中'};
@@ -47,6 +54,13 @@ function seedReview(){
       record({id:'RUN-'+b.id,name:b.n,source:'批量执行',batch:b.id,state:states[b.st],entries,scope:b.note,at:Date.now()-3600000});
     }
     runState.initialized=true;save();
+  }
+  for(const r of runs().filter(r=>r.batch&&r.state==='待补充')){
+    for(const e of r.entries.filter(e=>e.status!=='完成')){
+      e.status='失败';e.reason||=r.need||'输入数据不可用';
+    }
+    r.state=count(r,'完成')?'部分成功':'失败';
+    save();
   }
   if(!location.hash)S.route='chat';
   if(!runState.teachingHistory){
@@ -83,16 +97,15 @@ function seedReview(){
   runState.active=LS.get('review_active',runState.active);
   if(runState.active){S.sid=runState.active;S.ask=runState.drafts[sid()]||'';}
 }
-function retryRun(r){
-  const existing=runs().find(x=>x.parent===r.id);
-  if(existing)return existing;
-  const entries=r.entries.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
+function retryRun(r,items=r.entries){
+  const entries=items.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
   if(!entries.length)return null;
   const retry=record({name:r.name,session:r.session,batch:r.batch,plan:r.plan,parent:r.id,source:'重试',entries,state:'已完成',scope:r.scope});
   if(r.session)convOf(r.session).push({role:'ai',text:'失败项的演示重试已完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
   save();return retry;
 }
 function selectThread(id){
+  setHistoryUpdate(id,false);
   S.sid=id;S.ask=runState.drafts[id]||'';S.useTools=[];S.useDocs=[];S.askFiles=[];S.outOpen=false;
   const x=SESSIONS.find(x=>x.id===id);
   S.bind=x?.pid||null;if(x?.pid)S.pid=x.pid;

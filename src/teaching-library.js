@@ -247,8 +247,7 @@ function proteinReply(key){
   return {role:'ai',text:pasted?pastedReport:linkedProteinReport,usedTools:[proteinTool.name],sources:[pasted?'粘贴序列':'UniProt P69905'],cards:[{t:'proteinReply',key,id:uid('card')}]};
 }
 BARE.proteinReply=true;
-CARD.proteinReply=c=>'<hemoglobin-views></hemoglobin-views>'+
-  '<div class="conversation-file-actions"><span class="reply-tool-tag" aria-label="使用的工具：'+esc(proteinTool.name)+'">'+toolIcon('protein')+toolNameMarkup(proteinTool)+'</span></div>';
+CARD.proteinReply=()=>'<hemoglobin-views></hemoglobin-views>';
 if(!runState.proteinInputExamples){
   const linkMessages=CONV['example-hemoglobin']||[];
   if(linkMessages[0]?.role==='me')linkMessages[0].text=uniprotSource+'\n'+proteinQuestion;
@@ -345,12 +344,35 @@ actions.refImported=id=>{
   const file=runState.imports.find(d=>d.id===id);
   if(file)addRef({id,name:file.name,version:'v1',body:file.body});
 };
+const personalImportJobs=[];
+function refreshImportProgress(){
+  const body=document.querySelector('[data-desk-imports]');
+  if(body)body.innerHTML=deskImportRows();
+}
+function readPersonalFile(file,job){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onprogress=e=>{job.loaded=e.loaded;refreshImportProgress();};
+    reader.onerror=()=>reject(reader.error);
+    reader.onload=()=>resolve(reader.result);
+    reader.readAsText(file);
+  });
+}
 document.addEventListener('change',async e=>{
   if(!e.target.matches('[data-personal-import]'))return;
-  const files=[...e.target.files];
+  const files=[...e.target.files];e.target.value='';
   if(files.some(f=>f.size>102400||! /\.(txt|csv|tsv|fa|fasta|faa|fna|md)$/i.test(f.name))){toast('请选择 100 KB 以内的文本、表格或 FASTA 文件');return;}
-  const imported=await Promise.all(files.map(async f=>({id:uid('file'),name:f.name,body:await f.text()})));
-  runState.imports??=[];runState.imports.push(...imported);save();render();
+  await Promise.all(files.map(async file=>{
+    const job={name:file.name,total:file.size,loaded:0,status:'正在导入'};
+    personalImportJobs.unshift(job);refreshImportProgress();
+    try{
+      const body=await readPersonalFile(file,job);
+      (runState.imports??=[]).push({id:uid('file'),name:file.name,body});
+      save();job.loaded=file.size;job.status='已完成';
+    }catch{job.status='导入失败';}
+    refreshImportProgress();
+  }));
+  if(S.route==='data')render();
 });
 userMessageBody=m=>{
   if(!m.text?.includes(proteinSnapshot))return esc(m.text);
