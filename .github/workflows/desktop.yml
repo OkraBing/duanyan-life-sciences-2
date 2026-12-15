@@ -1,0 +1,55 @@
+name: Desktop v1.1
+on:
+  push:
+    branches: [desktop-v1.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            arch: x64
+          - os: macos-latest
+            platform: mac
+            arch: arm64
+          - os: macos-latest
+            platform: mac
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.platform }}-${{ matrix.arch }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node node_modules/electron/install.js
+      - run: npm test
+      - run: npm run pack -- --${{ matrix.platform }} --${{ matrix.arch }}
+      - name: Verify macOS disk image
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil verify release/*.dmg
+          APP="$(find release -maxdepth 2 -name 'Duanyan.app' -print -quit)"
+          lipo -verify_arch ${{ matrix.arch }} "$APP/Contents/MacOS/Duanyan"
+          codesign --verify --deep --strict "$APP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Duanyan-v1.1-${{ matrix.platform }}-${{ matrix.arch }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          path: |
+            release/*.exe
+            release/*.zip
+            release/*.dmg
+            README.txt

@@ -1,0 +1,23 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
+const {openLibrary}=require('../electron/library.cjs');
+test('project scope, previews and persistent IDs',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'duanyan-test-'));
+ const p=path.join(dir,'数据'),file=path.join(dir,'projects.json');
+ await fs.mkdir(p);
+ await fs.writeFile(path.join(p,'记录.txt'),'1'.repeat(50000));
+ await fs.writeFile(path.join(p,'data.h5ad'),'hello');
+ await fs.mkdir(path.join(p,'空目录'));
+ await fs.symlink(dir,path.join(p,'link'),process.platform==='win32'?'junction':'dir');
+ const lib=await openLibrary(file),id=await lib.choose(p);
+ assert.equal((await lib.choose(p)),id);
+ assert.equal((await lib.list(id,'')).rows.length,3);
+ assert.equal((await lib.list(id,'空目录')).rows.length,0);
+ assert.equal((await lib.read(id,'记录.txt')).body.length,32768);
+ assert.equal((await lib.read(id,'data.h5ad')).body,null);
+ for(const rel of ['../projects.json','..\\projects.json','link/projects.json','/projects.json'])await assert.rejects(lib.read(id,rel));
+ assert.equal((await openLibrary(file)).projects()[0].id,id);
+ await lib.forget(id);
+ await assert.rejects(lib.list(id,''));
+ assert.equal((await fs.stat(p)).isDirectory(),true);
+});
