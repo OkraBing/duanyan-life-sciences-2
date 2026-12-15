@@ -1,0 +1,6 @@
+desktop/*.js text eol=lf
+desktop/*.cjs text eol=lf
+electron/*.cjs text eol=lf
+test/*.cjs text eol=lf
+*.png binary
+*.ico binary
