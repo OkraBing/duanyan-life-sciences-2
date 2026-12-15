@@ -37,11 +37,7 @@ jobs:
       - run: npm run pack -- --${{ matrix.platform }} --${{ matrix.arch }}
       - name: Verify macOS disk image
         if: runner.os == 'macOS'
-        run: |
-          hdiutil verify release/*.dmg
-          APP="$(find release -maxdepth 2 -name 'Duanyan.app' -print -quit)"
-          lipo -verify_arch ${{ matrix.arch }} "$APP/Contents/MacOS/Duanyan"
-          codesign --verify --deep --strict "$APP"
+        run: bash test/mac-package.sh ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
           name: Duanyan-v1.1-${{ matrix.platform }}-${{ matrix.arch }}
@@ -53,3 +49,4 @@ jobs:
             release/*.zip
             release/*.dmg
             README.txt
+
